@@ -1006,10 +1006,24 @@ window.NBB_ROSTER = {
       "first": "Ariston",
       "last": "Veasey",
       "org": "Cubs",
-      "level": "",
-      "role": "",
-      "hand": "",
+      "level": "Low-A Myrtle Beach",
+      "role": "Reliever",
+      "hand": "RHP",
       "reports": [
+        {
+          "id": "veasey-pen",
+          "kind": "pen",
+          "title": "Offseason Bullpen Sheet 2026-27",
+          "updated": "2026-12-01",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/docs/veasey/offseason-2026-27.html#pens"
+        },
+        {
+          "id": "veasey-recap",
+          "kind": "picture",
+          "title": "2026 Recap and Arsenal",
+          "updated": "2026-12-01",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/docs/veasey/offseason-2026-27.html#recap"
+        },
         {
           "id": "veasey-grips",
           "kind": "lab",

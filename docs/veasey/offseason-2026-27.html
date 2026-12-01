@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>2026 Recap and Offseason Bullpen Sheet</title>
+</head>
+<body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Same theme as the Offseason Bullpen Plan page (www/pens/index.html): tokens, HUD frame, section heads, tables. */
+:root{
+  color-scheme:dark;
+  --bg:#05080b; --panel:#0a1117; --panel2:#0e171f; --line:#1a2a36; --line2:#24394a;
+  --ink:#e8f1f6; --ink2:#a9b9c5; --ink3:#6f8494;
+  --cy:#4fd3ff; --cy2:#1f8fb8; --cydim:rgba(79,211,255,.10);
+  --good:#36e2b4; --warn:#ffb347; --bad:#ff6b5a;
+  --p-FB:#ff6b5a; --p-SL:#a98bff; --p-CB:#4da8ff; --p-AS:#6f8494;
+  --disp:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--body);margin:0;
+  background-image:linear-gradient(rgba(79,211,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(79,211,255,.035) 1px,transparent 1px);background-size:32px 32px}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:20px;padding-block:0 64px}
+h1,h2,h3{font-family:var(--disp);text-transform:uppercase;letter-spacing:.04em;margin:0;text-wrap:balance}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.eyebrow{font:600 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--cy)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+
+.hud{position:relative;background:var(--panel);border:1px solid var(--line2);
+  clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+.hud::before{content:"";position:absolute;left:0;top:0;width:20px;height:20px;border-top:2px solid var(--cy);border-left:2px solid var(--cy);clip-path:polygon(0 0,100% 0,0 100%)}
+
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(5,8,11,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:18px;padding-block:10px;flex-wrap:wrap}
+.nb{display:flex;align-items:center;gap:10px}
+.nb b{font:800 26px/1 var(--disp);letter-spacing:.02em;color:#fff;border:2px solid var(--cy);padding:2px 6px 0;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.nb span{font:600 12px/1.15 var(--disp);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}
+.tabs{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.tab{background:transparent;border:1px solid var(--line2);padding:7px 12px;font:600 15px/1 var(--disp);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);text-decoration:none}
+.tab:hover{border-color:var(--cy);color:#fff}
+
+.hero{margin-top:22px;padding:22px 24px}
+.hero h1{font-size:clamp(42px,7vw,76px);line-height:.9;font-weight:800}
+.hero .org{margin-top:10px;font:500 13px/1.5 var(--mono);color:var(--ink2)}
+.hero .org em{color:var(--cy);font-style:normal}
+.hero .bg{margin-top:6px;color:var(--ink3);font-size:13px}
+
+section{margin-top:40px;scroll-margin-top:96px}
+.sechead{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--line2);padding-bottom:8px;margin-bottom:14px}
+.sechead h2{font-size:30px;font-weight:700}
+.sechead .n{font:600 12px var(--mono);color:var(--cy)}
+.sechead p{margin:0;color:var(--ink3);font-size:13px;flex-basis:100%}
+.subhead{font:700 18px var(--disp);letter-spacing:.06em;text-transform:uppercase;color:var(--ink);margin:22px 0 8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.note{color:var(--ink3);font-size:12.5px;margin-top:8px}
+
+/* stat tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.tile{border:1px solid var(--line);background:var(--panel);padding:10px 12px}
+.tile b{display:block;font:700 30px/1 var(--disp);color:#fff;letter-spacing:.02em}
+.tile small{display:block;margin-top:5px;font:600 10px/1.2 var(--mono);color:var(--ink3);text-transform:uppercase;letter-spacing:.1em}
+
+/* status chips: measured solid, test dashed, not measured dashed grey */
+.st{display:inline-block;font:600 10.5px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:3px 7px;border:1px solid;white-space:nowrap;vertical-align:middle}
+.st-measured{background:var(--cy);border-color:var(--cy);color:#06090c}
+.st-test{border-style:dashed;border-color:var(--warn);color:var(--warn)}
+.st-not{border-style:dashed;border-color:var(--ink3);color:var(--ink3)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.listcard{border:1px solid var(--line);background:var(--panel);padding:14px 16px}
+.listcard h3{font-size:18px}
+.listcard.good h3{color:var(--good)}
+.listcard.miss h3{color:var(--warn)}
+.listcard ul{margin:8px 0 0;padding-left:16px;display:grid;gap:7px;color:var(--ink2);font-size:13.5px}
+.listcard li::marker{color:var(--cy)}
+.goals{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.goal{padding:14px 16px;border:1px solid var(--line);background:var(--panel)}
+.goal h3{font-size:16px;color:var(--cy);font-weight:700}
+.goal p{margin:6px 0 0;color:var(--ink2);font-size:13px}
+
+.time{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.time li{border:1px solid var(--line);border-top:3px solid var(--cy2);background:var(--panel);padding:8px 10px}
+.time b{display:block;font:600 12px var(--mono);color:var(--cy)}
+.time span{display:block;margin-top:3px;color:var(--ink2);font-size:13px}
+
+.tablewrap{overflow-x:auto;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%}
+th{font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--ink3);text-align:left;padding:8px 10px;background:var(--panel2);border-bottom:1px solid var(--line2);white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;font-size:13px}
+td.num{font-family:var(--mono);font-size:12.5px;white-space:nowrap;color:var(--ink)}
+td.lab{color:var(--ink2)}
+td.dim{color:var(--ink3)}
+.pill{display:inline-block;min-width:38px;text-align:center;font:700 12px var(--mono);padding:2px 6px;color:#06090c;border-radius:2px;white-space:nowrap}
+
+.arsenal{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:start}
+.plot{padding:14px 14px 10px}
+.plot svg{display:block;width:100%;height:auto}
+.legend{display:grid;gap:5px;margin-top:8px;color:var(--ink2);font-size:12.5px}
+.legend i{display:inline-block;width:11px;height:11px;margin-right:7px;vertical-align:-1px}
+
+.pennav{display:flex;gap:4px;flex-wrap:wrap;margin:18px 0 12px}
+.pennav button{background:var(--panel);border:1px solid var(--line2);padding:6px 9px;font:600 12px var(--mono);color:var(--ink2);display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}
+.pennav button small{font-size:10px;color:var(--ink3)}
+.pennav button[aria-pressed="true"]{border-color:var(--cy);background:var(--cydim);color:#fff}
+.pennav .all{margin-left:auto}
+.penhead{padding:16px 18px;display:grid;grid-template-columns:1fr auto;gap:14px}
+.penhead h3{font-size:28px;font-weight:700;line-height:1}
+.penhead .when{font:600 12px var(--mono);color:var(--cy);margin-bottom:6px}
+.penhead p{margin:8px 0 0;color:var(--ink2);max-width:70ch}
+.stats{display:flex;flex-direction:column;font-family:var(--mono)}
+.stats small{color:var(--ink3);font-size:10px;text-transform:uppercase;letter-spacing:.1em}
+.stats b{font-size:22px;color:#fff;font-weight:600}
+.script td.n{font:600 12px var(--mono);color:var(--ink3);width:34px}
+.script td.cue{color:var(--ink2);min-width:180px}
+.script td.loc{min-width:130px}
+tr.brk td{background:var(--cydim);color:var(--cy);font:600 12px var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.penblock+.penblock{margin-top:26px}
+.penblock .tablewrap{margin-top:8px}
+
+.rules{margin:0;padding-left:20px;display:grid;gap:8px;color:var(--ink2)}
+.rules li::marker{color:var(--cy);font-family:var(--mono);font-weight:600}
+.open{display:grid;gap:6px;padding-left:18px;color:var(--ink2);margin:0}
+.open li::marker{color:var(--ink3)}
+footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--ink3);font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.1em}
+
+@media (max-width:900px){
+  .two{grid-template-columns:minmax(0,1fr)}.goals{grid-template-columns:1fr 1fr}.arsenal{grid-template-columns:minmax(0,1fr)}
+  .time{grid-template-columns:repeat(3,1fr)}.penhead{grid-template-columns:1fr}
+}
+@media (max-width:520px){
+  .wrap{padding-inline:16px}.goals{grid-template-columns:1fr}.tabs{margin-left:0}.time{grid-template-columns:1fr 1fr}
+  .tab{padding:6px 9px;font-size:14px}.hero{padding:18px 18px}
+  section{scroll-margin-top:140px}
+  .script td{padding:8px 6px}.script th{padding:8px 6px}
+  .script td.cue,.script td.loc{min-width:0}.script td.n{width:22px}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="nb"><b>NB</b><span>No Brand Baseball Analytics<br>2026 Recap · Offseason Bullpen Sheet</span></div>
+    <nav class="tabs" aria-label="Sections">
+      <a class="tab" href="#recap">Recap</a>
+      <a class="tab" href="#arsenal">Arsenal</a>
+      <a class="tab" href="#pens">Bullpen sheet</a>
+      <a class="tab" href="#rules">How we decide</a>
+      <a class="tab" href="#needed">Still needed</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="app"></main>
+
+<!-- Everything on the page is drawn from this block. Nothing is typed into the page by hand. -->
+<script id="data" type="application/json">
+{
+ "player": {
+  "name": "Ariston Veasey", "slug": "ariston-veasey", "mlbam_id": 807252, "throws": "R", "bats": "R",
+  "height": "6-1", "weight": 185, "born": "2005-07-18", "org": "Chicago Cubs", "level": "Low-A Myrtle Beach",
+  "draft": "2026, round 11, pick 337, Clemson", "signed": "2026-07-27", "role": "RP",
+  "background": "Catcher through high school; Alabama 2024-25 (3.2 IP); Clemson 2026",
+  "client_since": "2026-12-01"
+ },
+ "season_2026": {
+  "college": {
+   "team": "Clemson", "G": 20, "IP": "27.1", "H": 13, "R": 11, "ER": 10, "HR": 2, "BB": 18, "SO": 37, "HBP": 3, "BF": 115,
+   "ERA": 3.29, "WHIP": 1.13, "K_pct": 32.2, "BB_pct": 15.7, "opp_avg": ".143", "xbh_allowed": 3,
+   "acc_regular_season": { "ERA": 2.0, "IP": "18.0", "SO": 19 },
+   "era_outside_apr1": 1.98,
+   "note": "4 of 10 ER came Apr 1 in an outing with no outs recorded"
+  },
+  "pro": {
+   "team": "Myrtle Beach (Low-A)", "date": "2026-08-23", "IP": "3.0", "H": 2, "R": 2, "ER": 2, "BB": 2, "SO": 0, "HBP": 1, "BF": 14,
+   "pitches": 45, "strikes": 27, "swings": 19, "whiffs": 0, "tracked": false
+  },
+  "timeline": [
+   ["2026-07-12", "Drafted by the Cubs, round 11"],
+   ["2026-07-27", "Signed"],
+   ["2026-08-18", "Assigned to Myrtle Beach"],
+   ["2026-08-23", "Pro debut"],
+   ["2026-08-28", "7-day injured list"],
+   ["2026-09-16", "Activated"]
+  ]
+ },
+ "arsenal_measured": {
+  "sample": "3 tracked outings (2026-04-01, 04-14, 05-19), 69 pitches, one ballpark",
+  "sign_convention": "hb positive = arm side, ivb = induced vertical break, inches",
+  "FF": {
+   "n": 52, "velo": 94.7, "velo_max": 97.2, "ivb": 18.5, "hb": 5.2, "spin": 2329, "ext_ft": 6.6, "rel_height_ft": 5.5, "rel_side_ft": -1.26,
+   "whiffs": 8, "swings": 24, "in_zone": 21, "strikes": 32, "chase": "10/31",
+   "by_date_velo_ivb": { "04-01": [93.9, 19.4], "04-14": [94.4, 19.1], "05-19": [95.3, 17.7] },
+   "upper_half_whiffs": "6/14", "lower_half_whiffs": "2/10", "vs_L_whiffs": "1/8", "vs_R_whiffs": "7/16"
+  },
+  "BRK": {
+   "label": "Breaking ball (his name for it not yet recorded)",
+   "n": 17, "velo": 81.6, "ivb": -6.8, "hb": -13.8, "spin": 2534, "ext_ft": 6.5, "rel_height_ft": 5.5, "rel_side_ft": -1.64,
+   "whiffs": 5, "swings": 9, "in_zone": 4, "strikes": 11, "chase": "7/13"
+  },
+  "velo_gap_mph": 13.1,
+  "release_side_gap_in": 4.5
+ },
+ "targets": [
+  { "pitch": "Four-seam", "status": "measured", "speed": "94-97", "shape": "ride 17-20, arm side 3-8", "where": "Top of the zone and above" },
+  { "pitch": "Breaker", "status": "measured", "speed": "82-84", "shape": "drop 5-9, glove side 12-16", "where": "Glove-side edge, then below it" },
+  { "pitch": "Hard slider", "status": "test", "speed": "86-89", "shape": "ride -1 to +5, glove side 1-6", "where": "Low strike, glove side" },
+  { "pitch": "Arm-side pitch", "status": "not measured", "speed": "set at intake", "shape": "6+ in. different from the four-seam", "where": "Low strike, arm side, to lefties" }
+ ],
+ "working": [
+  "Fastball carries: +18.5 in. of ride at 94.7 from a 5.5 ft release with 6.6 ft of extension",
+  "Velo climbed through the spring: 93.9, 94.4, 95.3, top 97.2",
+  "13 hits and 3 extra-base hits allowed to 115 batters",
+  "Breaking ball gets chased: 7 of 13 out of the zone swung at, 5 of 9 swings missed",
+  "New to pitching: catcher through high school, 3.2 college innings before 2026"
+ ],
+ "missing": [
+  "Two pitches: nothing in the 13.1 mph between them, nothing to the arm side",
+  "18 walks and 3 hit batters in 27.1 IP; 36% of tracked pitches in the zone",
+  "Breaking ball in the zone only 4 of 17",
+  "Fastball vs lefties: 1 miss on 8 swings (7 on 16 vs righties)",
+  "Release moves: breaking ball leaves the hand about 4.5 in. wider than the fastball; May 19 slot lower with less ride (17.7 vs 19.3 in April)"
+ ],
+ "fixes": [
+  "Keep the fastball: top of the zone, 65% strikes in pens before adding more",
+  "Add a hard slider at 86-89 he can throw for a strike",
+  "Tighten the breaker: one shape at 82-84, land it on call, bury it with two strikes",
+  "Find the arm-side pitch: test sinker, changeup and split grips; keep only what moves differently without costing ride",
+  "Same release every pitch: body and motion-capture assessment, close the fastball/breaking ball release gap"
+ ],
+ "decision_rules": [
+  "Hard slider stays if 4-5 mph firmer than the breaker, has its own shape, and the breaker does not change",
+  "Two pitches within about 3 in. both ways and 2 mph are one pitch; keep the better one",
+  "Arm-side pitch stays if it moves 6+ in. differently from the four-seam and four-seam ride does not drop",
+  "No new pitch moves up a phase until the fastball is at 65% strikes in that week's pens",
+  "Fastball ride under 17 for two pens in a row: stop adding, go back to Pen 2",
+  "Nothing counts as fixed until tagged pens show it, then hitters do"
+ ],
+ "open_items": [
+  "Grip video for every pitch and his name for each",
+  "Throwing-program status and mound clearance date",
+  "What the Cubs have asked him to work on",
+  "Body and motion-capture assessment",
+  "Reason for the Aug 28 injured-list stint (not public)",
+  "Pro outing had no tracking; no pro shapes on file"
+ ],
+ "pens": [
+  { "pen": 1, "phase": "Baseline", "pitches": 20, "purpose": "Find out what he has today. Tag every grip. No new pitches.",
+    "blocks": [
+     { "block": "Fastball, glove side", "rows": ["Four-seam | Top, glove side | Easy 85%, feel the ride | x2", "Four-seam | Top, glove side | Game effort | x3"] },
+     { "block": "Fastball, arm side", "rows": ["Four-seam | Top, arm side | Same slot, same finish | x3", "Four-seam | Top, middle | Game effort | x2"] },
+     { "block": "Breaking ball", "rows": ["Breaker | Belt, glove-side edge | His grip, his cue. Land it | x3", "Breaker | Bury, glove side | Same pitch, finish lower | x3"] },
+     { "block": "Finish", "rows": ["Four-seam | Top, middle | Best fastball of the day | x4"] }
+    ] },
+  { "pen": 2, "phase": "Baseline", "pitches": 22, "purpose": "Second read so one day is not the whole picture. Start pairing the two pitches.",
+    "blocks": [
+     { "block": "Fastball at the top", "rows": ["Four-seam | Top, glove side | Glove-side lane | x4", "Four-seam | Top, arm side | Arm-side lane | x4"] },
+     { "block": "Breaking ball for a strike", "rows": ["Breaker | Belt, glove-side edge | Start middle, let it work out | x2", "Breaker | Low strike, glove side | Catch the bottom edge | x2"] },
+     { "block": "Breaking ball to finish", "rows": ["Breaker | Bury, glove side | Same look, bounce it | x4"] },
+     { "block": "Pairs", "rows": ["Four-seam | Top, middle | High fastball | x1", "Breaker | Bury, glove side | Off the same window | x1", "Four-seam | Top, middle | High fastball | x1", "Breaker | Bury, glove side | Off the same window | x1", "Four-seam | Top, middle | High fastball | x1", "Breaker | Bury, glove side | Off the same window | x1"] }
+    ] },
+  { "pen": 3, "phase": "Build", "pitches": 25, "purpose": "First look at the hard slider. Two grips, four each, tagged.",
+    "blocks": [
+     { "block": "Fastball", "rows": ["Four-seam | Top, glove side | Glove-side lane | x4", "Four-seam | Top, arm side | Arm-side lane | x4"] },
+     { "block": "Hard slider, grip A", "rows": ["Hard SL | Middle | Fastball hand speed, think firm | x2", "Hard SL | Low strike, glove side | Same grip, aim lower | x2"] },
+     { "block": "Hard slider, grip B", "rows": ["Hard SL | Middle | Fastball hand speed, think firm | x2", "Hard SL | Low strike, glove side | Same grip, aim lower | x2"] },
+     { "block": "Breaking ball check", "rows": ["Breaker | Belt, glove-side edge | Still his pitch? | x3", "Breaker | Bury, glove side | Bury | x2"] },
+     { "block": "Finish", "rows": ["Four-seam | Top, middle | Game effort | x4"] }
+    ] },
+  { "pen": 4, "phase": "Build", "pitches": 25, "purpose": "Stay with the better slider grip. Throw the two breaking balls back to back to see if they stay apart.",
+    "blocks": [
+     { "block": "Fastball", "rows": ["Four-seam | Top, glove side | Glove-side lane | x3", "Four-seam | Top, arm side | Arm-side lane | x3"] },
+     { "block": "Hard slider, best grip", "rows": ["Hard SL | Low strike, glove side | Strike at the knees | x5", "Hard SL | Belt, glove-side edge | Strike on the edge | x3"] },
+     { "block": "Back to back", "rows": ["Hard SL | Low strike, glove side | Firm one | x1", "Breaker | Bury, glove side | Big one | x1", "Hard SL | Low strike, glove side | Firm one | x1", "Breaker | Bury, glove side | Big one | x1", "Hard SL | Low strike, glove side | Firm one | x1", "Breaker | Bury, glove side | Big one | x1"] },
+     { "block": "Finish", "rows": ["Four-seam | Top, middle | Game effort | x3", "Four-seam | Above the zone (chase) | Above the zone on purpose | x2"] }
+    ] },
+  { "pen": 5, "phase": "Build", "pitches": 28, "purpose": "First look at an arm-side pitch. Two grips picked at intake, three each.",
+    "blocks": [
+     { "block": "Fastball", "rows": ["Four-seam | Top, glove side | Glove-side lane | x4", "Four-seam | Top, arm side | Arm-side lane | x4"] },
+     { "block": "Hard slider for a strike", "rows": ["Hard SL | Low strike, glove side | Strike at the knees | x4", "Hard SL | Belt, glove-side edge | Strike on the edge | x2"] },
+     { "block": "Breaking ball", "rows": ["Breaker | Bury, glove side | Bury | x4"] },
+     { "block": "Arm-side test, grip A", "rows": ["Arm-side | Low strike, arm side | Fastball arm speed | x3"] },
+     { "block": "Arm-side test, grip B", "rows": ["Arm-side | Low strike, arm side | Fastball arm speed | x3"] },
+     { "block": "Finish", "rows": ["Four-seam | Top, middle | Check the ride is still there | x4"] }
+    ] },
+  { "pen": 6, "phase": "Expand", "pitches": 30, "purpose": "Pitch to counts. A stand-in hitter if one is around.",
+    "blocks": [
+     { "block": "First pitch", "rows": ["Four-seam | Top, glove side | 0-0, strike one | x1", "Hard SL | Low strike, glove side | 0-0, strike one | x1", "Four-seam | Top, glove side | 0-0, strike one | x1", "Hard SL | Low strike, glove side | 0-0, strike one | x1", "Four-seam | Top, glove side | 0-0, strike one | x1", "Hard SL | Low strike, glove side | 0-0, strike one | x1"] },
+     { "block": "Even counts", "rows": ["Four-seam | Top, arm side | 1-1 | x1", "Four-seam | Top, glove side | 1-1 | x1", "Hard SL | Belt, glove-side edge | 1-1 | x1", "Breaker | Belt, glove-side edge | 1-1, land it | x1", "Four-seam | Top, arm side | 1-1 | x1", "Four-seam | Top, glove side | 1-1 | x1", "Hard SL | Belt, glove-side edge | 1-1 | x1", "Breaker | Belt, glove-side edge | 1-1, land it | x1"] },
+     { "block": "Two strikes", "rows": ["Four-seam | Above the zone (chase) | 0-2 or 1-2, above the zone | x3", "Breaker | Bury, glove side | Put-away | x3", "Hard SL | Low strike, glove side | 2-2, has to be a strike | x2"] },
+     { "block": "Arm-side pitch", "rows": ["Arm-side | Low strike, arm side | Best grip from Pen 5 | x4"] },
+     { "block": "Finish", "rows": ["Four-seam | Top, middle | Game effort | x4"] }
+    ] },
+  { "pen": 7, "phase": "Expand", "pitches": 30, "purpose": "Ten pitches to a lefty, ten to a righty, ten in sequences.",
+    "blocks": [
+     { "block": "Lefty in the box", "rows": ["Four-seam | Top, arm side | Away at the top | x3", "Four-seam | Top, glove side | In at the top | x2", "Arm-side | Low strike, arm side | Down and away | x3", "Breaker | Bury, back foot (lefty) | Back foot | x2"] },
+     { "block": "Righty in the box", "rows": ["Four-seam | Top, glove side | Away at the top | x3", "Four-seam | Top, arm side | In at the top | x2", "Hard SL | Low strike, glove side | Strike away | x3", "Breaker | Bury, glove side | Chase away | x2"] },
+     { "block": "Sequences", "rows": ["Four-seam | Top, middle | High | x1", "Hard SL | Low strike, glove side | Firm, down | x1", "Breaker | Bury, glove side | Big, bury | x1", "Four-seam | Above the zone (chase) | Back above | x1", "Four-seam | Top, glove side | High | x1", "Hard SL | Belt, glove-side edge | Strike | x1", "Four-seam | Top, arm side | High | x1", "Arm-side | Low strike, arm side | Down | x1", "Four-seam | Top, middle | High | x1", "Breaker | Bury, glove side | Bury | x1"] }
+    ] },
+  { "pen": 8, "phase": "Expand", "pitches": 32, "purpose": "Two sets of 16 with a five-minute sit between. Second set should look like the first.",
+    "blocks": [
+     { "block": "Set one", "rows": ["Four-seam | Top, glove side | Strike one | x2", "Hard SL | Low strike, glove side | Strike | x2", "Four-seam | Top, arm side | Top | x2", "Breaker | Belt, glove-side edge | Land it | x2", "Four-seam | Above the zone (chase) | Above | x2", "Breaker | Bury, glove side | Bury | x2", "Arm-side | Low strike, arm side | Down | x2", "Four-seam | Top, middle | Game effort | x2"] },
+     { "block": "Sit five minutes, then set two", "rows": ["Four-seam | Top, glove side | Strike one | x2", "Hard SL | Low strike, glove side | Strike | x2", "Four-seam | Top, arm side | Top | x2", "Breaker | Belt, glove-side edge | Land it | x2", "Four-seam | Above the zone (chase) | Above | x2", "Breaker | Bury, glove side | Bury | x2", "Arm-side | Low strike, arm side | Down | x2", "Four-seam | Top, middle | Game effort | x2"] }
+    ] },
+  { "pen": 9, "phase": "Compete", "pitches": 30, "purpose": "Two made-up innings, three hitters each, catcher calls it off this script. Sit five minutes between.",
+    "blocks": [
+     { "block": "Inning one: righty, lefty, righty", "rows": ["Four-seam | Top, glove side | R · 0-0 | x1", "Hard SL | Low strike, glove side | R · ahead | x1", "Four-seam | Above the zone (chase) | R · two strikes | x1", "Breaker | Bury, glove side | R · put-away | x1", "Four-seam | Top, arm side | R · if still alive | x1", "Four-seam | Top, arm side | L · 0-0 | x1", "Arm-side | Low strike, arm side | L · ahead or even | x1", "Four-seam | Top, glove side | L · in at the top | x1", "Breaker | Bury, back foot (lefty) | L · put-away | x1", "Four-seam | Above the zone (chase) | L · if still alive | x1", "Hard SL | Low strike, glove side | R · 0-0 | x1", "Four-seam | Top, middle | R · even | x1", "Four-seam | Top, glove side | R · two strikes | x1", "Breaker | Bury, glove side | R · put-away | x1", "Four-seam | Top, middle | R · finish | x1"] },
+     { "block": "Inning two: lefty, righty, lefty", "rows": ["Four-seam | Top, glove side | L · 0-0 | x1", "Four-seam | Top, arm side | L · ahead | x1", "Arm-side | Low strike, arm side | L · even | x1", "Breaker | Bury, back foot (lefty) | L · put-away | x1", "Four-seam | Above the zone (chase) | L · if still alive | x1", "Four-seam | Top, arm side | R · 0-0 | x1", "Hard SL | Belt, glove-side edge | R · behind, strike | x1", "Four-seam | Top, glove side | R · even | x1", "Breaker | Bury, glove side | R · put-away | x1", "Four-seam | Above the zone (chase) | R · if still alive | x1", "Hard SL | Low strike, glove side | L · 0-0, back door | x1", "Four-seam | Top, arm side | L · ahead | x1", "Arm-side | Low strike, arm side | L · two strikes | x1", "Four-seam | Top, glove side | L · in at the top | x1", "Four-seam | Top, middle | L · finish | x1"] }
+    ] },
+  { "pen": 10, "phase": "Compete", "pitches": 30, "purpose": "Test day. Hitters in the box if we have them. Everything measured, everything tagged.",
+    "blocks": [
+     { "block": "Inning one, 15 pitches", "rows": ["Four-seam | Top, glove side | Catcher calls it | x5", "Hard SL | Low strike, glove side | Catcher calls it | x4", "Breaker | Bury, glove side | Catcher calls it | x3", "Arm-side | Low strike, arm side | Catcher calls it | x3"] },
+     { "block": "Sit five minutes. Inning two, 15 pitches", "rows": ["Four-seam | Top, arm side | Catcher calls it | x5", "Hard SL | Belt, glove-side edge | Catcher calls it | x4", "Breaker | Bury, glove side | Catcher calls it | x3", "Arm-side | Low strike, arm side | Catcher calls it | x3"] }
+    ] }
+ ]
+}
+</script>
+
+<script>
+(function () {
+  'use strict';
+  var D = JSON.parse(document.getElementById('data').textContent);
+  var P = D.player, S = D.season_2026, C = S.college, PRO = S.pro, A = D.arsenal_measured;
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function day(iso) { var p = iso.split('-'); return MON[+p[1] - 1] + ' ' + (+p[2]); }          // 2026-07-12 -> Jul 12
+  function era(n) { return n.toFixed(2); }                                                      // same value, two decimals
+  function signed(n) { return (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n); }
+  function tile(v, label) { return '<div class="tile"><b>' + esc(v) + '</b><small>' + esc(label) + '</small></div>'; }
+
+  // The measured window, read from the sample line: first and last tracked date.
+  var sm = A.sample.match(/\((\d{4})-(\d\d)-(\d\d),.*?(\d\d)-(\d\d)\)/);
+  var RANGE = MON[+sm[2] - 1] + ' ' + (+sm[3]) + ' to ' + MON[+sm[4] - 1] + ' ' + (+sm[5]) + ', ' + sm[1];
+  var CHIP = {
+    'measured': '<span class="st st-measured">Measured · ' + esc(RANGE) + '</span>',
+    'test': '<span class="st st-test">Test</span>',
+    'not measured': '<span class="st st-not">Not measured</span>'
+  };
+  // Pitch names as they are written in the pen rows -> colour and status.
+  var PITCH = {
+    'Four-seam': { c: 'var(--p-FB)', st: 'measured' },
+    'Breaker': { c: 'var(--p-CB)', st: 'measured' },
+    'Hard SL': { c: 'var(--p-SL)', st: 'test' },
+    'Hard slider': { c: 'var(--p-SL)', st: 'test' },
+    'Arm-side': { c: 'var(--p-AS)', st: 'not measured' },
+    'Arm-side pitch': { c: 'var(--p-AS)', st: 'not measured' }
+  };
+  function pill(name) { var p = PITCH[name] || { c: 'var(--ink3)' }; return '<span class="pill" style="background:' + p.c + '">' + esc(name) + '</span>'; }
+
+  var h = '';
+
+  // ---------- a. header ----------
+  h += '<div class="hero hud"><div class="eyebrow">2026 recap · offseason bullpen sheet</div>' +
+    '<h1>' + esc(P.name) + '</h1>' +
+    '<div class="org"><em>' + esc(P.throws) + 'HP</em> · ' + esc(P.height) + ' / ' + esc(P.weight) + ' · <em>' + esc(P.org) + '</em> · ' + esc(P.level) + '</div>' +
+    '<div class="bg">Drafted ' + esc(P.draft) + '. ' + esc(P.background) + '.</div></div>';
+
+  // ---------- b. 2026 recap ----------
+  h += '<section id="recap"><div class="sechead"><span class="n">01</span><h2>2026 Recap</h2></div>';
+  h += '<div class="subhead">' + esc(C.team) + '</div><div class="tiles">' +
+    tile(C.G, 'Games') + tile(C.IP, 'Innings') + tile(era(C.ERA), 'ERA') + tile(era(C.WHIP), 'WHIP') +
+    tile(C.SO, 'Strikeouts') + tile(C.BB, 'Walks') + tile(C.K_pct + '%', 'Strikeout rate') + tile(C.BB_pct + '%', 'Walk rate') +
+    tile(C.opp_avg, 'Opp. average') + tile(C.H, 'Hits') + tile(C.xbh_allowed, 'Extra-base hits') + tile(C.HR, 'Home runs') +
+    tile(C.HBP, 'Hit batters') + tile(C.R, 'Runs') + tile(C.ER, 'Earned runs') + tile(C.BF, 'Batters faced') + '</div>';
+  h += '<div class="tiles" style="margin-top:8px">' +
+    tile(era(C.acc_regular_season.ERA), 'ERA · ACC regular season') + tile(C.acc_regular_season.IP, 'Innings · ACC regular season') +
+    tile(C.acc_regular_season.SO, 'Strikeouts · ACC regular season') + tile(era(C.era_outside_apr1), 'ERA outside Apr 1') + '</div>';
+  h += '<p class="note">' + esc(C.note) + '.</p>';
+  h += '<div class="subhead">' + esc(PRO.team) + ' · ' + esc(day(PRO.date)) + ' <span class="st st-not">Not measured · no pitch shapes from this outing</span></div><div class="tiles">' +
+    tile(PRO.IP, 'Innings') + tile(PRO.H, 'Hits') + tile(PRO.R, 'Runs') + tile(PRO.ER, 'Earned runs') + tile(PRO.BB, 'Walks') + tile(PRO.SO, 'Strikeouts') +
+    tile(PRO.HBP, 'Hit batters') + tile(PRO.BF, 'Batters faced') + tile(PRO.pitches, 'Pitches') + tile(PRO.strikes, 'Strikes') + tile(PRO.swings, 'Swings') + tile(PRO.whiffs, 'Misses') + '</div>';
+  h += '<div class="subhead">The year, in order</div><ol class="time">' + S.timeline.map(function (t) {
+    return '<li><b>' + esc(day(t[0])) + '</b><span>' + esc(t[1]) + '</span></li>'; }).join('') + '</ol>';
+  h += '<div class="two" style="margin-top:22px">' +
+    '<div class="listcard good"><h3>What is working</h3><ul>' + D.working.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
+    '<div class="listcard miss"><h3>What is missing</h3><ul>' + D.missing.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div></div>';
+  h += '<div class="subhead">The five fixes</div><div class="goals">' + D.fixes.map(function (x, i) {
+    var k = x.indexOf(':'); var head = k > 0 ? ' · ' + x.slice(0, k) : ''; var rest = k > 0 ? x.slice(k + 1).trim() : x;
+    return '<div class="goal"><h3>' + (i + 1) + esc(head) + '</h3><p>' + esc(rest) + '</p></div>'; }).join('') + '</div>';
+  h += '</section>';
+
+  // ---------- c. arsenal ----------
+  var FF = A.FF, BK = A.BRK;
+  function row(label, a, b) { return '<tr><td class="lab">' + esc(label) + '</td><td class="num">' + esc(a) + '</td><td class="num">' + esc(b) + '</td></tr>'; }
+  h += '<section id="arsenal"><div class="sechead"><span class="n">02</span><h2>Arsenal</h2>' +
+    '<p>' + esc(A.sample) + '. Ride is how much the ball holds its line against gravity. Side is how far it moves left or right. Both in inches. Plus on side means arm side.</p></div>';
+  h += '<div class="arsenal"><div>' +
+    '<div class="subhead" style="margin-top:0">Measured shape ' + CHIP.measured + '</div>' +
+    '<div class="tablewrap"><table><tr><th></th><th>Four-seam</th><th>Breaking ball</th></tr>' +
+    row('Pitches measured', FF.n, BK.n) +
+    row('Speed, mph', FF.velo, BK.velo) +
+    row('Top speed, mph', FF.velo_max, '') +
+    row('Ride, in.', signed(FF.ivb), signed(BK.ivb)) +
+    row('Side, in.', signed(FF.hb), signed(BK.hb)) +
+    row('Spin, rpm', FF.spin, BK.spin) +
+    row('Extension, ft', FF.ext_ft, BK.ext_ft) +
+    row('Release height, ft', FF.rel_height_ft, BK.rel_height_ft) +
+    row('Release side, ft', signed(FF.rel_side_ft), signed(BK.rel_side_ft)) +
+    row('Misses / swings', FF.whiffs + ' / ' + FF.swings, BK.whiffs + ' / ' + BK.swings) +
+    row('In the zone', FF.in_zone + ' of ' + FF.n, BK.in_zone + ' of ' + BK.n) +
+    row('Strikes', FF.strikes + ' of ' + FF.n, BK.strikes + ' of ' + BK.n) +
+    row('Chases / pitches out of the zone', FF.chase, BK.chase) +
+    '</table></div>' +
+    '<p class="note">' + esc(BK.label) + '. Speed gap between the two pitches: ' + esc(A.velo_gap_mph) + ' mph. Release side gap: ' + esc(A.release_side_gap_in) + ' in.</p>' +
+    '<div class="subhead">Four-seam, a closer look ' + CHIP.measured + '</div>' +
+    '<div class="tablewrap"><table><tr><th>Outing</th><th>Speed, mph</th><th>Ride, in.</th></tr>' +
+    Object.keys(FF.by_date_velo_ivb).map(function (k) { var v = FF.by_date_velo_ivb[k];
+      return '<tr><td class="lab">' + esc(day('2026-' + k)) + '</td><td class="num">' + esc(v[0]) + '</td><td class="num">' + esc(v[1]) + '</td></tr>'; }).join('') +
+    '</table></div>' +
+    '<div class="tablewrap" style="margin-top:8px"><table><tr><th>Misses / swings</th><th></th></tr>' +
+    '<tr><td class="lab">Top half of the zone</td><td class="num">' + esc(FF.upper_half_whiffs) + '</td></tr>' +
+    '<tr><td class="lab">Bottom half of the zone</td><td class="num">' + esc(FF.lower_half_whiffs) + '</td></tr>' +
+    '<tr><td class="lab">Against lefties</td><td class="num">' + esc(FF.vs_L_whiffs) + '</td></tr>' +
+    '<tr><td class="lab">Against righties</td><td class="num">' + esc(FF.vs_R_whiffs) + '</td></tr>' +
+    '</table></div>' +
+    '<div class="subhead">Grips</div><div class="tablewrap"><table>' + D.targets.map(function (t) {
+      return '<tr><td>' + pill(t.pitch) + '</td><td><span class="st st-not">Grip · not measured</span></td></tr>'; }).join('') + '</table></div>' +
+    '<p class="note">No grip is on file for any pitch yet. Every pen gets tagged by grip from Pen 1.</p>' +
+    '</div>';
+
+  // movement plot: side on x (arm side to the right), ride on y, pitcher's view. 10 px per inch.
+  var X0 = -20, X1 = 15, Y0 = -12, Y1 = 24, PX = 10, L = 46, T = 26;
+  function X(v) { return L + (v - X0) * PX; } function Y(v) { return T + (Y1 - v) * PX; }
+  var W = X(X1) + 14, H = Y(Y0) + 52, g = '';
+  var mono = 'font-family="IBM Plex Mono, monospace"';
+  for (var gx = X0; gx <= X1; gx += 5) {
+    g += '<line x1="' + X(gx) + '" y1="' + Y(Y1) + '" x2="' + X(gx) + '" y2="' + Y(Y0) + '" stroke="' + (gx === 0 ? 'var(--ink3)' : 'var(--line)') + '"/>' +
+      '<text x="' + X(gx) + '" y="' + (Y(Y0) + 15) + '" font-size="11" fill="var(--ink3)" text-anchor="middle" ' + mono + '>' + (gx > 0 ? '+' : '') + gx + '</text>';
+  }
+  for (var gy = -10; gy <= 20; gy += 5) {
+    g += '<line x1="' + X(X0) + '" y1="' + Y(gy) + '" x2="' + X(X1) + '" y2="' + Y(gy) + '" stroke="' + (gy === 0 ? 'var(--ink3)' : 'var(--line)') + '"/>' +
+      '<text x="' + (X(X0) - 7) + '" y="' + (Y(gy) + 4) + '" font-size="11" fill="var(--ink3)" text-anchor="end" ' + mono + '>' + (gy > 0 ? '+' : '') + gy + '</text>';
+  }
+  g += '<rect x="' + X(X0) + '" y="' + Y(Y1) + '" width="' + (X1 - X0) * PX + '" height="' + (Y1 - Y0) * PX + '" fill="none" stroke="var(--line2)"/>';
+  // Arm-side pitch: no shape yet. The box is the arm-side half of the plot; the ring is the "6+ in. different" rule.
+  var armRule = D.targets[3].shape.match(/(\d+)\+/); var ringIn = +armRule[1];
+  g += '<rect x="' + (X(0) + 3) + '" y="' + (Y(Y1) + 3) + '" width="' + ((X1 - 0) * PX - 6) + '" height="' + ((Y1 - Y0) * PX - 6) + '" fill="rgba(111,132,148,.05)" stroke="var(--ink3)" stroke-width="1.5" stroke-dasharray="6 5"/>' +
+    '<text x="' + (X(X1) - 9) + '" y="' + (Y(Y0) - 30) + '" font-size="11" font-weight="600" fill="var(--ink3)" text-anchor="end" ' + mono + '>TEST ZONE</text>' +
+    '<text x="' + (X(X1) - 9) + '" y="' + (Y(Y0) - 16) + '" font-size="10.5" fill="var(--ink3)" text-anchor="end" ' + mono + '>arm-side pitch · not measured</text>' +
+    '<circle cx="' + X(FF.hb) + '" cy="' + Y(FF.ivb) + '" r="' + ringIn * PX + '" fill="none" stroke="var(--ink3)" stroke-dasharray="2 4"/>' +
+    '<text x="' + X(FF.hb) + '" y="' + (Y(FF.ivb) + ringIn * PX + 14) + '" font-size="10" fill="var(--ink3)" text-anchor="middle" ' + mono + '>outside this ring: ' + ringIn + '+ in.</text>';
+  // Hard slider: test zone from its target shape ("ride a to b, glove side c-d").
+  var hs = D.targets[2].shape.match(/ride\s*(-?\d+)\s*to\s*\+?(-?\d+),\s*glove side\s*(\d+)-(\d+)/);
+  var r0 = +hs[1], r1 = +hs[2], s0 = +hs[3], s1 = +hs[4];
+  g += '<rect x="' + X(-s1) + '" y="' + Y(r1) + '" width="' + (s1 - s0) * PX + '" height="' + (r1 - r0) * PX + '" fill="rgba(255,179,71,.07)" stroke="var(--warn)" stroke-width="1.5" stroke-dasharray="6 4"/>' +
+    '<text x="' + (X(-s1) + (s1 - s0) * PX / 2) + '" y="' + (Y(r1) - 20) + '" font-size="11" font-weight="600" fill="var(--warn)" text-anchor="middle" ' + mono + '>TEST ZONE</text>' +
+    '<text x="' + (X(-s1) + (s1 - s0) * PX / 2) + '" y="' + (Y(r1) - 7) + '" font-size="10.5" fill="var(--warn)" text-anchor="middle" ' + mono + '>hard slider</text>';
+  // Measured pitches: solid dots.
+  g += '<circle cx="' + X(FF.hb) + '" cy="' + Y(FF.ivb) + '" r="7" fill="var(--p-FB)"/>' +
+    '<text x="' + (X(FF.hb) - 12) + '" y="' + (Y(FF.ivb) - 5) + '" font-size="11.5" fill="var(--ink)" text-anchor="end" ' + mono + '>Four-seam</text>' +
+    '<text x="' + (X(FF.hb) - 12) + '" y="' + (Y(FF.ivb) + 9) + '" font-size="10.5" fill="var(--ink2)" text-anchor="end" ' + mono + '>' + signed(FF.hb) + ', ' + signed(FF.ivb) + '</text>' +
+    '<circle cx="' + X(BK.hb) + '" cy="' + Y(BK.ivb) + '" r="7" fill="var(--p-CB)"/>' +
+    '<text x="' + (X(BK.hb) + 12) + '" y="' + (Y(BK.ivb) - 3) + '" font-size="11.5" fill="var(--ink)" ' + mono + '>Breaking ball</text>' +
+    '<text x="' + (X(BK.hb) + 12) + '" y="' + (Y(BK.ivb) + 11) + '" font-size="10.5" fill="var(--ink2)" ' + mono + '>' + signed(BK.hb) + ', ' + signed(BK.ivb) + '</text>';
+  g += '<text x="' + X(X0) + '" y="' + (Y(Y0) + 36) + '" font-size="11.5" fill="var(--ink2)" font-family="Inter, sans-serif">← glove side</text>' +
+    '<text x="' + X(X1) + '" y="' + (Y(Y0) + 36) + '" font-size="11.5" fill="var(--ink2)" text-anchor="end" font-family="Inter, sans-serif">arm side →</text>' +
+    '<text x="' + X((X0 + X1) / 2) + '" y="' + (Y(Y0) + 36) + '" font-size="11" fill="var(--ink3)" text-anchor="middle" font-family="Inter, sans-serif">Side, in.</text>' +
+    '<text x="12" y="' + Y((Y0 + Y1) / 2) + '" font-size="11" fill="var(--ink3)" text-anchor="middle" font-family="Inter, sans-serif" transform="rotate(-90 12 ' + Y((Y0 + Y1) / 2) + ')">Ride, in.</text>';
+  h += '<div class="plot hud"><div class="eyebrow" style="margin-bottom:8px">Movement · pitcher\'s view</div>' +
+    '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Movement plot: side on the horizontal axis with arm side to the right, ride on the vertical axis">' + g + '</svg>' +
+    '<div class="legend">' +
+    '<span><i style="background:var(--p-FB);border-radius:50%"></i>Four-seam, measured</span>' +
+    '<span><i style="background:var(--p-CB);border-radius:50%"></i>Breaking ball, measured</span>' +
+    '<span><i style="border:1.5px dashed var(--warn)"></i>Hard slider test zone. A place to aim for, not a measured pitch.</span>' +
+    '<span><i style="border:1.5px dashed var(--ink3)"></i>Arm-side pitch test zone. No shape yet, so the box is the whole arm side. It has to finish outside the dotted ring.</span>' +
+    '</div></div>';
+  h += '</div></section>';
+
+  // ---------- d. offseason bullpen sheet ----------
+  var total = D.pens.reduce(function (n, p) { return n + p.pitches; }, 0);
+  h += '<section id="pens"><div class="sechead"><span class="n">03</span><h2>Offseason Bullpen Sheet</h2>' +
+    '<p>' + D.pens.length + ' pens, ' + total + ' pitches. Every pitch has a spot and a cue.</p></div>';
+  h += '<div class="subhead" style="margin-top:0">Pitch targets</div><div class="tablewrap"><table><tr><th>Pitch</th><th>Where the pitch stands</th><th>Target speed, mph</th><th>Target shape, in.</th><th>Target spot</th></tr>' +
+    D.targets.map(function (t) {
+      return '<tr><td>' + pill(t.pitch) + '</td><td>' + CHIP[t.status] + '</td>' +
+        '<td class="' + (/\d/.test(t.speed) ? 'num' : 'dim') + '">' + esc(t.speed) + '</td>' +
+        '<td class="' + (t.status === 'not measured' ? 'dim' : 'num') + '">' + esc(t.shape) + '</td>' +
+        '<td class="lab">' + esc(t.where) + '</td></tr>'; }).join('') + '</table></div>' +
+    '<p class="note">Every speed and shape in this table is a target to aim for in the pens, not a measured number. Only the four-seam and the breaking ball have been measured; those numbers are in the Arsenal section.</p>';
+  h += '<div class="subhead">The 10-pen build</div><div class="tablewrap"><table><tr><th>Pen</th><th>Phase</th><th>Pitches</th><th>What it is for</th></tr>' +
+    D.pens.map(function (p) { return '<tr><td class="num">Pen ' + p.pen + '</td><td class="lab">' + esc(p.phase) + '</td><td class="num">' + p.pitches + '</td><td class="lab">' + esc(p.purpose) + '</td></tr>'; }).join('') +
+    '<tr><td class="num">Total</td><td></td><td class="num">' + total + '</td><td></td></tr></table></div>';
+
+  // Expand "Pitch | Location | Cue | xN" into N numbered pitches.
+  function expand(pen) {
+    var out = [], n = 0;
+    pen.blocks.forEach(function (b) {
+      out.push({ block: b.block });
+      b.rows.forEach(function (r) {
+        var f = r.split(' | '); var times = +f[3].replace(/^x/, '');
+        for (var i = 0; i < times; i++) out.push({ n: ++n, pitch: f[0], loc: f[1], cue: f[2] });
+      });
+    });
+    return { rows: out, count: n };
+  }
+  h += '<div class="pennav" id="pennav" role="group" aria-label="Pick a pen">' + D.pens.map(function (p) {
+    return '<button type="button" data-pen="' + p.pen + '" aria-pressed="false">Pen ' + p.pen + '<small>' + esc(p.phase) + ' · ' + p.pitches + '</small></button>'; }).join('') +
+    '<button type="button" class="all" data-pen="all" aria-pressed="false">All pens<small>' + total + ' pitches</small></button></div>';
+  h += '<div id="penout">' + D.pens.map(function (p) {
+    var e = expand(p);
+    return '<div class="penblock" data-pen="' + p.pen + '" data-count="' + e.count + '" data-planned="' + p.pitches + '">' +
+      '<div class="hud penhead"><div><div class="when">Pen ' + p.pen + ' of ' + D.pens.length + ' · ' + esc(p.phase) + '</div><h3>Pen ' + p.pen + '</h3><p>' + esc(p.purpose) + '</p></div>' +
+      '<div class="stats"><small>Pitches</small><b>' + e.count + '</b></div></div>' +
+      '<div class="tablewrap"><table class="script"><tr><th>#</th><th>Pitch</th><th>Spot</th><th>Cue</th></tr>' +
+      e.rows.map(function (r) {
+        return r.block ? '<tr class="brk"><td colspan="4">' + esc(r.block) + '</td></tr>'
+          : '<tr><td class="n">' + r.n + '</td><td>' + pill(r.pitch) + '</td><td class="loc">' + esc(r.loc) + '</td><td class="cue">' + esc(r.cue) + '</td></tr>'; }).join('') +
+      '</table></div></div>'; }).join('') + '</div>';
+  h += '</section>';
+
+  // ---------- e. how we decide / still needed ----------
+  h += '<section id="rules"><div class="sechead"><span class="n">04</span><h2>How we decide</h2></div><ol class="rules">' +
+    D.decision_rules.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol></section>';
+  h += '<section id="needed"><div class="sechead"><span class="n">05</span><h2>Still needed</h2></div><ul class="open">' +
+    D.open_items.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></section>';
+  h += '<footer><span>No Brand Baseball Analytics</span><span>Measured · ' + esc(RANGE) + '</span></footer>';
+
+  document.getElementById('app').innerHTML = h;
+
+  // pen picker
+  function showPen(which) {
+    Array.prototype.forEach.call(document.querySelectorAll('#penout .penblock'), function (el) {
+      el.hidden = !(which === 'all' || el.getAttribute('data-pen') === String(which)); });
+    Array.prototype.forEach.call(document.querySelectorAll('#pennav button'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-pen') === String(which) ? 'true' : 'false'); });
+  }
+  document.getElementById('pennav').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (b) showPen(b.getAttribute('data-pen')); });
+  showPen(1);
+
+  // The roster cards deep-link to #recap and #pens; the sections are drawn after load, so jump now.
+  if (location.hash) { var t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
+})();
+</script>
+</body>
+</html>
