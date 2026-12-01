@@ -1,5 +1,5 @@
 window.NBB_ROSTER = {
-  "updated": "2026-11-23",
+  "updated": "2026-12-01",
   "push": true,
   "coachTools": [
     {
@@ -1002,37 +1002,16 @@ window.NBB_ROSTER = {
       ]
     },
     {
-      "id": "harrington",
-      "first": "Thomas",
-      "last": "Harrington",
-      "org": "Pirates",
-      "level": "MiLB",
-      "role": "Swingman",
-      "hand": "RHP",
+      "id": "veasey",
+      "first": "Ariston",
+      "last": "Veasey",
+      "org": "Cubs",
+      "level": "",
+      "role": "",
+      "hand": "",
       "reports": [
         {
-          "id": "harrington-pen",
-          "kind": "pen",
-          "title": "Offseason Bullpen Plan 2026-27",
-          "updated": "2026-11-06",
-          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pens/index.html#harrington"
-        },
-        {
-          "id": "harrington-scout",
-          "kind": "scout",
-          "title": "Scouting Report",
-          "updated": "2026-07-10",
-          "url": "https://sicher19-dev.github.io/harrington-scout/"
-        },
-        {
-          "id": "harrington-snapshot",
-          "kind": "snapshot",
-          "title": "2026 Season Snapshot",
-          "updated": "2026-09-26",
-          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pdfview.html?f=https%3A%2F%2Fsicher19-dev.github.io%2FNo-Brand-2026-Season-Snapshots%2Fthomas-harrington.pdf&t=2026%20Season%20Snapshot"
-        },
-        {
-          "id": "harrington-grips",
+          "id": "veasey-grips",
           "kind": "lab",
           "title": "Pitch Grip Library",
           "updated": "2026-09-07",
