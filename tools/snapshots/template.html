@@ -113,13 +113,11 @@ h+='<div class="tiles">'+tiles.map(function(t){return '<div class="tile"><b>'+e(
 
 // ---------- season ----------
 if(D.levels.length){
-  h+=sec('season','Season by level','Rates count every hitter he faced. vs L and vs R show strikeout % / walk %, with hitters faced and homers under it. CSW is called strikes plus whiffs.');
-  h+='<div class="tablewrap"><table><thead><tr><th>Level</th><th>G</th><th>GS</th><th>IP</th><th>ERA</th><th>FIP</th><th>K%</th><th>BB%</th><th>HR</th><th>CSW%</th><th>Whiff%</th><th>GB%</th><th>1st-pitch strike%</th><th>vs L</th><th>vs R</th></tr></thead><tbody>'+
+  h+=sec('season','Season by level','K% is strikeouts and BB% is walks, out of every hitter he faced. vs L and vs R show strikeout % / walk % against lefties and righties, with hitters faced (BF) and homers under it. CSW is called strikes plus swings and misses. GB is ground balls.');
+  h+='<div class="tablewrap"><table><thead><tr><th>Level</th><th>G</th><th>GS</th><th>IP</th><th>ERA</th><th>K%</th><th>BB%</th><th>HR</th><th>CSW%</th><th>Whiff%</th><th>GB%</th><th>1st-pitch strike%</th><th>vs L</th><th>vs R</th></tr></thead><tbody>'+
   D.levels.map(function(l){var g=l.g.split('/');return '<tr><td><b>'+e(LEVEL[l.level]||l.level)+'</b><small>'+e(l.team)+'</small></td>'+
-    [g[0],g[1],l.ip,l.era,l.fip,l.k,l.bb,l.hr,l.csw,l.whiff,l.gb,l.fps].map(function(v){return '<td class="m">'+e(v)+'</td>'}).join('')+
+    [g[0],g[1],l.ip,l.era,l.k,l.bb,l.hr,l.csw,l.whiff,l.gb,l.fps].map(function(v){return '<td class="m">'+e(v)+'</td>'}).join('')+
     '<td class="m">'+e(l.vl)+'<small>'+e(l.vlbf)+'</small></td><td class="m">'+e(l.vr)+'<small>'+e(l.vrbf)+'</small></td></tr>'}).join('')+'</tbody></table></div>';
-  var mods=D.levels.filter(function(l){return l.models});
-  if(mods.length)h+='<div class="models">'+mods.map(function(l){return '<div><b>'+e(LEVEL[l.level]||l.level)+' · under the hood:</b> '+e(l.models)+'</div>'}).join('')+'</div>';
   h+='</section>';
 }else if(D.seasons.length){
   h+=sec('season','Season by season','');

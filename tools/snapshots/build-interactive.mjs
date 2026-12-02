@@ -164,9 +164,26 @@ function parse(file) {
 
 // ------------------------------------------------------------------------------------------------------------
 const PAGE = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'template.html'), 'utf8');
+const PLAIN = JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'plain.json'), 'utf8'));
 const all = {};
 for (const [file, id] of Object.entries(PITCHERS)) {
   const D = parse(file); D.id = id; all[id] = D;
+  // Player-facing wording: tools/snapshots/plain.json holds the same content in simple language.
+  // It may drop numbers but never add one: every number in it has to be in the PDF.
+  const P = PLAIN[id];
+  if (P && !DUMP) {
+    const pdfText = pdftotext(['-layout', path.join(PDF_DIR, file + '.pdf'), '-']);
+    const nums = s => s.match(/\d[\d,.:\/]*\d|\d/g) || [];
+    const texts = [P.summary, ...P.who, ...Object.values(P.plan).flat(), ...(P.notes || []), ...(P.need || []), P.source];
+    const bad = [...new Set(texts.flatMap(nums).filter(n => !pdfText.includes(n)))];
+    if (bad.length) throw new Error(id + ': plain wording has numbers that are not in the PDF: ' + bad.join(' '));
+    for (const k of Object.keys(D.plan)) if (P.plan[k].length !== D.plan[k].length) throw new Error(id + ': plan lane ' + k + ' has a different number of items');
+    if ((P.notes || []).length !== D.reported.length || (P.need || []).length !== D.need.length) throw new Error(id + ': notes or need list length differs');
+    D.summary = P.summary; D.who = P.who; D.plan = P.plan; D.source = P.source; D.need = P.need || [];
+    D.reported.forEach((r, i) => { r.note = P.notes[i]; });
+    D.levels.forEach(l => { delete l.fip; delete l.models; });   // model stats stay on the PDF card, not the player page
+    delete D.profileNote;
+  }
   if (DUMP) continue;
   const out = path.join(ROOT, 'docs', id);
   fs.mkdirSync(out, { recursive: true });
