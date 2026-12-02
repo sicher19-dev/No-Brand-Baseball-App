@@ -604,34 +604,6 @@ window.NBB_ROSTER = {
       ]
     },
     {
-      "id": "boyd",
-      "first": "Matt",
-      "last": "Boyd",
-      "aliases": [
-        "Matthew"
-      ],
-      "org": "Free agent",
-      "level": "MLB",
-      "role": "Starter",
-      "hand": "LHP",
-      "reports": [
-        {
-          "id": "boyd-scout",
-          "kind": "scout",
-          "title": "Wild Card Game 1 Scout",
-          "updated": "2026-09-30",
-          "url": "https://sicher19-dev.github.io/boyd_scout/"
-        },
-        {
-          "id": "boyd-grips",
-          "kind": "lab",
-          "title": "Pitch Grip Library",
-          "updated": "2026-09-07",
-          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-Pitch-Grip-Library/"
-        }
-      ]
-    },
-    {
       "id": "dana",
       "first": "Caden",
       "last": "Dana",
