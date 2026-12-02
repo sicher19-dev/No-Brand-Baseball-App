@@ -1,5 +1,5 @@
 window.NBB_ROSTER = {
-  "updated": "2026-12-01",
+  "updated": "2026-12-02",
   "push": true,
   "coachTools": [
     {
@@ -704,6 +704,13 @@ window.NBB_ROSTER = {
           "title": "Offseason Bullpen Plan 2026-27",
           "updated": "2026-11-06",
           "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pens/index.html#johnson"
+        },
+        {
+          "id": "johnson-postpen-2026-11-20",
+          "kind": "pen",
+          "title": "Post-Pen Card - Pen 1, Nov 20",
+          "updated": "2026-11-20",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pdfview.html?f=docs%2Fjohnson%2Fpost-pen-2026-11-20.pdf&t=Post-Pen%20Card%20-%20Pen%201%2C%20Nov%2020"
         },
         {
           "id": "johnson-snapshot-page",
