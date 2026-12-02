@@ -1,0 +1,146 @@
+﻿<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ben Kudrna · 2026 Snapshot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#05080b; --panel:#0a1117; --panel2:#0e171f; --line:#1a2a36; --line2:#24394a;
+  --ink:#e8f1f6; --ink2:#a9b9c5; --ink3:#6f8494;
+  --cy:#4fd3ff; --cy2:#1f8fb8; --cydim:rgba(79,211,255,.10);
+  --good:#36e2b4; --warn:#ffb347; --bad:#ff6b5a;
+  --disp:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--body);margin:0;
+  background-image:linear-gradient(rgba(79,211,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(79,211,255,.035) 1px,transparent 1px);background-size:32px 32px}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:20px;padding-block:0 64px}
+h1,h2,h3{font-family:var(--disp);text-transform:uppercase;letter-spacing:.04em;margin:0;text-wrap:balance}
+.eyebrow{font:600 11px/1.3 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--cy)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.hud{position:relative;background:var(--panel);border:1px solid var(--line2);
+  clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+.hud::before{content:"";position:absolute;left:0;top:0;width:20px;height:20px;border-top:2px solid var(--cy);border-left:2px solid var(--cy);clip-path:polygon(0 0,100% 0,0 100%)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(5,8,11,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:18px;padding-block:10px;flex-wrap:wrap}
+.nb{display:flex;align-items:center;gap:10px}
+.nb b{font:800 26px/1 var(--disp);letter-spacing:.02em;color:#fff;border:2px solid var(--cy);padding:2px 6px 0;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.nb span{font:600 12px/1.15 var(--disp);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;margin-top:22px}
+.hero .id{padding:22px 24px}
+.hero h1{font-size:clamp(42px,7vw,76px);line-height:.9;font-weight:800;margin-top:10px}
+.hero .org{margin-top:10px;font:500 13px/1.4 var(--mono);color:var(--ink2)}
+.hero .org em{color:var(--cy);font-style:normal}
+.where{padding:18px 22px}
+.where p{margin:10px 0 0;color:var(--ink2)}
+section{margin-top:40px;scroll-margin-top:70px}
+.sechead{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--line2);padding-bottom:8px;margin-bottom:14px}
+.sechead h2{font-size:30px;font-weight:700}
+.sechead .n{font:600 12px var(--mono);color:var(--cy)}
+.sechead p{margin:0;color:var(--ink3);font-size:13px;flex-basis:100%}
+.note{color:var(--ink3);font-size:12px;margin:10px 0 0}
+.tablewrap{overflow-x:auto;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%}
+th{font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--ink3);text-align:left;padding:8px 10px;background:var(--panel2);border-bottom:1px solid var(--line2);white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.m{font-family:var(--mono);font-size:12.5px;white-space:nowrap}
+td small{display:block;color:var(--ink3);font:500 11px var(--mono)}
+td.nt{color:var(--ink2);font-size:13px;min-width:200px}
+.pill{display:inline-block;min-width:34px;text-align:center;font:700 12px var(--mono);padding:2px 6px;color:#06090c;border-radius:2px;margin-right:6px}
+.chip{display:inline-block;font:600 10.5px var(--mono);text-transform:uppercase;letter-spacing:.08em;padding:3px 7px;border:1px solid var(--cy2);color:#06090c;background:var(--cy)}
+.chip.nm{background:transparent;border:1px dashed var(--ink3);color:var(--ink3)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.tile{padding:14px 16px;border:1px solid var(--line);background:var(--panel)}
+.tile b{display:block;font:700 30px/1 var(--disp);color:#fff;letter-spacing:.02em}
+.tile span{display:block;margin-top:6px;color:var(--ink2);font-size:12.5px}
+.two{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:16px;align-items:start}
+.plot{padding:14px}
+.plot svg{display:block;width:100%;height:auto}
+.plot .dot{cursor:pointer}
+.plot .read{min-height:38px;margin-top:8px;font:500 12px/1.5 var(--mono);color:var(--ink2);padding:0}
+.plot .read b{color:#fff}
+tr.on td{background:var(--cydim)}
+tbody.pick tr{cursor:pointer}
+.models{display:grid;gap:6px;margin-top:10px}
+.models div{font:500 12px/1.5 var(--mono);color:var(--ink2);padding:8px 10px;border-left:2px solid var(--cy2);background:var(--panel)}
+.models b{color:var(--ink);font-weight:600}
+.readp{padding:18px 20px}.readp p{margin:0 0 10px;color:var(--ink2)}.readp p:last-child{margin-bottom:0}.readp p b{color:var(--ink)}
+.lanes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.lanetabs{display:none;gap:4px;flex-wrap:wrap;margin-bottom:10px}
+.lanetabs button{background:var(--panel);border:1px solid var(--line2);padding:7px 10px;font:600 14px/1 var(--disp);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.lanetabs button[aria-pressed="true"]{border-color:var(--cy);background:var(--cydim);color:#fff}
+.lane4{padding:14px 16px;border:1px solid var(--line);background:var(--panel)}
+.lane4 h3{font-size:16px;color:var(--cy)}.lane4 ul{margin:8px 0 0;padding-left:16px;color:var(--ink2);font-size:13px;display:grid;gap:7px}
+.need{padding:16px 18px}.need ul{margin:8px 0 0;padding-left:18px;color:var(--ink2);display:grid;gap:6px}
+footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--ink3);font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.1em}
+@media (max-width:1150px){.two{grid-template-columns:minmax(0,1fr)}.two .hud{max-width:480px}}
+@media (max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.lanes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.wrap{padding-inline:16px}.lanes{grid-template-columns:minmax(0,1fr)}.lanetabs{display:flex}.lanes.tabbed .lane4{display:none}.lanes.tabbed .lane4.show{display:block}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+.list{margin:10px 0 0;padding-left:16px;display:grid;gap:8px;color:var(--ink2)}
+.list li::marker{color:var(--cy)}
+.said{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.said span{border:1px solid var(--line2);padding:4px 8px;font:500 12px/1.3 var(--body);color:var(--ink);background:var(--panel2)}
+.fixes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fix{padding:16px 18px;border:1px solid var(--line);background:var(--panel)}
+.fix .num{font:600 11px var(--mono);color:var(--cy);letter-spacing:.14em}
+.fix h3{font-size:20px;color:#fff;margin-top:4px}.fix p{margin:8px 0 0;color:var(--ink2);font-size:13.5px}
+.chip.tg{background:transparent;border:1px dashed var(--cy);color:var(--cy)}
+.pcard{border:1px solid var(--line);background:var(--panel);margin-top:8px}
+.pcard button{display:flex;width:100%;align-items:center;gap:10px;background:transparent;border:0;padding:12px 14px;text-align:left}
+.pcard button h3{font-size:19px;flex:1}
+.pcard button i{font:600 16px var(--mono);color:var(--cy);font-style:normal}
+.pcard .body{display:none;padding:0 14px 14px;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.pcard.open .body{display:grid}
+.pcard .body div p{margin:6px 0 0;color:var(--ink2);font-size:13.5px}
+.seg{display:inline-flex;border:1px solid var(--line2);margin-bottom:12px;flex-wrap:wrap}
+.seg button{background:transparent;border:0;padding:8px 12px;font:600 14px var(--disp);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.seg button[aria-pressed="true"]{background:var(--cydim);color:#fff;outline:1px solid var(--cy)}
+.mix{display:grid;gap:8px;padding:16px 18px}
+.mixrow{display:grid;grid-template-columns:110px minmax(0,1fr) 44px;gap:10px;align-items:center;font:500 13px var(--body)}
+.mixrow .bar{height:18px;background:var(--panel2);border:1px solid var(--line)}
+.mixrow .bar span{display:block;height:100%;transition:width .25s}
+.mixrow b{font:600 13px var(--mono);text-align:right}
+.go{display:inline-block;margin-top:14px;border:1px solid var(--cy);background:var(--cydim);color:#fff;text-decoration:none;padding:9px 14px;font:600 15px var(--disp);letter-spacing:.08em;text-transform:uppercase}
+@media (max-width:700px){.fixes{grid-template-columns:minmax(0,1fr)}.pcard .body{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.mixrow .bar span{transition:none}}
+</style></head><body>
+<header class="top"><div class="wrap"><div class="nb"><b>NB</b><span>No Brand Baseball Analytics<br>2026 Snapshot + Offseason Plan</span></div></div></header>
+<main class="wrap" id="app"></main>
+<script id="data" type="application/json">{"slug":"kudrna","id":"kudrna","name":"Ben Kudrna","hand":"RHP","from":"Age 23 · 6'3\" · Blue Valley Southwest HS (KS)","org":"Kansas City Royals · Triple-A Omaha","where":["2026 was one start: 2 innings at Triple-A Omaha on April 5, with 4 walks in 11 batters. That was his only start of the year.","2025 at Double-A is the body of work: 20 games (19 starts), 94 innings, 4.21 ERA, 24.0% strikeouts, 8.3% walks. In four Triple-A games after that, walks jumped to 27% (17 in 63 batters).","His tracked 2025 games (the four at Triple-A) had the four-seam at 15.3\" of ride from a 43° arm angle, with whiffs on 10% of swings. In the April start it came out from a 38° slot with 12.4\" of ride.","The changeup (6.4\" of ride, 15.5\" of run) and the slider (gyro, almost no break either way) are the out pitches: whiffs on 40% and 50% of swings in those Triple-A games, but in the zone only 25% and 27% of the time. In April the changeup came out harder, with less separation from the four-seam."],"goals":[{"k":"Strikes first","v":"60% strikes on 0-0 four-seams before any secondary work; walks under 10% over 40 live at-bats (8.3% at Double-A in 2025)."},{"k":"Four-seam","v":"17\"+ of ride (15.3\" in 2025), from the 2025 arm angle, at the top of the zone."},{"k":"Changeup","v":"Back to the 2025 shape and its gap from the four-seam, and 40% in the zone (25% in 2025)."},{"k":"Slider","v":"40% in the zone (27% in 2025). Same gyro shape."}],"goalsLabel":"Goals from his 2026 snapshot","said":[],"saidLabel":"","bands":[{"name":"Four-seam","band":"IVB 17\"+ · HB 10\" or less · arm angle within 2° of 2025 · top third on 60%+.","why":"2025: 15.3\" of ride, 9.1\" of run, 43° arm angle, whiffs on 10% of swings. April 2026: 12.4\" from a 38° slot."},{"name":"Changeup","band":"Within 2\" of 2025 · same gap from the four-seam as 2025 · 40%+ in the zone when called for a strike.","why":"2025 (Triple-A): +6.4\" / 15.5\", whiffs on 40% of swings, 25% in the zone."},{"name":"Slider","band":"Within 2\" of 2025 · 40%+ in the zone when called for a strike.","why":"2025: gyro, −0.1\" / 0.5\", whiffs on 50% of swings, 27% in the zone."},{"name":"Curve","band":"Within 2\" of 2025.","why":"2025: −6.5\" / 1.8\" glove side. A show pitch."}],"mix":{"A":{"FB":42,"CH":26,"SL":24,"CB":8},"B":{"FB":42,"CH":26,"SL":24,"CB":8}},"paths":{"A":"Path A · His four-seam, 2025 slot","B":"Path B · Standard four-seam, re-centered"},"open":["Built from his 2025–26 seasons and his snapshot. Every fix counts only once it shows up in games.","Week 1 is the day Derek starts his throwing ramp; the weeks shift with that date. Pitch counts per pen follow Derek's mound volume for Weeks 11–16.","Starter build: the three-inning pens are where the length comes from."]}</script>
+<script>
+(function(){
+var D=JSON.parse(document.getElementById('data').textContent);
+function e(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+var COL={FB:'#ff6b5a',SI:'#f2d15c',CT:'#ffb347',SL:'#a98bff',SW:'#ff8fd0',CB:'#4da8ff',CH:'#36e2b4',SPL:'#9be36a'};
+var NAME={FB:'Four-seam',SI:'Sinker',CT:'Cutter',SL:'Slider',SW:'Sweeper',CB:'Curve',CH:'Changeup',SPL:'Splitter'};
+var h='',n=0;
+function sec(id,title,sub){n++;return '<section id="'+id+'"><div class="sechead"><span class="n">0'+n+'</span><h2>'+title+'</h2>'+(sub?'<p>'+sub+'</p>':'')+'</div>'}
+h+='<div class="hero"><div class="hud id"><div class="eyebrow">'+e(D.hand)+' · '+e(D.from)+'</div><h1>'+e(D.name)+'</h1><div class="org"><em>'+e(D.org)+'</em></div>'+
+   (D.said.length?'<div class="org" style="margin-top:14px">'+e(D.saidLabel)+'</div><div class="said">'+D.said.map(function(s){return '<span>'+e(s)+'</span>'}).join('')+'</div>':'')+'</div>'+
+   '<div class="hud where"><div class="eyebrow">2026 in short</div><ul class="list">'+D.where.map(function(w){return '<li>'+e(w)+'</li>'}).join('')+'</ul></div></div>';
+h+=sec('pitches','Pitch by pitch','Tap a pitch. <span class="chip">Where it stands</span> is what the pitch has done. <span class="chip tg">Target</span> is what the offseason is aiming for, not something measured yet.');
+h+=D.bands.map(function(b,i){return '<div class="pcard'+(i===0?' open':'')+'"><button type="button" aria-expanded="'+(i===0)+'"><h3>'+e(b.name)+'</h3><i>'+(i===0?'–':'+')+'</i></button><div class="body"><div><span class="chip">Where it stands</span><p>'+e(b.why)+'</p></div><div><span class="chip tg">Target</span><p>'+e(b.band)+'</p></div></div></div>'}).join('')+'</section>';
+h+=sec('goals','What we fix',e(D.goalsLabel)+'.');
+h+='<div class="fixes">'+D.goals.map(function(g,i){return '<div class="fix"><div class="num">GOAL '+(i+1)+'</div><h3>'+e(g.k)+'</h3><p>'+e(g.v)+'</p></div>'}).join('')+'</div></section>';
+var keys=Object.keys(D.mix),same=keys.length<2||JSON.stringify(D.mix[keys[0]])===JSON.stringify(D.mix[keys[1]]);
+h+=sec('mix','Planned pitch mix','<span class="chip tg">Target</span> &nbsp;The share of each pitch in the bullpen plan. A plan, not a 2026 number.');
+if(!same)h+='<div class="seg">'+keys.map(function(k,i){return '<button type="button" data-k="'+k+'" aria-pressed="'+(i===0)+'">'+e(D.paths[k]||('Path '+k))+'</button>'}).join('')+'</div>';
+h+='<div class="hud mix" id="mixbox"></div><a class="go" href="../../pens/index.html#'+e(D.slug)+'">Open the bullpen plan</a></section>';
+if(D.open.length)h+='<section id="open"><div class="hud need"><div class="eyebrow">Still open</div><ul>'+D.open.map(function(o){return '<li>'+e(o)+'</li>'}).join('')+'</ul></div></section>';
+h+='<p class="note" style="margin-top:28px">Built from his offseason bullpen plan. No season table or movement plot on this page yet.</p>';
+h+='<footer><span>No Brand Baseball Analytics</span><span>2026 snapshot · offseason plan</span></footer>';
+document.getElementById('app').innerHTML=h;
+function mix(k){var m=D.mix[k],max=Math.max.apply(null,Object.keys(m).map(function(p){return m[p]}));
+  document.getElementById('mixbox').innerHTML=Object.keys(m).map(function(p){return '<div class="mixrow"><span>'+(NAME[p]||p)+'</span><div class="bar"><span style="width:'+(m[p]/max*100)+'%;background:'+(COL[p]||'#e8f1f6')+'"></span></div><b>'+m[p]+'%</b></div>'}).join('')}
+mix(keys[0]);
+document.querySelectorAll('.seg button').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.seg button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});mix(b.dataset.k)})});
+document.querySelectorAll('.pcard button').forEach(function(b){b.addEventListener('click',function(){var c=b.parentNode,o=c.classList.toggle('open');b.setAttribute('aria-expanded',o);b.querySelector('i').textContent=o?'–':'+'})});
+})();
+</script>
+</body></html>

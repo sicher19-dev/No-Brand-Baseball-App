@@ -1,0 +1,146 @@
+﻿<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Paul Skenes · 2026 Snapshot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#05080b; --panel:#0a1117; --panel2:#0e171f; --line:#1a2a36; --line2:#24394a;
+  --ink:#e8f1f6; --ink2:#a9b9c5; --ink3:#6f8494;
+  --cy:#4fd3ff; --cy2:#1f8fb8; --cydim:rgba(79,211,255,.10);
+  --good:#36e2b4; --warn:#ffb347; --bad:#ff6b5a;
+  --disp:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--body);margin:0;
+  background-image:linear-gradient(rgba(79,211,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(79,211,255,.035) 1px,transparent 1px);background-size:32px 32px}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:20px;padding-block:0 64px}
+h1,h2,h3{font-family:var(--disp);text-transform:uppercase;letter-spacing:.04em;margin:0;text-wrap:balance}
+.eyebrow{font:600 11px/1.3 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--cy)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.hud{position:relative;background:var(--panel);border:1px solid var(--line2);
+  clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+.hud::before{content:"";position:absolute;left:0;top:0;width:20px;height:20px;border-top:2px solid var(--cy);border-left:2px solid var(--cy);clip-path:polygon(0 0,100% 0,0 100%)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(5,8,11,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:18px;padding-block:10px;flex-wrap:wrap}
+.nb{display:flex;align-items:center;gap:10px}
+.nb b{font:800 26px/1 var(--disp);letter-spacing:.02em;color:#fff;border:2px solid var(--cy);padding:2px 6px 0;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.nb span{font:600 12px/1.15 var(--disp);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;margin-top:22px}
+.hero .id{padding:22px 24px}
+.hero h1{font-size:clamp(42px,7vw,76px);line-height:.9;font-weight:800;margin-top:10px}
+.hero .org{margin-top:10px;font:500 13px/1.4 var(--mono);color:var(--ink2)}
+.hero .org em{color:var(--cy);font-style:normal}
+.where{padding:18px 22px}
+.where p{margin:10px 0 0;color:var(--ink2)}
+section{margin-top:40px;scroll-margin-top:70px}
+.sechead{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--line2);padding-bottom:8px;margin-bottom:14px}
+.sechead h2{font-size:30px;font-weight:700}
+.sechead .n{font:600 12px var(--mono);color:var(--cy)}
+.sechead p{margin:0;color:var(--ink3);font-size:13px;flex-basis:100%}
+.note{color:var(--ink3);font-size:12px;margin:10px 0 0}
+.tablewrap{overflow-x:auto;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%}
+th{font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--ink3);text-align:left;padding:8px 10px;background:var(--panel2);border-bottom:1px solid var(--line2);white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.m{font-family:var(--mono);font-size:12.5px;white-space:nowrap}
+td small{display:block;color:var(--ink3);font:500 11px var(--mono)}
+td.nt{color:var(--ink2);font-size:13px;min-width:200px}
+.pill{display:inline-block;min-width:34px;text-align:center;font:700 12px var(--mono);padding:2px 6px;color:#06090c;border-radius:2px;margin-right:6px}
+.chip{display:inline-block;font:600 10.5px var(--mono);text-transform:uppercase;letter-spacing:.08em;padding:3px 7px;border:1px solid var(--cy2);color:#06090c;background:var(--cy)}
+.chip.nm{background:transparent;border:1px dashed var(--ink3);color:var(--ink3)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.tile{padding:14px 16px;border:1px solid var(--line);background:var(--panel)}
+.tile b{display:block;font:700 30px/1 var(--disp);color:#fff;letter-spacing:.02em}
+.tile span{display:block;margin-top:6px;color:var(--ink2);font-size:12.5px}
+.two{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:16px;align-items:start}
+.plot{padding:14px}
+.plot svg{display:block;width:100%;height:auto}
+.plot .dot{cursor:pointer}
+.plot .read{min-height:38px;margin-top:8px;font:500 12px/1.5 var(--mono);color:var(--ink2);padding:0}
+.plot .read b{color:#fff}
+tr.on td{background:var(--cydim)}
+tbody.pick tr{cursor:pointer}
+.models{display:grid;gap:6px;margin-top:10px}
+.models div{font:500 12px/1.5 var(--mono);color:var(--ink2);padding:8px 10px;border-left:2px solid var(--cy2);background:var(--panel)}
+.models b{color:var(--ink);font-weight:600}
+.readp{padding:18px 20px}.readp p{margin:0 0 10px;color:var(--ink2)}.readp p:last-child{margin-bottom:0}.readp p b{color:var(--ink)}
+.lanes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.lanetabs{display:none;gap:4px;flex-wrap:wrap;margin-bottom:10px}
+.lanetabs button{background:var(--panel);border:1px solid var(--line2);padding:7px 10px;font:600 14px/1 var(--disp);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.lanetabs button[aria-pressed="true"]{border-color:var(--cy);background:var(--cydim);color:#fff}
+.lane4{padding:14px 16px;border:1px solid var(--line);background:var(--panel)}
+.lane4 h3{font-size:16px;color:var(--cy)}.lane4 ul{margin:8px 0 0;padding-left:16px;color:var(--ink2);font-size:13px;display:grid;gap:7px}
+.need{padding:16px 18px}.need ul{margin:8px 0 0;padding-left:18px;color:var(--ink2);display:grid;gap:6px}
+footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--ink3);font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.1em}
+@media (max-width:1150px){.two{grid-template-columns:minmax(0,1fr)}.two .hud{max-width:480px}}
+@media (max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.lanes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.wrap{padding-inline:16px}.lanes{grid-template-columns:minmax(0,1fr)}.lanetabs{display:flex}.lanes.tabbed .lane4{display:none}.lanes.tabbed .lane4.show{display:block}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+.list{margin:10px 0 0;padding-left:16px;display:grid;gap:8px;color:var(--ink2)}
+.list li::marker{color:var(--cy)}
+.said{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.said span{border:1px solid var(--line2);padding:4px 8px;font:500 12px/1.3 var(--body);color:var(--ink);background:var(--panel2)}
+.fixes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fix{padding:16px 18px;border:1px solid var(--line);background:var(--panel)}
+.fix .num{font:600 11px var(--mono);color:var(--cy);letter-spacing:.14em}
+.fix h3{font-size:20px;color:#fff;margin-top:4px}.fix p{margin:8px 0 0;color:var(--ink2);font-size:13.5px}
+.chip.tg{background:transparent;border:1px dashed var(--cy);color:var(--cy)}
+.pcard{border:1px solid var(--line);background:var(--panel);margin-top:8px}
+.pcard button{display:flex;width:100%;align-items:center;gap:10px;background:transparent;border:0;padding:12px 14px;text-align:left}
+.pcard button h3{font-size:19px;flex:1}
+.pcard button i{font:600 16px var(--mono);color:var(--cy);font-style:normal}
+.pcard .body{display:none;padding:0 14px 14px;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.pcard.open .body{display:grid}
+.pcard .body div p{margin:6px 0 0;color:var(--ink2);font-size:13.5px}
+.seg{display:inline-flex;border:1px solid var(--line2);margin-bottom:12px;flex-wrap:wrap}
+.seg button{background:transparent;border:0;padding:8px 12px;font:600 14px var(--disp);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.seg button[aria-pressed="true"]{background:var(--cydim);color:#fff;outline:1px solid var(--cy)}
+.mix{display:grid;gap:8px;padding:16px 18px}
+.mixrow{display:grid;grid-template-columns:110px minmax(0,1fr) 44px;gap:10px;align-items:center;font:500 13px var(--body)}
+.mixrow .bar{height:18px;background:var(--panel2);border:1px solid var(--line)}
+.mixrow .bar span{display:block;height:100%;transition:width .25s}
+.mixrow b{font:600 13px var(--mono);text-align:right}
+.go{display:inline-block;margin-top:14px;border:1px solid var(--cy);background:var(--cydim);color:#fff;text-decoration:none;padding:9px 14px;font:600 15px var(--disp);letter-spacing:.08em;text-transform:uppercase}
+@media (max-width:700px){.fixes{grid-template-columns:minmax(0,1fr)}.pcard .body{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.mixrow .bar span{transition:none}}
+</style></head><body>
+<header class="top"><div class="wrap"><div class="nb"><b>NB</b><span>No Brand Baseball Analytics<br>2026 Snapshot + Offseason Plan</span></div></div></header>
+<main class="wrap" id="app"></main>
+<script id="data" type="application/json">{"slug":"skenes","id":"skenes","name":"Paul Skenes","hand":"RHP","from":"Age 24 · 6'6\" · LSU","org":"Pittsburgh Pirates · MLB rotation","where":["2026: 32 starts, 174.1 innings, 3.82 ERA, 200 strikeouts, 49 walks.","The slider arrived May 12 and missed bats all year: whiffs on 35.8% of swings (49 of 137) across 249 thrown, with 27 strikeouts. It averaged 86.7 mph, 3.3\" of glove-side break and +1.9\" of ride.","It was closest to your target early. In May it sat 86.5 mph with 4.9\" of glove-side break and +1.0\" of ride. By September it was 86.6 with 2.5\" and +3.2\": the spin tilted toward a cutter's (spin direction about 99° in May, 127° in August and September).","The glove-side version was the better pitch. Sliders with 4.5\"+ of glove-side break drew whiffs on 17 of 36 swings (47%); the rest drew 32 of 101 (32%). Small sample, same direction as the target. Velocity was already in the 86–88 window on 62% of them; the work is shape."],"goals":[{"k":"Slider band","v":"86–88 mph · 5–7\" glove side · −2 to +2\" of ride. In band on 50%+ by Gate 1, 60%+ in the count pens."},{"k":"Gap from the sweeper","v":"3\"+ of HB and 3\"+ of ride between slider and sweeper on every pen's averages (sweeper 2026: +5.7\" / 10.2\" glove side)."},{"k":"Everything else","v":"Four-seam, sinker, sweeper, changeup and splinker within 2\" of their 2026 shapes. No grip changes."},{"k":"2027 game mix","v":"About his 2026 mix: FF 40 · ST 16 · SI 12 · CH 12 · FS 10 · SL 10."}],"goalsLabel":"Goals from Paul's offseason text and his 2026 pitches","said":[],"saidLabel":"","bands":[{"name":"Slider","band":"86–88 mph · HB −5 to −7\" (glove side) · IVB −2 to +2\".","why":"2026: 86.7 mph, 3.3\" glove side, +1.9\". May: 4.9\" and +1.0\". September: 2.5\" and +3.2\"."},{"name":"Sweeper","band":"Within 2\" of 2026 · 3\"+ of HB and ride from the slider.","why":"2026: +5.7\" of ride, 10.2\" glove side."},{"name":"Four-seam","band":"Within 2\" of 2026.","why":"2026: +13.0\" of ride, 12.6\" arm side."},{"name":"Sinker","band":"Within 2\" of 2026.","why":"2026: +7.3\" of ride, 17.0\" arm side."},{"name":"Changeup","band":"Within 2\" of 2026.","why":"2026: +6.5\" of ride, 15.4\" arm side."},{"name":"Splinker","band":"Within 2\" of 2026.","why":"2026: +1.7\" of ride, 13.3\" arm side."}],"mix":{"A":{"FB":40,"SW":16,"SI":12,"CH":12,"SPL":10,"SL":10},"B":{"FB":40,"SW":16,"SI":12,"CH":12,"SPL":10,"SL":10}},"paths":{"A":"Path A · His slider grip, May feel","B":"Path B · Horseshoe gyro (SL6)"},"open":["Built from Paul's text (9/29) and his 2026 pitches. Derek's offseason plan for him hasn't come in yet; the schedule follows Derek's weeks and swaps to his when it does.","The slider counts as fixed when it holds in spring games, not before. Pens pick the grip; games confirm it.","Pitch counts per pen are a proposal and follow Derek's mound volume for Weeks 11–16."]}</script>
+<script>
+(function(){
+var D=JSON.parse(document.getElementById('data').textContent);
+function e(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+var COL={FB:'#ff6b5a',SI:'#f2d15c',CT:'#ffb347',SL:'#a98bff',SW:'#ff8fd0',CB:'#4da8ff',CH:'#36e2b4',SPL:'#9be36a'};
+var NAME={FB:'Four-seam',SI:'Sinker',CT:'Cutter',SL:'Slider',SW:'Sweeper',CB:'Curve',CH:'Changeup',SPL:'Splitter'};
+var h='',n=0;
+function sec(id,title,sub){n++;return '<section id="'+id+'"><div class="sechead"><span class="n">0'+n+'</span><h2>'+title+'</h2>'+(sub?'<p>'+sub+'</p>':'')+'</div>'}
+h+='<div class="hero"><div class="hud id"><div class="eyebrow">'+e(D.hand)+' · '+e(D.from)+'</div><h1>'+e(D.name)+'</h1><div class="org"><em>'+e(D.org)+'</em></div>'+
+   (D.said.length?'<div class="org" style="margin-top:14px">'+e(D.saidLabel)+'</div><div class="said">'+D.said.map(function(s){return '<span>'+e(s)+'</span>'}).join('')+'</div>':'')+'</div>'+
+   '<div class="hud where"><div class="eyebrow">2026 in short</div><ul class="list">'+D.where.map(function(w){return '<li>'+e(w)+'</li>'}).join('')+'</ul></div></div>';
+h+=sec('pitches','Pitch by pitch','Tap a pitch. <span class="chip">Where it stands</span> is what the pitch has done. <span class="chip tg">Target</span> is what the offseason is aiming for, not something measured yet.');
+h+=D.bands.map(function(b,i){return '<div class="pcard'+(i===0?' open':'')+'"><button type="button" aria-expanded="'+(i===0)+'"><h3>'+e(b.name)+'</h3><i>'+(i===0?'–':'+')+'</i></button><div class="body"><div><span class="chip">Where it stands</span><p>'+e(b.why)+'</p></div><div><span class="chip tg">Target</span><p>'+e(b.band)+'</p></div></div></div>'}).join('')+'</section>';
+h+=sec('goals','What we fix',e(D.goalsLabel)+'.');
+h+='<div class="fixes">'+D.goals.map(function(g,i){return '<div class="fix"><div class="num">GOAL '+(i+1)+'</div><h3>'+e(g.k)+'</h3><p>'+e(g.v)+'</p></div>'}).join('')+'</div></section>';
+var keys=Object.keys(D.mix),same=keys.length<2||JSON.stringify(D.mix[keys[0]])===JSON.stringify(D.mix[keys[1]]);
+h+=sec('mix','Planned pitch mix','<span class="chip tg">Target</span> &nbsp;The share of each pitch in the bullpen plan. A plan, not a 2026 number.');
+if(!same)h+='<div class="seg">'+keys.map(function(k,i){return '<button type="button" data-k="'+k+'" aria-pressed="'+(i===0)+'">'+e(D.paths[k]||('Path '+k))+'</button>'}).join('')+'</div>';
+h+='<div class="hud mix" id="mixbox"></div><a class="go" href="../../pens/index.html#'+e(D.slug)+'">Open the bullpen plan</a></section>';
+if(D.open.length)h+='<section id="open"><div class="hud need"><div class="eyebrow">Still open</div><ul>'+D.open.map(function(o){return '<li>'+e(o)+'</li>'}).join('')+'</ul></div></section>';
+h+='<p class="note" style="margin-top:28px">Built from his offseason bullpen plan. No season table or movement plot on this page yet.</p>';
+h+='<footer><span>No Brand Baseball Analytics</span><span>2026 snapshot · offseason plan</span></footer>';
+document.getElementById('app').innerHTML=h;
+function mix(k){var m=D.mix[k],max=Math.max.apply(null,Object.keys(m).map(function(p){return m[p]}));
+  document.getElementById('mixbox').innerHTML=Object.keys(m).map(function(p){return '<div class="mixrow"><span>'+(NAME[p]||p)+'</span><div class="bar"><span style="width:'+(m[p]/max*100)+'%;background:'+(COL[p]||'#e8f1f6')+'"></span></div><b>'+m[p]+'%</b></div>'}).join('')}
+mix(keys[0]);
+document.querySelectorAll('.seg button').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.seg button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});mix(b.dataset.k)})});
+document.querySelectorAll('.pcard button').forEach(function(b){b.addEventListener('click',function(){var c=b.parentNode,o=c.classList.toggle('open');b.setAttribute('aria-expanded',o);b.querySelector('i').textContent=o?'–':'+'})});
+})();
+</script>
+</body></html>
