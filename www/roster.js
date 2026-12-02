@@ -394,6 +394,13 @@ window.NBB_ROSTER = {
           "url": "https://sicher19-dev.github.io/henry-scout/"
         },
         {
+          "id": "henry-snapshot-page",
+          "kind": "picture",
+          "title": "2026 Snapshot (interactive)",
+          "updated": "2026-12-02",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/docs/henry/snapshot-2026.html"
+        },
+        {
           "id": "henry-snapshot",
           "kind": "snapshot",
           "title": "2026 Season Snapshot",
@@ -440,6 +447,13 @@ window.NBB_ROSTER = {
           "url": "https://sicher19-dev.github.io/Cosgrove_Scout/"
         },
         {
+          "id": "cosgrove-snapshot-page",
+          "kind": "picture",
+          "title": "2026 Snapshot (interactive)",
+          "updated": "2026-12-02",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/docs/cosgrove/snapshot-2026.html"
+        },
+        {
           "id": "cosgrove-snapshot",
           "kind": "snapshot",
           "title": "2026 Season Snapshot",
@@ -470,6 +484,13 @@ window.NBB_ROSTER = {
           "title": "Offseason Bullpen Plan 2026-27",
           "updated": "2026-11-06",
           "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pens/index.html#ekness"
+        },
+        {
+          "id": "ekness-snapshot-page",
+          "kind": "picture",
+          "title": "2026 Snapshot (interactive)",
+          "updated": "2026-12-02",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/docs/ekness/snapshot-2026.html"
         },
         {
           "id": "ekness-snapshot",
@@ -516,6 +537,13 @@ window.NBB_ROSTER = {
           "title": "Scouting Report",
           "updated": "2026-08-16",
           "url": "https://sicher19-dev.github.io/barco-scout/"
+        },
+        {
+          "id": "barco-snapshot-page",
+          "kind": "picture",
+          "title": "2026 Snapshot (interactive)",
+          "updated": "2026-12-02",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/docs/barco/snapshot-2026.html"
         },
         {
           "id": "barco-snapshot",
@@ -674,6 +702,13 @@ window.NBB_ROSTER = {
           "url": "https://sicher19-dev.github.io/monteverde-scout/"
         },
         {
+          "id": "monteverde-snapshot-page",
+          "kind": "picture",
+          "title": "2026 Snapshot (interactive)",
+          "updated": "2026-12-02",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/docs/monteverde/snapshot-2026.html"
+        },
+        {
           "id": "monteverde-snapshot",
           "kind": "snapshot",
           "title": "2026 Season Snapshot",
@@ -759,6 +794,13 @@ window.NBB_ROSTER = {
           "url": "https://sicher19-dev.github.io/edwards-scout/"
         },
         {
+          "id": "edwards-snapshot-page",
+          "kind": "picture",
+          "title": "2026 Snapshot (interactive)",
+          "updated": "2026-12-02",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/docs/edwards/snapshot-2026.html"
+        },
+        {
           "id": "edwards-snapshot",
           "kind": "snapshot",
           "title": "2026 Season Snapshot",
@@ -798,6 +840,13 @@ window.NBB_ROSTER = {
           "url": "https://sicher19-dev.github.io/quinn-scout/"
         },
         {
+          "id": "quinn-snapshot-page",
+          "kind": "picture",
+          "title": "2026 Snapshot (interactive)",
+          "updated": "2026-12-02",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/docs/quinn/snapshot-2026.html"
+        },
+        {
           "id": "quinn-snapshot",
           "kind": "snapshot",
           "title": "2026 Season Snapshot",
@@ -835,6 +884,13 @@ window.NBB_ROSTER = {
           "title": "Arm Scout",
           "updated": "2026-08-11",
           "url": "https://sicher19-dev.github.io/curley-scout/"
+        },
+        {
+          "id": "curley-snapshot-page",
+          "kind": "picture",
+          "title": "2026 Snapshot (interactive)",
+          "updated": "2026-12-02",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/docs/curley/snapshot-2026.html"
         },
         {
           "id": "curley-snapshot",
@@ -888,6 +944,13 @@ window.NBB_ROSTER = {
           "title": "Scouting Report & Pitch Sequencing - Texas (CWS)",
           "updated": "2026-10-28",
           "url": "https://sicher19-dev.github.io/volchko-cws-scout/"
+        },
+        {
+          "id": "volchko-snapshot-page",
+          "kind": "picture",
+          "title": "2026 Snapshot (interactive)",
+          "updated": "2026-12-02",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/docs/volchko/snapshot-2026.html"
         },
         {
           "id": "volchko-snapshot",
@@ -961,6 +1024,13 @@ window.NBB_ROSTER = {
           "url": "https://sicher19-dev.github.io/bolden_scout/"
         },
         {
+          "id": "bolden-snapshot-page",
+          "kind": "picture",
+          "title": "2026 Snapshot (interactive)",
+          "updated": "2026-12-02",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/docs/bolden/snapshot-2026.html"
+        },
+        {
           "id": "bolden-snapshot",
           "kind": "snapshot",
           "title": "2026 Season Snapshot",
@@ -991,6 +1061,13 @@ window.NBB_ROSTER = {
           "title": "Offseason Bullpen Plan 2026-27",
           "updated": "2026-11-06",
           "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pens/index.html#scott"
+        },
+        {
+          "id": "scott-snapshot-page",
+          "kind": "picture",
+          "title": "2026 Snapshot (interactive)",
+          "updated": "2026-12-02",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/docs/scott/snapshot-2026.html"
         },
         {
           "id": "scott-snapshot",
@@ -1055,6 +1132,13 @@ window.NBB_ROSTER = {
           "title": "Offseason Bullpen Plan 2026-27",
           "updated": "2026-11-06",
           "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pens/index.html#mozzicato"
+        },
+        {
+          "id": "mozzicato-snapshot-page",
+          "kind": "picture",
+          "title": "2026 Snapshot (interactive)",
+          "updated": "2026-12-02",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/docs/mozzicato/snapshot-2026.html"
         },
         {
           "id": "mozzicato-snapshot",
