@@ -199,6 +199,29 @@ create policy "cameras: coach writes" on public.execution_cameras
   for all to authenticated using (public.is_coach()) with check (public.is_coach());
 
 -- ---------------------------------------------------------------------------
+-- Execution Lab, bullpens: events from the live radar feed, written by the
+-- radar-feed edge function (service role) and read by coaches on the bullpen
+-- page. The payload is the vendor's message as sent, which includes velocity:
+-- coaches only, never a pitcher.
+-- ---------------------------------------------------------------------------
+create table if not exists public.execution_feed_events (
+  event_id    text primary key,
+  received_at timestamptz not null default now(),
+  event_type  text,
+  kind        text not null,
+  session_id  text,
+  play_id     text,
+  payload     jsonb not null
+);
+create index if not exists execution_feed_events_received on public.execution_feed_events (received_at);
+
+alter table public.execution_feed_events enable row level security;
+
+drop policy if exists "feed events: coach reads" on public.execution_feed_events;
+create policy "feed events: coach reads" on public.execution_feed_events
+  for select to authenticated using (public.is_coach());
+
+-- ---------------------------------------------------------------------------
 -- Coach overview: unread counts per pitcher, computed server-side (coaches only).
 -- ---------------------------------------------------------------------------
 create or replace function public.coach_overview()

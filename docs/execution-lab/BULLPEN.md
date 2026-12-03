@@ -3,7 +3,9 @@
 `www/lab/execution/pen.html` grades a bullpen the way the game page grades a
 start: where the catcher set up against where the pitch crossed the plate.
 It is a coach tool for the facility. Everything runs in the browser on the
-lab computer; nothing is uploaded and nothing is installed.
+lab computer; nothing is uploaded and nothing is installed. The one
+exception is the optional live radar feed (below), which goes through the
+app's backend.
 
 Built 2026-12-03 for the Dec 14–19 facility trip. Checked in the browser on
 generated pitches and small hand-made files only: it has not seen a real
@@ -85,9 +87,57 @@ From the trip checklist and the Florida Lab Plan (2026-11-30, 2026-10-24):
 - **Perpendicular, CF and hitter views**: mechanics and tipping. Not used
   here.
 
+## Live radar feed
+
+Written 2026-12-03 from the vendor's published feed description. Checked
+only with simulated pitches (`pen.html?sim`, then Setup, Go live, Simulate a
+pitch). The receiver has never been run, and no real message has been seen.
+
+How it works: the radar vendor pushes one HTTPS request per event (session
+start and end, each tracked ball) to a web address we host. That address is
+the edge function `supabase/functions/radar-feed`, which answers the
+vendor's validation handshake and stores each event in
+`public.execution_feed_events`. The bullpen page, with a coach signed in,
+asks for new events every second and a half. A ball lands on the last pitch
+if that pitch has a target and no location yet; otherwise it is added as a
+new pitch. So the flow at the mound is: tap the target, pitch is thrown, the
+miss and score show in the LIVE bar.
+
+To turn it on:
+
+1. Merge this branch to `main` so the table in `supabase/schema.sql` is
+   applied and the page is served from the app's own address (the coach
+   sign-in only carries over there).
+2. Deploy the function with `--no-verify-jwt` (the vendor cannot send our
+   token). The deploy workflow on `main` only deploys `push` today; it needs
+   a second line for `radar-feed`.
+3. Set the function secret `RADAR_FEED_KEY` to a long random string. Unset,
+   the function refuses everything.
+4. Give the vendor's support the address, for both the session webhook and
+   the ball-events webhook:
+   `https://<project>.supabase.co/functions/v1/radar-feed?key=<RADAR_FEED_KEY>`.
+   The key is the only gate, so treat the address as a password.
+5. The account needs the vendor's data-access package, and the device
+   running the radar needs internet during the bullpen.
+
+Known limits and things not yet verified:
+
+- The vendor sends each message once and does not retry. A dropped pitch
+  stays dropped. Load the radar file after the bullpen: it fills gaps and
+  replaces live locations by pitch number.
+- Units: the feed is taken as metres (switch to feet in Setup, or leave on
+  auto, which looks at the release distance in the message).
+- Side axis: assumed the same as the session file. When the file is loaded
+  after a live bullpen, the page compares the two and warns if the live
+  pitches sat on the opposite side.
+- Pitch type from the feed is used only when no target named one, and may
+  not arrive at all on a portable unit.
+- Stored events include velocity. The table is coach-read only and the page
+  never shows it.
+- Events are never deleted. Add a clean-up once there is real volume.
+
 ## Not built yet
 
-- A live feed: the page reads the radar file after the bullpen, not during.
 - Shared storage: bullpens live in the browser on one computer. **Save
   everything to a file** moves them; the team store is a later step.
 - Automatic glove detection. The Florida Lab Plan's rule stands: hand tags

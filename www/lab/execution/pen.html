@@ -115,6 +115,7 @@ label.f{display:grid;gap:4px;font-size:11px;letter-spacing:1px;text-transform:up
   <div class="card">
     <h2>Location<small>pitcher's view · tap a pitch</small></h2>
     <div class="seg"><button class="btn" id="vMiss">Miss pattern</button><button class="btn" id="vZone">Target to plate</button></div>
+    <div class="msg" id="liveBar" hidden style="margin:0 0 10px"></div>
     <svg id="chart" viewBox="0 0 360 380"></svg>
     <div class="legend" id="chartLeg"></div>
     <div class="msg" id="editMsg" hidden></div>
@@ -168,6 +169,14 @@ label.f{display:grid;gap:4px;font-size:11px;letter-spacing:1px;text-transform:up
     <div class="note">Loads into the bullpen selected at the top, matched by pitch number, or by pitcher and date when "All bullpens" is selected. With no radar file, mark where each pitch went by hand in the Pen Tagger or on the Pitches tab. Velocity is never read.</div>
   </div>
   <div class="card">
+    <h2>Live radar feed<small>each pitch arrives as it is thrown</small></h2>
+    <div class="ctl" style="margin-top:0"><button class="btn on" id="liveBtn">Go live</button><button class="btn" id="simBtn" hidden>Simulate a pitch</button>
+      <label class="f" style="width:170px">Feed units<select id="liveUnit"><option value="auto">Work it out</option><option value="m">Metres</option><option value="ft">Feet</option></select></label>
+    </div>
+    <div class="note" id="liveNote"></div>
+    <div class="note">Live pitches go into the bullpen selected at the top, in the order they arrive. Set the target first with <b>+ Add pitch</b> on the Pitches tab and the pitch lands on it; with no target waiting, the pitch is added on its own and the target can be tapped in or loaded from the target file afterwards. The feed sends each pitch once: if the internet drops, load the radar file after the bullpen and it fills the gaps. The side axis follows the switch in step 2.</div>
+  </div>
+  <div class="card">
     <h2>3 · Video<small>optional · stays on this computer</small></h2>
     <div class="ctl" style="margin-top:0"><button class="btn on" id="impVideo">Load this bullpen's video</button><span class="note" id="vidName" style="margin:0"></span></div>
     <div class="note">Use the camera behind the mound, level with the plate, with the plate and the catcher in frame. On the Pitches tab, <b>Mark pitch times</b> ties the video to the pitches (press Space at each catch) and <b>Calibrate camera</b> draws the target and the pitch on the picture from two taps on the plate.</div>
@@ -188,6 +197,8 @@ label.f{display:grid;gap:4px;font-size:11px;letter-spacing:1px;text-transform:up
 <div class="foot">No Brand Baseball Analytics · bullpen execution</div>
 </div>
 
+<script src="../../vendor/supabase.js"></script>
+<script src="../../config.js"></script>
 <script type="module">
 import { score, stats, mean, median } from './engine.js';
 
@@ -198,7 +209,8 @@ import { score, stats, mean, median } from './engine.js';
 const KEY = 'nb_pen_v1';
 let DB = { anchor: 10, sessions: [] };
 try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && Array.isArray(s.sessions)) DB = s; } catch (e) { /* storage off */ }
-const RAW = ['seq', 'type', 't', 'a', 'src', 'note', 'vt'];
+const RAW = ['seq', 'type', 't', 'a', 'src', 'note', 'vt', 'play'];
+const srcWord = p => p.src === 'radar' ? 'radar' : p.src === 'live' ? 'radar, live' : p.src === 'sample' ? 'sample' : 'by hand';
 const pack = () => ({ schema: 'nb.pen/1', anchor: DB.anchor, sessions: DB.sessions.map(S => ({ id: S.id, pitcher: S.pitcher, throws: S.throws, date: S.date, zone: S.zone, cal: S.cal || null, vname: S.vname || null, pitches: S.pitches.map(p => Object.fromEntries(RAW.filter(k => p[k] != null).map(k => [k, p[k]]))) })) });
 function save() { try { localStorage.setItem(KEY, JSON.stringify(pack())); } catch (e) { say('Could not save in this browser: ' + e.message); } }
 const VID = {};   // bullpen id -> object URL of its video, this visit only
@@ -322,19 +334,22 @@ function importRadar(text) {
   const off = num($('tmOff').value) || 0, sel = pen();
   const groups = {};
   for (const r of rows) { const name = (r.Pitcher || '').includes(',') ? r.Pitcher.split(',').map(s => s.trim()).reverse().join(' ') : (r.Pitcher || ''); const date = (r.Date || '').replace(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/, (m, a, b, y) => `${y}-${a.padStart(2, '0')}-${b.padStart(2, '0')}`).slice(0, 10); (groups[name + '|' + date] = groups[name + '|' + date] || { name, date, rows: [] }).rows.push(r); }
-  let n = 0, miss = 0; const touched = new Set();
+  let n = 0, miss = 0, liveSame = 0, liveOpp = 0; const touched = new Set();
   for (const g of Object.values(groups)) {
     const S = sel || findPen(g.name, g.date) || (g.name && /^\d{4}-\d\d-\d\d$/.test(g.date) ? makePen(g.name, /L/i.test((g.rows[0].PitcherThrows || '')[0] || '') ? 'L' : 'R', g.date) : null);
     if (!S) { miss += g.rows.length; continue; }
     for (const r of g.rows) {
       const x = num(r.PlateLocSide), z = num(r.PlateLocHeight); if (x == null || z == null) { miss++; continue; }
       const p = pitchAt(S, num(r.PitchNo) + off);
-      p.a = [+((flip ? -x : x)).toFixed(3), +z.toFixed(3)]; p.src = 'radar'; n++; touched.add(S.id);
+      const nx = +((flip ? -x : x)).toFixed(3);
+      // A pitch that already came in live: the file is the check on the live feed's side axis.
+      if (p.src === 'live' && p.a && Math.abs(nx) > 0.2 && Math.abs(Math.abs(p.a[0]) - Math.abs(nx)) < 0.15) { if (Math.sign(p.a[0]) === Math.sign(nx)) liveSame++; else liveOpp++; }
+      p.a = [nx, +z.toFixed(3)]; p.src = 'radar'; n++; touched.add(S.id);
       if (!p.t) { const t = RADAR_TYPE[(r.TaggedPitchType || r.AutoPitchType || '').toLowerCase().replace(/[^a-z]/g, '')]; if (t) p.type = t; }
     }
   }
   if (!sel && touched.size) { const S = DB.sessions.find(x => touched.has(x.id)); st.pitcher = S.pitcher; st.sid = S.id; }
-  done(`Loaded ${n} plate locations into ${touched.size} bullpen${touched.size === 1 ? '' : 's'}${miss ? `, ${miss} rows skipped` : ''}. Side axis ${how} (plus = ${flip ? 'third' : 'first'}-base side in the file).`);
+  done(`Loaded ${n} plate locations into ${touched.size} bullpen${touched.size === 1 ? '' : 's'}${miss ? `, ${miss} rows skipped` : ''}. Side axis ${how} (plus = ${flip ? 'third' : 'first'}-base side in the file).${liveOpp > liveSame ? ` WARNING: ${liveOpp} live pitches sat on the opposite side from the file, so the live feed's side axis is backwards. The file has corrected these; flip the Side axis switch before the next live bullpen.` : liveSame ? ` The live feed agreed with the file on ${liveSame} pitches.` : ''}`);
 }
 
 function sampleData() {
@@ -405,7 +420,7 @@ function render() {
   $('editMsg').hidden = !st.edit; if (st.edit) $('editMsg').textContent = `Tap the zone where ${st.edit === 't' ? 'the catcher set up' : 'the pitch crossed the plate'} for pitch ${st.sel.seq}. Pitcher’s view: first base is on the left.`;
 
   h = '<thead><tr><th>#</th><th class="l">Pitch</th><th>Score</th><th>Miss</th><th class="l">Where</th><th class="l">Location from</th></tr></thead><tbody>';
-  P.forEach((p, i) => { h += `<tr data-ix="${i}" class="${st.sel === p ? 'sel' : ''}"><td>${S0 ? '' : esc(p.S.date.slice(5)) + ' · '}${p.seq}</td><td class="l"><span class="dot" style="background:${col(p.type)}"></span>${TYPE_NAME[p.type] || esc(p.type)}</td><td><span class="chip" style="background:${chipBg(p.s[st.layer])}">${f1(p.s[st.layer])}</span></td><td>${p.d[st.layer] == null ? '–' : f1(p.d[st.layer]) + '"'}</td><td class="l">${p.m[st.layer] ? dirWord(p.m[st.layer], right) : !p.t ? 'no target' : !p.a ? 'no location' : 'needs more pitches'}</td><td class="l">${p.a ? (p.src === 'radar' ? 'radar' : p.src === 'sample' ? 'sample' : 'by hand') : '–'}</td></tr>`; });
+  P.forEach((p, i) => { h += `<tr data-ix="${i}" class="${st.sel === p ? 'sel' : ''}"><td>${S0 ? '' : esc(p.S.date.slice(5)) + ' · '}${p.seq}</td><td class="l"><span class="dot" style="background:${col(p.type)}"></span>${TYPE_NAME[p.type] || esc(p.type)}</td><td><span class="chip" style="background:${chipBg(p.s[st.layer])}">${f1(p.s[st.layer])}</span></td><td>${p.d[st.layer] == null ? '–' : f1(p.d[st.layer]) + '"'}</td><td class="l">${p.m[st.layer] ? dirWord(p.m[st.layer], right) : !p.t ? 'no target' : !p.a ? 'no location' : 'needs more pitches'}</td><td class="l">${p.a ? srcWord(p) : '–'}</td></tr>`; });
   $('log').innerHTML = h + '</tbody>';
   $('log').querySelectorAll('tbody tr').forEach(r => r.onclick = () => { const p = P[+r.dataset.ix]; select(st.sel === p ? null : p); });
   $('addPitch').disabled = !S0; $('addPitch').title = S0 ? '' : 'Pick one bullpen first';
@@ -413,7 +428,7 @@ function render() {
   drawSel(); drawTrend(L); drawPenLog(L, SA);
   $('anchor').value = DB.anchor; $('delPen').disabled = !S0; $('impVideo').disabled = !S0;
   $('vidName').textContent = S0 ? (VID[S0.id] ? `Loaded: ${S0.vname}` : S0.vname ? `Last used: ${S0.vname}. Load it again for this visit.` : '') : 'Pick one bullpen at the top first.';
-  setTab(st.tab);
+  drawLive(); setTab(st.tab);
 }
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -511,7 +526,7 @@ function drawSel() {
   $('selCap').textContent = `Pitch ${p.seq}, ${TYPE_NAME[p.type] || p.type}`;
   const row = (a, b) => `<span>${a}</span><span>${b}</span>`, right = (p.S.throws || 'R') !== 'L';
   $('kv').innerHTML = LAYERS.map(l => row('vs ' + LAYER_NAME[l].toLowerCase(), p.m[l] ? `${f1(p.d[l])}" ${dirWord(p.m[l], right)} · score ${f1(p.s[l])}` : !p.t ? 'no target' : !p.a ? 'no plate location' : `needs ${HABIT_MIN} scored pitches of this type`)).join('')
-    + row('Target', p.t ? `${f1(p.t[0] * 12)}" across, ${f1(p.t[1] * 12)}" up` : '–') + row('Crossed the plate', p.a ? `${f1(p.a[0] * 12)}" across, ${f1(p.a[1] * 12)}" up · ${p.src === 'radar' ? 'radar' : p.src === 'sample' ? 'sample' : 'marked by hand'}` : '–') + (p.note ? row('Note', esc(p.note)) : '');
+    + row('Target', p.t ? `${f1(p.t[0] * 12)}" across, ${f1(p.t[1] * 12)}" up` : '–') + row('Crossed the plate', p.a ? `${f1(p.a[0] * 12)}" across, ${f1(p.a[1] * 12)}" up · ${srcWord(p)}` : '–') + (p.note ? row('Note', esc(p.note)) : '');
   drawOverlay();
 }
 // Where the picture sits inside the player box (letterboxing), as fractions.
@@ -579,6 +594,89 @@ $('expCsv').onclick = () => { scoreAll(); const q = v => v == null ? '' : /[",\n
   for (const S of DB.sessions) for (const p of S.pitches) lines.push([S.pitcher, S.throws, S.date, p.seq, p.type, p.t && r1(p.t[0] * 12), p.t && r1(p.t[1] * 12), p.a && r1(p.a[0] * 12), p.a && r1(p.a[1] * 12), p.a ? p.src || 'hand' : '', r1(p.d.glove), p.m.glove && r1(p.m.glove[0]), p.m.glove && r1(p.m.glove[1]), r1(p.s.glove), p.vt, p.note].map(q).join(','));
   download(`nb-bullpen-pitches-${new Date().toLocaleDateString('en-CA')}.csv`, lines.join('\n') + '\n', 'text/csv'); };
 $('delPen').onclick = () => { const S = pen(); if (!S || !confirm(`Delete the ${fmtDate(S.date)} bullpen for ${S.pitcher} from this browser? This cannot be undone here.`)) return; DB.sessions = DB.sessions.filter(x => x !== S); st.sid = 'all'; done('Bullpen deleted.'); };
+
+// ---------- live radar feed ----------
+// The radar-feed edge function stores each event the vendor pushes; this page (coach signed in to the app on this
+// origin) reads new rows every second and a half and drops each pitch into the selected bullpen.
+const cfg = window.NBB_CONFIG || {}, SIM = new URLSearchParams(location.search).has('sim');
+let sbc = null, liveState = 'checking';
+let live = { on: false, sid: null, since: null, seen: new Set(), meta: {}, timer: null, n: 0, last: null, err: '' };
+(async () => {
+  if (!(cfg.supabaseUrl && cfg.supabaseAnonKey && window.supabase && window.supabase.createClient)) { liveState = 'no backend'; return drawLive(); }
+  try {
+    sbc = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true } });
+    const s = (await sbc.auth.getSession()).data.session;
+    if (!s) liveState = 'signed out';
+    else { const pr = await sbc.from('profiles').select('role').eq('user_id', s.user.id).maybeSingle(); liveState = pr.data && pr.data.role === 'coach' ? 'ready' : 'not coach'; }
+  } catch (e) { liveState = 'error'; }
+  drawLive();
+})();
+// One ball message -> [x, z] in feet, plus = first-base side. The feed's 50-foot plane (NineP X0 y) says whether it
+// is in metres (15.24) or feet (50). The side axis follows the same switch as the radar file.
+function ballXZ(d) {
+  const P = d && d.Pitch, L = P && P.Location; if (!d || d.Kind !== 'Pitch' || !L || L.Side == null || L.Height == null) return null;
+  const X0 = P.NineP && P.NineP.X0, y0 = X0 ? (Array.isArray(X0) ? X0[1] : X0.Y) : null, u = $('liveUnit').value;
+  const k = u === 'ft' || (u === 'auto' && y0 != null && y0 > 30) ? 1 : 3.28084, flip = $('tmFlip').value !== 'keep';
+  return [+((flip ? -L.Side : L.Side) * k).toFixed(3), +(L.Height * k).toFixed(3)];
+}
+function applyMeta(p, d) { const t = d.PitchTag && RADAR_TYPE[String(d.PitchTag.TaggedPitchType || '').toLowerCase().replace(/[^a-z]/g, '')]; if (t && !p.t) p.type = t; }
+function ingest(rows) {
+  const S = DB.sessions.find(x => x.id === live.sid); if (!S) return;
+  let got = null;
+  for (const r of rows) {
+    if (live.seen.has(r.event_id)) continue; live.seen.add(r.event_id);
+    const d = r.payload || {};
+    if (r.kind === 'meta' && d.PlayId) { const p = S.pitches.find(q => q.play === d.PlayId); if (p) applyMeta(p, d); else live.meta[d.PlayId] = d; continue; }
+    if (r.kind !== 'ball') continue;
+    const xz = ballXZ(d); if (!xz || (d.PlayId && S.pitches.some(q => q.play === d.PlayId))) continue;
+    // The pitch waiting for a location is the last one, if a target was set ahead of the throw; otherwise a new one.
+    let p = S.pitches[S.pitches.length - 1];
+    if (!p || p.a || p.play) { p = { seq: S.pitches.reduce((m, q) => Math.max(m, q.seq), 0) + 1, type: p ? p.type : 'FB' }; S.pitches.push(p); }
+    p.a = xz; p.src = 'live'; p.play = d.PlayId || r.event_id; p.S = S;
+    if (live.meta[p.play]) { applyMeta(p, live.meta[p.play]); delete live.meta[p.play]; }
+    live.n++; got = p;
+  }
+  if (got) { live.last = got; st.sel = got; st.edit = null; save(); render(); }
+}
+async function poll() {
+  if (!live.on) return;
+  try {
+    const r = await sbc.from('execution_feed_events').select('event_id,kind,play_id,payload,received_at').gte('received_at', live.since).order('received_at').limit(200);
+    if (r.error) throw new Error(r.error.message);
+    live.err = ''; if (r.data.length) { live.since = r.data[r.data.length - 1].received_at; ingest(r.data); }
+  } catch (e) { live.err = e.message; }
+  drawLive(); if (live.on) live.timer = setTimeout(poll, 1500);
+}
+async function goLive() {
+  const S = pen(); if (!S) return say('Pick one bullpen at the top (or start a new one) before going live.');
+  live = { on: true, sid: S.id, since: null, seen: new Set(), meta: {}, timer: null, n: 0, last: null, err: '' };
+  if (sbc && liveState === 'ready') {
+    // Start from the newest event already stored, by the server's clock, so only pitches thrown from now on come in.
+    const r = await sbc.from('execution_feed_events').select('event_id,received_at').order('received_at', { ascending: false }).limit(1);
+    if (r.error) { live.on = false; return say('The live feed table could not be read: ' + r.error.message); }
+    if (r.data.length) { live.since = r.data[0].received_at; live.seen.add(r.data[0].event_id); } else live.since = '1970-01-01T00:00:00Z';
+    poll();
+  }
+  st.tab = 'pitches'; st.view = 'zone'; render();
+}
+function stopLive() { clearTimeout(live.timer); live.on = false; render(); }
+function simPitch() {
+  const S = DB.sessions.find(x => x.id === live.sid); if (!S) return;
+  const w = S.pitches[S.pitches.length - 1], t = w && !w.a && w.t ? w.t : [0, 2.5], g = () => (Math.random() + Math.random() + Math.random() - 1.5) * 0.6;
+  const x = t[0] + g(), z = t[1] + g(), flip = $('tmFlip').value !== 'keep', id = 'sim-' + Date.now();
+  ingest([{ event_id: id, kind: 'ball', payload: { Kind: 'Pitch', PlayId: id, Pitch: { Location: { Side: (flip ? -x : x) / 3.28084, Height: z / 3.28084 }, NineP: { X0: [0.7, 15.24, 1.7] } } } }]);
+  drawLive();
+}
+function drawLive() {
+  const ok = liveState === 'ready' || SIM, S = DB.sessions.find(x => x.id === live.sid);
+  $('liveBtn').textContent = live.on ? 'Stop live' : 'Go live'; $('liveBtn').disabled = !ok && !live.on; $('simBtn').hidden = !(SIM && live.on);
+  $('liveNote').textContent = { checking: 'Checking the sign-in…', 'no backend': 'The app’s backend is not set up on this copy of the page, so the live feed is off. The radar file in step 2 still works.', 'signed out': 'Sign in to the app as a coach in this browser, then reload this page, to use the live feed.', 'not coach': 'The live feed is for coach accounts.', error: 'Could not reach the app’s backend.', ready: 'Signed in as a coach: ready to go live.' }[liveState] + (SIM ? ' Simulation is on (?sim in the address): Simulate a pitch stands in for the radar.' : '');
+  const b = $('liveBar'); b.hidden = !live.on;
+  if (live.on) { const p = live.last, right = S ? S.throws !== 'L' : true;
+    b.innerHTML = `<b style="color:var(--gold)">LIVE</b> · ${esc(S ? S.pitcher : '')} · ${live.n} pitch${live.n === 1 ? '' : 'es'} received` + (p ? ` · last: #${p.seq} ${TYPE_NAME[p.type] || esc(p.type)}${p.m && p.m.glove ? ` <b>${f1(p.d.glove)}"</b> ${dirWord(p.m.glove, right)} · score <b>${f1(p.s.glove)}</b>` : ' (no target set)'}` : ' · waiting for the first pitch') + (live.err ? `<br><span style="color:var(--red)">Feed problem: ${esc(live.err)}</span>` : ''); }
+}
+$('liveBtn').onclick = () => live.on ? stopLive() : goLive();
+$('simBtn').onclick = simPitch;
 
 st.pitcher = pitchers()[0] || null;
 render();
