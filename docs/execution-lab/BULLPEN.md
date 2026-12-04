@@ -108,11 +108,13 @@ To turn it on:
 1. Merge this branch to `main` so the table in `supabase/schema.sql` is
    applied and the page is served from the app's own address (the coach
    sign-in only carries over there).
-2. Deploy the function with `--no-verify-jwt` (the vendor cannot send our
-   token). The deploy workflow on `main` only deploys `push` today; it needs
-   a second line for `radar-feed`.
-3. Set the function secret `RADAR_FEED_KEY` to a long random string. Unset,
-   the function refuses everything.
+2. The deploy workflow (`.github/workflows/supabase-deploy.yml`) deploys the
+   function with `--no-verify-jwt` (the vendor cannot send our token) on
+   every push to `main` that touches `supabase/**`.
+3. Add a repository secret `RADAR_FEED_KEY` on GitHub (Settings, Secrets and
+   variables, Actions): a long random string. The workflow copies it to the
+   function. Unset, the function refuses everything. Run the workflow again
+   after adding it.
 4. Give the vendor's support the address, for both the session webhook and
    the ball-events webhook:
    `https://<project>.supabase.co/functions/v1/radar-feed?key=<RADAR_FEED_KEY>`.
