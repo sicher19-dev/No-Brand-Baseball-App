@@ -230,6 +230,9 @@ create policy "feed events: coach reads" on public.execution_feed_events
 -- ---------------------------------------------------------------------------
 -- Coach overview: unread counts per pitcher, computed server-side (coaches only).
 -- ---------------------------------------------------------------------------
+-- Dropped first so this file stays safe to re-run: a later section replaces this function with one that returns an
+-- extra column, and "create or replace" cannot change a return type back.
+drop function if exists public.coach_overview();
 create or replace function public.coach_overview()
 returns table (pitcher_id text, new_assessments bigint, unread_messages bigint, last_activity timestamptz)
 language sql stable security definer set search_path = public as $$
