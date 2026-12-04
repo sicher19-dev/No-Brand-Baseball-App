@@ -209,7 +209,7 @@ import { score, stats, mean, median } from './engine.js';
 const KEY = 'nb_pen_v1';
 let DB = { anchor: 10, sessions: [] };
 try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && Array.isArray(s.sessions)) DB = s; } catch (e) { /* storage off */ }
-const RAW = ['seq', 'type', 't', 'a', 'src', 'note', 'vt', 'play'];
+const RAW = ['seq', 'type', 't', 'a', 'src', 'note', 'vt', 'play', 'tsrc'];
 const srcWord = p => p.src === 'radar' ? 'radar' : p.src === 'live' ? 'radar, live' : p.src === 'sample' ? 'sample' : 'by hand';
 const pack = () => ({ schema: 'nb.pen/1', anchor: DB.anchor, sessions: DB.sessions.map(S => ({ id: S.id, pitcher: S.pitcher, throws: S.throws, date: S.date, zone: S.zone, cal: S.cal || null, vname: S.vname || null, pitches: S.pitches.map(p => Object.fromEntries(RAW.filter(k => p[k] != null).map(k => [k, p[k]]))) })) });
 function save() { try { localStorage.setItem(KEY, JSON.stringify(pack())); } catch (e) { say('Could not save in this browser: ' + e.message); } }
@@ -311,7 +311,7 @@ function importTargets(text) {
     const p = pitchAt(S, seq); touched.add(S.id); n++;
     if (TYPES.includes(r.called_type)) p.type = r.called_type;
     const tx = num(r.target_x_in), tz = num(r.target_z_in), ax = num(r.actual_x_in), az = num(r.actual_z_in);
-    p.t = tx != null && tz != null ? [+(tx / 12).toFixed(3), +(tz / 12).toFixed(3)] : null;
+    p.t = tx != null && tz != null ? [+(tx / 12).toFixed(3), +(tz / 12).toFixed(3)] : null; delete p.tsrc;
     if (ax != null && az != null && p.src !== 'radar') { p.a = [+(ax / 12).toFixed(3), +(az / 12).toFixed(3)]; p.src = 'hand'; }
     if (r.note) p.note = r.note;
   }
@@ -334,7 +334,7 @@ function importRadar(text) {
   const off = num($('tmOff').value) || 0, sel = pen();
   const groups = {};
   for (const r of rows) { const name = (r.Pitcher || '').includes(',') ? r.Pitcher.split(',').map(s => s.trim()).reverse().join(' ') : (r.Pitcher || ''); const date = (r.Date || '').replace(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/, (m, a, b, y) => `${y}-${a.padStart(2, '0')}-${b.padStart(2, '0')}`).slice(0, 10); (groups[name + '|' + date] = groups[name + '|' + date] || { name, date, rows: [] }).rows.push(r); }
-  let n = 0, miss = 0, liveSame = 0, liveOpp = 0; const touched = new Set();
+  let n = 0, miss = 0, liveSame = 0, liveOpp = 0, intents = 0; const touched = new Set();
   for (const g of Object.values(groups)) {
     const S = sel || findPen(g.name, g.date) || (g.name && /^\d{4}-\d\d-\d\d$/.test(g.date) ? makePen(g.name, /L/i.test((g.rows[0].PitcherThrows || '')[0] || '') ? 'L' : 'R', g.date) : null);
     if (!S) { miss += g.rows.length; continue; }
@@ -346,10 +346,13 @@ function importRadar(text) {
       if (p.src === 'live' && p.a && Math.abs(nx) > 0.2 && Math.abs(Math.abs(p.a[0]) - Math.abs(nx)) < 0.15) { if (Math.sign(p.a[0]) === Math.sign(nx)) liveSame++; else liveOpp++; }
       p.a = [nx, +z.toFixed(3)]; p.src = 'radar'; n++; touched.add(S.id);
       if (!p.t) { const t = RADAR_TYPE[(r.TaggedPitchType || r.AutoPitchType || '').toLowerCase().replace(/[^a-z]/g, '')]; if (t) p.type = t; }
+      // A target set in the radar's own app comes as optional columns, in the same frame as the plate location.
+      const ix = num(r.PlateIntentSide), iz = num(r.PlateIntentHeight);
+      if (ix != null && iz != null && (!p.t || p.tsrc === 'radar')) { p.t = [+((flip ? -ix : ix)).toFixed(3), +iz.toFixed(3)]; p.tsrc = 'radar'; intents++; }
     }
   }
   if (!sel && touched.size) { const S = DB.sessions.find(x => touched.has(x.id)); st.pitcher = S.pitcher; st.sid = S.id; }
-  done(`Loaded ${n} plate locations into ${touched.size} bullpen${touched.size === 1 ? '' : 's'}${miss ? `, ${miss} rows skipped` : ''}. Side axis ${how} (plus = ${flip ? 'third' : 'first'}-base side in the file).${liveOpp > liveSame ? ` WARNING: ${liveOpp} live pitches sat on the opposite side from the file, so the live feed's side axis is backwards. The file has corrected these; flip the Side axis switch before the next live bullpen.` : liveSame ? ` The live feed agreed with the file on ${liveSame} pitches.` : ''}`);
+  done(`Loaded ${n} plate locations into ${touched.size} bullpen${touched.size === 1 ? '' : 's'}${miss ? `, ${miss} rows skipped` : ''}${intents ? `, with ${intents} targets set in the radar's app` : ''}. Side axis ${how} (plus = ${flip ? 'third' : 'first'}-base side in the file).${liveOpp > liveSame ? ` WARNING: ${liveOpp} live pitches sat on the opposite side from the file, so the live feed's side axis is backwards. The file has corrected these; flip the Side axis switch before the next live bullpen.` : liveSame ? ` The live feed agreed with the file on ${liveSame} pitches.` : ''}`);
 }
 
 function sampleData() {
@@ -476,7 +479,7 @@ function drawZone(P, S0) {
     if (!st.edit || !st.sel) return;
     const b = s.getBoundingClientRect(), sx = (ev.clientX - b.left) / b.width * 360, sy = (ev.clientY - b.top) / b.height * 400;
     const xz = [+((180 - sx) / k).toFixed(3), +((390 - sy) / k).toFixed(3)];
-    if (st.edit === 't') st.sel.t = xz; else { st.sel.a = xz; st.sel.src = 'hand'; }
+    if (st.edit === 't') { st.sel.t = xz; delete st.sel.tsrc; } else { st.sel.a = xz; st.sel.src = 'hand'; }
     st.edit = null; save(); render();
   };
 }
@@ -617,16 +620,34 @@ function ballXZ(d) {
   const P = d && d.Pitch, L = P && P.Location; if (!d || d.Kind !== 'Pitch' || !L || L.Side == null || L.Height == null) return null;
   const X0 = P.NineP && P.NineP.X0, y0 = X0 ? (Array.isArray(X0) ? X0[1] : X0.Y) : null, u = $('liveUnit').value;
   const k = u === 'ft' || (u === 'auto' && y0 != null && y0 > 30) ? 1 : 3.28084, flip = $('tmFlip').value !== 'keep';
+  live.k = k;
   return [+((flip ? -L.Side : L.Side) * k).toFixed(3), +(L.Height * k).toFixed(3)];
 }
-function applyMeta(p, d) { const t = d.PitchTag && RADAR_TYPE[String(d.PitchTag.TaggedPitchType || '').toLowerCase().replace(/[^a-z]/g, '')]; if (t && !p.t) p.type = t; }
+// A target set in the radar's own app ("pitch intent") rides along in the play metadata. The published description
+// names the idea but not the exact field layout, so look for any block whose name says intent and carries a side
+// and a height. Same units and side axis as the ball.
+function findIntent(o, depth = 0) {
+  if (!o || typeof o !== 'object' || depth > 5) return null;
+  const pick = (q, re) => { const k = Object.keys(q).find(k => re.test(k)); return k && typeof q[k] === 'number' ? q[k] : null; };
+  for (const k of Object.keys(o)) {
+    if (/intent/i.test(k) && o[k] && typeof o[k] === 'object') { const s = pick(o[k], /side/i), h = pick(o[k], /height/i); if (s != null && h != null) return [s, h]; }
+  }
+  const s = pick(o, /intent.*side/i), h = pick(o, /intent.*height/i); if (s != null && h != null) return [s, h];
+  for (const k of Object.keys(o)) { const r = findIntent(o[k], depth + 1); if (r) return r; }
+  return null;
+}
+function applyMeta(p, d) {
+  const t = d.PitchTag && RADAR_TYPE[String(d.PitchTag.TaggedPitchType || '').toLowerCase().replace(/[^a-z]/g, '')]; if (t && !p.t) p.type = t;
+  const it = findIntent(d);
+  if (it && !p.t) { const flip = $('tmFlip').value !== 'keep'; p.t = [+((flip ? -it[0] : it[0]) * live.k).toFixed(3), +(it[1] * live.k).toFixed(3)]; p.tsrc = 'radar'; }
+}
 function ingest(rows) {
   const S = DB.sessions.find(x => x.id === live.sid); if (!S) return;
   let got = null;
   for (const r of rows) {
     if (live.seen.has(r.event_id)) continue; live.seen.add(r.event_id);
     const d = r.payload || {};
-    if (r.kind === 'meta' && d.PlayId) { const p = S.pitches.find(q => q.play === d.PlayId); if (p) applyMeta(p, d); else live.meta[d.PlayId] = d; continue; }
+    if (r.kind === 'meta' && d.PlayId) { const p = S.pitches.find(q => q.play === d.PlayId); if (p) { applyMeta(p, d); got = got || p; } else live.meta[d.PlayId] = d; continue; }
     if (r.kind !== 'ball') continue;
     const xz = ballXZ(d); if (!xz || (d.PlayId && S.pitches.some(q => q.play === d.PlayId))) continue;
     // The pitch waiting for a location is the last one, if a target was set ahead of the throw; otherwise a new one.
@@ -649,7 +670,7 @@ async function poll() {
 }
 async function goLive() {
   const S = pen(); if (!S) return say('Pick one bullpen at the top (or start a new one) before going live.');
-  live = { on: true, sid: S.id, since: null, seen: new Set(), meta: {}, timer: null, n: 0, last: null, err: '' };
+  live = { on: true, sid: S.id, since: null, seen: new Set(), meta: {}, timer: null, n: 0, last: null, err: '', k: $('liveUnit').value === 'ft' ? 1 : 3.28084 };
   if (sbc && liveState === 'ready') {
     // Start from the newest event already stored, by the server's clock, so only pitches thrown from now on come in.
     const r = await sbc.from('execution_feed_events').select('event_id,received_at').order('received_at', { ascending: false }).limit(1);
@@ -664,7 +685,10 @@ function simPitch() {
   const S = DB.sessions.find(x => x.id === live.sid); if (!S) return;
   const w = S.pitches[S.pitches.length - 1], t = w && !w.a && w.t ? w.t : [0, 2.5], g = () => (Math.random() + Math.random() + Math.random() - 1.5) * 0.6;
   const x = t[0] + g(), z = t[1] + g(), flip = $('tmFlip').value !== 'keep', id = 'sim-' + Date.now();
-  ingest([{ event_id: id, kind: 'ball', payload: { Kind: 'Pitch', PlayId: id, Pitch: { Location: { Side: (flip ? -x : x) / 3.28084, Height: z / 3.28084 }, NineP: { X0: [0.7, 15.24, 1.7] } } } }]);
+  const ev = [{ event_id: id, kind: 'ball', payload: { Kind: 'Pitch', PlayId: id, Pitch: { Location: { Side: (flip ? -x : x) / 3.28084, Height: z / 3.28084 }, NineP: { X0: [0.7, 15.24, 1.7] } } } }];
+  // With no target waiting on the page, pretend one was set in the radar's app (the field layout here is a guess).
+  if (!(w && !w.a && w.t)) ev.push({ event_id: id + '-m', kind: 'meta', payload: { PlayId: id, PitchIntent: { Side: (flip ? -t[0] : t[0]) / 3.28084, Height: t[1] / 3.28084 } } });
+  ingest(ev);
   drawLive();
 }
 function drawLive() {

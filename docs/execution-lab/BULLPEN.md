@@ -136,7 +136,46 @@ Known limits and things not yet verified:
   never shows it.
 - Events are never deleted. Add a clean-up once there is real volume.
 
+## Targets set in the radar's app
+
+The radar's tablet app has a "pitch intent" mark: press and hold on its zone
+chart before the pitch. The page reads it two ways, and a target tapped on
+the page or loaded from the Pen Tagger always wins over it:
+
+- From the session file, columns `PlateIntentSide` and `PlateIntentHeight`
+  (optional columns in the export). Checked on a hand-made file.
+- From the live feed's play metadata. The vendor says intent is carried
+  there but does not publish the field layout, so the page looks for any
+  block named "intent" holding a side and a height. Checked only on a
+  made-up message. Confirm on one real pitch.
+
+Note the difference: intent is where the pitcher meant to throw it, marked
+by a coach; the Pen Tagger target is where the catcher set up.
+
+## The two high-speed cameras (2026-12-03)
+
+The facility has an Edgertronic and a GigaPitch SpeedCam Pro, both to sit
+behind the pitcher. From the radar vendor's setup guides:
+
+- The radar's tablet app runs both kinds. It triggers the camera at release
+  on every pitch and shows the clip in that app a few seconds later.
+- Clips reach other software only through the vendor's post-session API,
+  after the session has uploaded from the tablet. The live feed carries
+  ball tracking only, no video.
+- Not confirmed: whether one radar unit runs both cameras in the same
+  session.
+
+So during a bullpen the clips play in the radar's app, and this page shows
+the live miss and score next to it. Clips inside this page are an
+after-the-bullpen feature and are not built: it needs the vendor's API
+credentials and the raw data package. These are short clips timed around
+release, so the catcher's glove may be out of focus or the clip may end
+before the plate; the target ring drawn on video is meant for a normal
+camera that keeps the plate in frame for the whole bullpen.
+
 ## Not built yet
+
+- Per-pitch high-speed clips inside the page (see above).
 
 - Shared storage: bullpens live in the browser on one computer. **Save
   everything to a file** moves them; the team store is a later step.
