@@ -40,7 +40,8 @@ window.NBB_BACKEND = (function () {
   }
   async function sendPasswordReset(email) {
     var c = sb(); if (!c) fail('The backend is not set up yet.');
-    var redirect = location.origin + location.pathname;
+    // Inside the native app location is capacitor://localhost, which Mail cannot open; send the link to the web app instead.
+    var redirect = /^https?:/.test(location.protocol) ? location.origin + location.pathname : (cfg.siteUrl || location.origin + location.pathname);
     var r = await c.auth.resetPasswordForEmail(email, { redirectTo: redirect });
     if (r.error) fail(r.error);
   }
@@ -76,6 +77,15 @@ window.NBB_BACKEND = (function () {
     return r.data.user;
   }
 
+  // Pitchers with their own password (roster auth: "password"): the entered password goes to Supabase as typed.
+  // The password is set by Provision app users from the PITCHER_LOGINS secret, never written into the roster.
+  async function signInPitcherWith(p, password) {
+    var c = sb(); if (!c) fail('The backend is not set up yet.');
+    var r = await c.auth.signInWithPassword({ email: p.id + '@pitchers.nobrandbaseball.app', password: String(password || '') });
+    if (r.error) fail(r.error);
+    return r.data.user;
+  }
+
   async function signInCoach(email, password) {
     var c = sb(); if (!c) fail('The backend is not set up yet.');
     var r = await c.auth.signInWithPassword({ email: email, password: password });
@@ -101,8 +111,10 @@ window.NBB_BACKEND = (function () {
     return r.data || [];
   }
 
-  async function uploadAssessment(p, file, note) {
+  // by = { role: 'pitcher' | 'coach', name } - a coach can film a pitcher in person and save it to that pitcher's page.
+  async function uploadAssessment(p, file, note, by) {
     var c = sb(); if (!c) fail('The backend is not set up yet.');
+    by = by || { role: 'pitcher' };
     if (file.size > MAX_BYTES) {
       fail('That video is ' + Math.round(file.size / 1048576) + ' MB. Please keep it under ' + MAX_MB + ' MB (' + MAX_HINT + ').');
     }
@@ -115,7 +127,8 @@ window.NBB_BACKEND = (function () {
     var s = await session();
     var ins = await c.from('assessments').insert({
       pitcher_id: p.id, user_id: s.user.id, storage_path: path,
-      note: note || null, size_bytes: file.size, content_type: file.type || null
+      note: note || null, size_bytes: file.size, content_type: file.type || null,
+      uploaded_by_role: by.role === 'coach' ? 'coach' : 'pitcher', uploaded_by_name: by.name || null
     }).select().single();
     if (ins.error) fail(ins.error);
     return ins.data;
@@ -170,19 +183,48 @@ window.NBB_BACKEND = (function () {
     return r.error ? 0 : (r.count || 0);
   }
 
+  // ---------- push devices ----------
+  async function registerDevice(token, platform) {
+    var c = sb(); var s = await session(); if (!c || !s) return;
+    var r = await c.from('devices').upsert(
+      { token: token, user_id: s.user.id, platform: platform || 'ios', updated_at: new Date().toISOString() },
+      { onConflict: 'token' });
+    if (r.error) fail(r.error);
+  }
+  async function unregisterDevice(token) {
+    var c = sb(); if (!c || !token) return;
+    await c.from('devices').delete().eq('token', token);
+  }
+
   async function coachOverview() {
     var c = sb();
     var r = await c.rpc('coach_overview');
     if (r.error) fail(r.error);
     return r.data || [];
   }
+  // Everything waiting on a coach, newest first: pitcher videos not yet reviewed and pitcher messages not yet read.
+  async function coachInbox() {
+    var c = sb();
+    var a = await c.from('assessments').select('id,pitcher_id,created_at,note').eq('uploaded_by_role', 'pitcher').is('reviewed_at', null).order('created_at', { ascending: false }).limit(50);
+    if (a.error) fail(a.error);
+    var m = await c.from('messages').select('id,pitcher_id,created_at,body,sender_name').eq('sender_role', 'pitcher').eq('read_by_coach', false).order('created_at', { ascending: false }).limit(100);
+    if (m.error) fail(m.error);
+    return { videos: a.data || [], messages: m.data || [] };
+  }
+  // Stamp "last seen" on the signed-in user's profile so the coach list can show when a pitcher last opened the app.
+  // Best effort: an old backend without the function must never break sign-in.
+  async function touch() {
+    var c = sb(); if (!c) return;
+    try { await c.rpc('touch_profile'); } catch (e) { /* ignore */ }
+  }
 
   return {
     enabled: enabled, session: session, myProfile: myProfile,
-    signInPitcher: signInPitcher, signInCoach: signInCoach, signOut: signOut,
+    signInPitcher: signInPitcher, signInPitcherWith: signInPitcherWith, signInCoach: signInCoach, signOut: signOut,
+    registerDevice: registerDevice, unregisterDevice: unregisterDevice,
     listAssessments: listAssessments, uploadAssessment: uploadAssessment, videoUrl: videoUrl, reviewAssessment: reviewAssessment,
     listMessages: listMessages, sendMessage: sendMessage, markRead: markRead, unreadForPitcher: unreadForPitcher,
-    coachOverview: coachOverview, MAX_BYTES: MAX_BYTES, MAX_MB: MAX_MB, MAX_HINT: MAX_HINT,
+    coachOverview: coachOverview, coachInbox: coachInbox, touch: touch, MAX_BYTES: MAX_BYTES, MAX_MB: MAX_MB, MAX_HINT: MAX_HINT,
     linkTypeInUrl: linkTypeInUrl, onAuthChange: onAuthChange, setPassword: setPassword, sendPasswordReset: sendPasswordReset
   };
 })();

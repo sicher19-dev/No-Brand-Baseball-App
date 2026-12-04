@@ -1,0 +1,416 @@
+{
+ "curley": {
+  "summary": "First full pro season: 116 innings, and it looked like two different pitchers. At High-A he had a 4.52 ERA, struck out 29.4% of hitters and walked 5.6%. After the July move up to Double-A the ERA was 6.41, strikeouts fell to 19.1% and he gave up 13 homers in 46.1 innings. He kept throwing strikes (62.7% first-pitch strikes at Double-A). The swings and misses didn't come with him, and the homers piled up: 9 in August alone.",
+  "who": [
+   "High-A was a strikeout show. 90 strikeouts in 69.2 innings, and righties struck out 32.6% of the time.",
+   "Double-A hit everything hard. Righties hit .348 and lefties .324, with 13 homers in 209 trips to the plate, 6 of them by lefties in 79 trips. Swings and misses dropped from 30.8% to 20.4%. August (9 homers) and the September 10 start (4 homers) did most of the damage.",
+   "The ball was in the zone, just in the wrong part of it. Walks stayed low at both levels (5.6% and 8.1%). Some of the hits were bad luck. Most were hard contact.",
+   "He may have worn down. Strikeout rate by month at Double-A went 18.8, then 20.8, then 15.9, in his first 116-inning season. Nobody has measured his velo trend yet. Lab day does that.",
+   "The fastball has to stay up. At 5'10\" he lets go of the ball low, and reports have the fastball up to 99–100 with ride. That kind of fastball works at the top of the zone. At Double-A it didn't stay there.",
+   "His games weren't pitch-tracked this year. The pitch list on this page is from scouting reports."
+  ],
+  "plan": {
+   "mocap": [
+    "Measure every pitch with pitch tracking and high-speed video. Nobody has his pitch shapes yet. We need the four-seam's speed, ride, release height and how flat it comes in, to see why Double-A hitters lifted it.",
+    "Film the delivery. On a 5'10\" frame, how far out front he lets go and how high are the big levers. Check whether either one slipped late in the year.",
+    "Full body check after 116 innings, his first full pro workload."
+   ],
+   "shapes": [
+    "Fix where the fastball goes before changing the pitch. A riding fastball from a low release only works at the top of the zone. 13 homers and 30% line drives say it sat in the middle. Fastball height gets charted every pen.",
+    "A pitch for lefties: 6 homers to lefties in 79 trips at Double-A. Build the changeup, or a sinker with run, into a real second look. It counts when lefties stop doing damage in live at-bats (xwOBA under .330).",
+    "Split the slider and the cutter. Two pitches that break the same way within 5 mph of each other look alike. Give each its own shape or drop one."
+   ],
+   "strength": [
+    "Get in shape for 150 innings. The Double-A fade looks like a first-full-year wall. Build the engine and keep strength. Don't chase velo.",
+    "Hip and trunk mobility, so he can hold his extension deep into a season."
+   ],
+   "pens": [
+    "Location pens: four-seam in the top third only, charted by height. Anything below the belt is a miss.",
+    "Changeup is 30% of every pen until it has a shape.",
+    "Live at-bats against lefties first, then righties, tracking homer-type contact (95+ mph off the bat, 20–35° in the air)."
+   ]
+  },
+  "notes": ["rides from a low release; the pitch that got lifted at Double-A", "main breaking ball", "in-between pitch", "use unknown; results against lefties say it isn't landing"],
+  "source": "His High-A and Double-A games weren't pitch-tracked in 2026. Results count every hitter he faced (515). The pitch list is from scouting reports, not measured."
+ },
+ "bolden": {
+  "summary": "Sidearm sinker and slider reliever who pitched better than his ERA. He had a 5.38 ERA at Portland, but a lot of balls found holes and a lot of runners scored. Underneath, he struck out 27.0% of hitters, walked 8.6%, got 53.8% ground balls and gave up only 5 homers in 73.2 innings. His two Triple-A outings in July are the only games with pitch tracking: a 93.5-mph sinker from a very low arm slot, thrown 75% of the time.",
+  "who": [
+   "The sinker: 93.5 mph (top 95.5) with 6 inches of ride and 15 inches of run, from a 5.1 ft release with 6.6 ft of extension. Hitters missed 24% of their swings on it, which is a lot for a sinker. Only 40% were in the zone.",
+   "Lefties are the hole. They hit .333 off him at Double-A (141 trips to the plate). Righties hit .220 and struck out 29.7% of the time.",
+   "The slider is two pitches right now. It averages 82 mph but gets up to 87. Hitters missed 67% of their swings on it (21 pitches), but only 29% were in the zone.",
+   "Against righties he already looks like a big-league sidearmer. At Double-A: 27.7% swings and misses, 53.8% ground balls, 59% first-pitch strikes.",
+   "Two pitches, 99% of the time. Nothing slower that runs to his arm side, and nothing up.",
+   "The Triple-A line is too small to judge. A 13.50 ERA and 2 homers in 4 innings is only 23 hitters. Both homers did come on pitches in the zone."
+  ],
+  "plan": {
+   "mocap": [
+    "Film the slider at both speeds (82 and 87). The hard one acts like a cutter, the slow one like a sweeper. Pick one and lock in the release.",
+    "Baseline the sidearm delivery, to make sure the slot holds up across a 60-appearance season.",
+    "Protect the 6.6 ft of extension. Any new arm-side pitch has to come out of the same release."
+   ],
+   "shapes": [
+    "Add a pitch for lefties. From his slot, a changeup at 84–86 mph with 15+ inches of run off the sinker is the natural third pitch. The other option is a sweeper that catches the outside edge to lefties. It counts when lefties stop doing damage (xwOBA under .330).",
+    "Sinker in the zone more: 40% up to 50%. The whole plan is the arm-side edge to righties, and it can't start at 40% strikes.",
+    "Pick the slider. The 85–87 version looks more like the sinker out of the hand. The 82 sweeper gets more chases. Test both on high-speed video."
+   ],
+   "strength": [
+    "Hold 93–95 and build durability. 34 Double-A appearances plus 2 at Triple-A shows the base is there. Add rotational power so the sinker sits 94.",
+    "Grip and forearm work for the slider. Its spin isn't the same pitch to pitch, which says the hand isn't consistent yet."
+   ],
+   "pens": [
+    "Sinker command pens to the arm-side edge against righties. Goal: 50% in the zone.",
+    "Changeup is 30% of every pen until it has a shape.",
+    "Live at-bats against lefties only. That's the matchup that decides his call-up."
+   ]
+  },
+  "source": "Pitch shapes come from 89 tracked pitches at Triple-A (2 outings in July). His Double-A games weren't pitch-tracked, so those are results only."
+ },
+ "henry": {
+  "summary": "An up-and-down year as a reliever: 11 big-league outings (7.90 ERA) and 22 at Rochester (6.43), with 8 homers in 34.2 innings between them. The sinker was his best pitch in the majors and he barely threw it. The four-seam and the sweeper were 82% of his pitches, and those got hit.",
+  "who": [
+   "The four-seam is in between. 93.8 mph with 13 inches of ride and 13–14 inches of run. It doesn't ride enough to beat bats up top and doesn't sink enough to get ground balls. It got its share of swings and misses (21–23%), but 4 of the 8 homers came off it. He threw it more than 50% of the time to lefties.",
+   "The cutter was two different pitches by level. 90.6 mph with 12 inches of ride and 3 inches of cut. At Triple-A hitters missed 35% of their swings and only 20% of contact was hit hard. In the majors: 0 misses on 21 pitches. Small sample, but it's the pitch for lefties if the shape holds.",
+   "The sinker is the hidden weapon. 94.2 mph with 5 inches of ride and 17.5 inches of run. On 28 big-league pitches hitters chased 73% of the ones off the plate, and he threw it only 10% of the time. Build the plan against righties around it.",
+   "The sweeper had two shapes. It swept 10 inches at Triple-A and 15 inches in the majors, where it got more misses (29%). The spin is there at 2,650 rpm. The release isn't repeating.",
+   "Command was the difference between levels. He walked 2.1% of hitters at Triple-A and 11.3% in the majors, with 48% first-pitch strikes in the bigs.",
+   "Velo dipped in the middle of the year: 94.6 in May, 92.6 in July, 93.8 in August. His extension (6.4–6.7 ft) is a real strength."
+  ],
+  "plan": {
+   "mocap": [
+    "Film the sweeper release across a full pen. The 10-inch and 15-inch versions say the hand is drifting. Find the cue that holds one shape.",
+    "Find what caused the July velo dip so it doesn't happen again, and protect the 6.5+ ft of extension.",
+    "With his injury history, baseline shoulder and elbow range of motion and strength now, and re-test every month."
+   ],
+   "shapes": [
+    "Sinker to 30%+ against righties. It already gets 73% chase. Build the arm-side command to match.",
+    "Four-seam: either add ride (goal 16+ inches, by changing how the seams sit) or cut it to 35% against lefties and let the cutter do the work in the zone.",
+    "Pick one sweeper. The 15-inch big-league version got more misses. Lock it in and get it back in the zone 45% of the time."
+   ],
+   "strength": [
+    "Hold 94+ for a full season. Going from 94.6 to 92.6 in two months is a conditioning flag for a reliever who pitches back-to-back days.",
+    "Rotational power block. He's 200 lb at 6'4\", so there's room to add mass without losing extension."
+   ],
+   "pens": [
+    "First-pitch strikes are the number to watch: 48% in the majors, 53% at Triple-A. Every pen starts with 0-0 counts.",
+    "Sequence pens. To righties: sinker arm-side, sweeper at the back foot, four-seam up. To lefties: cutter in, four-seam up, sweeper away.",
+    "Live at-bats charted for homer-type pitches (four-seams over the middle). 8 homers in 34.2 innings is the number to bring down."
+   ]
+  },
+  "source": "Pitch numbers combine tracked pitches from Triple-A (398) and the majors (284)."
+ },
+ "mozzicato": {
+  "summary": "The most swings and misses in this group (33.4%, with a 27.2% strikeout rate) and the most walks in this group (20.2%, 72 walks in 71.2 innings). He moved to the Northwest Arkansas bullpen in late June. Strikeouts climbed to 36–41% in August and September, but the walks never moved (19–27% every month). 8.04 ERA and 14 homers, 13 of them by righties.",
+  "who": [
+   "The stuff plays. 97 strikeouts in 71.2 innings. Lefties hit .218 with 1 homer in 136 trips to the plate. When the ball is over the plate, he misses bats.",
+   "The strikes aren't there. 55.4% strikes overall, 54.2% first-pitch strikes, and 20.2% walks. Walk rate by month: 18, 15, 23, 27, 21, 19. Hitters swung at only 40.8% of his pitches, the lowest in this group, because they didn't have to.",
+   "Righties do the damage. 13 homers in 220 trips, a .263 average and 18.6% walks. He's known for a fastball and a very good curve. Nothing moves to his arm side to get righties off the curve.",
+   "The bullpen move helped the strikeouts, not the walks. August: 36.2% strikeouts and 21.3% walks. September: 40.6% and 18.8%. Reports describe a long arm path that he has been shortening. Walks like this usually mean the delivery isn't repeating.",
+   "His Double-A games weren't pitch-tracked in 2026. The pitch list on this page is from scouting reports, with velo from 2025."
+  ],
+  "plan": {
+   "mocap": [
+    "The delivery is the whole winter. Measure how spread out his release point is on 30 fastballs, how long the arm path is, and how his front foot landing lines up with his arm. 20% walks with 33% swings and misses is a repeating problem, not a stuff problem.",
+    "Force plates: measure how steady his front leg is pitch to pitch.",
+    "Measure the pitches. We have no 2026 velo or shapes."
+   ],
+   "shapes": [
+    "Nothing new until the strikes come. Fastball and curve only in pens until first-pitch strikes are 60%+.",
+    "Then build a pitch that moves away from righties: a changeup at 82–84 mph with 14+ inches of run. 13 homers to righties is the second problem, and the curve can't fix it.",
+    "Fastball: check that it still sits 92–94. If it has ride, it belongs up, and the curve plays off it."
+   ],
+   "strength": [
+    "He's 175 lb at 6'3\". Adding mass and strength this winter is the surest way to more velo and durability.",
+    "Balance and stability work based on what the motion capture finds. The command fix is in the lower half."
+   ],
+   "pens": [
+    "Every pen is a strike pen: 0-0 counts, fastball to a target, charted for strikes and how far the misses are. Goal: 65% strikes before any shape work.",
+    "Curve for strikes. He needs one he can land in the zone, not only the one hitters chase.",
+    "Live at-bats charted for walks only until the walk rate is under 12. Then against righties, charted for homers."
+   ]
+  },
+  "notes": ["velo up from 87–91 in 2024; not measured in 2026", "very good; high spin and deep. The strikeout pitch", "has been a work in progress a long time; results against righties say it isn't there", "use unknown"],
+  "source": "His Double-A games weren't pitch-tracked in 2026. Results count every hitter he faced (356). The pitch list is from scouting reports, not measured."
+ },
+ "edwards": {
+  "summary": "A full Double-A starter's year at Montgomery: 126.2 innings and a 4.33 ERA. But he gave up 23 homers and struck out only 17.5% of hitters, and the ERA had some good luck in it. In 2025 at High-A his ERA was 2.78. The jump cost him strikeouts (by month: 25, 16, 12, 15, 17, 24) and turned fly balls into homers.",
+  "who": [
+   "Homers are the whole story. 23 of them: 11 by lefties, 12 by righties. His fly-ball rate (26.6%) isn't high. The balls that got up got out.",
+   "The swings and misses went away mid-year. 22.9% for the season, and June was an 11.6% strikeout month. He finished strong: 24.2% strikeouts in September, and 7 strikeouts on September 1.",
+   "The strike-throwing is real. 7.6% walks, 62.9% first-pitch strikes, 64.4% strikes overall. The floor is a strike-thrower. The ceiling depends on a pitch that finishes hitters.",
+   "Both sides hit him the same: .244 by lefties (278 trips to the plate), .254 by righties. That points at the pitches themselves, not a missing pitch for one side.",
+   "Durability was the win. 26 outings, 525 hitters, no missed turns. It's the first full starter's workload of his career.",
+   "His Double-A games weren't pitch-tracked in 2026. The pitch list on this page is from scouting reports, not measured. The first lab session is the measurement."
+  ],
+  "plan": {
+   "mocap": [
+    "Step one is measuring every pitch on the mound with pitch tracking and high-speed video. We have no shapes, spin or release on him. That comes before any plan.",
+    "Film the full delivery at 6'5\": extension, release height, trunk tilt. Strikeouts falling off in June while the walks stayed fine looks like a stuff or velo problem, not command.",
+    "Shoulder and elbow range of motion and strength check after 126 innings."
+   ],
+   "shapes": [
+    "Find the pitch that finishes hitters. 22.9% swings and misses won't hold up at Triple-A. Once he's measured: either sharpen the slider (harder, 86+) or build a sweeper or splitter that looks different from the fastball.",
+    "The fastball plan is a homer plan. If the four-seam turns out to be in between (likely, given 23 homers with 44% ground balls), make a sinker the main fastball and keep the four-seam up only.",
+    "Changeup: how much he throws it and what it does. 11 homers to lefties says the arm-side pitch isn't doing its job."
+   ],
+   "strength": [
+    "Velo: whatever the first reading is, the winter goal is +1.5 mph. Lower-half power and mass on a 6'5\", 218 frame.",
+    "Get in shape for 150 innings. He held up for 126. Build the base so the June dip (11.6% strikeouts) doesn't repeat."
+   ],
+   "pens": [
+    "The first pen is a measuring pen: every pitch, every grip, no coaching.",
+    "Then two-strike pens: finishing pitch only, charted for misses and chases.",
+    "Live at-bats against both sides, tracking homer-type contact (95+ mph off the bat, 20–35° in the air)."
+   ]
+  },
+  "notes": ["leans toward a sinker; shape not measured", "main breaking ball", "third pitch; use unknown"],
+  "source": "His Double-A games weren't pitch-tracked in 2026. Results count every hitter he faced (529). The pitch list is from scouting reports, not measured."
+ },
+ "barco": {
+  "summary": "Six-pitch lefty who owned Triple-A (3.79 ERA, 22.5% strikeouts) with a fastball from a low slot and a tight slider. Then he got hit hard in Pittsburgh: 7.64 ERA and 4 homers in 17.2 innings, all by righties. His stuff didn't change between levels. The fastball's shape and the walks are what hurt him against big-league righties.",
+  "who": [
+   "The fastball is the whole story. 93.1 mph from a 5.3 ft release, with 11.7 inches of ride and 14.5 inches of run. That's an in-between four-seam, about 4 inches short of typical ride for a big-league lefty. Triple-A hitters missed it 20% of the time. Big-league hitters missed it 15%, and 52% of their contact was hit hard.",
+   "Two slower arm-side pitches, neither one finished. The changeup (85.7 mph, 15 inches of run) gets soft contact but is in the zone only 36% of the time. The splitter got 27% misses at Triple-A. Pick one.",
+   "He already owns the fix. The sinker (7.5 inches of ride, 16.5 inches of run) got 87% ground balls in the big leagues. Same slot and same velo as the four-seam, one seam change away.",
+   "Walks follow him everywhere: 11.3% at Triple-A, 14.9% in the majors, with 57% first-pitch strikes. The slider was in the zone 9 points less often in the majors.",
+   "Velo faded. The fastball went from 93.7 in April to 92.5 in September (1.2 mph) over about 97 innings, his biggest workload as a pro.",
+   "The slider is his best swing-and-miss pitch at Triple-A (31% misses, 26 strikeouts). It fell to 17% in the majors when he couldn't land it (34% in the zone). The sweeper gets 32% misses but he only throws it to lefties (16% to lefties, 2% to righties)."
+  ],
+  "plan": {
+   "mocap": [
+    "Film the full delivery. A 5.3 ft release is low for a 6'4\" frame. Find out whether the slot is a choice or his body working around something.",
+    "Force plates for how his hips and trunk separate and how his front leg firms up. The 1.2 mph fade says the delivery loses efficiency when he's tired.",
+    "Compare the four-seam and sinker releases frame by frame. If they already match, the change is just grip and seams."
+   ],
+   "shapes": [
+    "Make the sinker the main fastball against righties, and the four-seam an up-only pitch. Goal: 3 more inches of ride (to about 15) by changing how the seams sit, checked on high-speed video. It counts when it gets 22% or more misses and under 40% hard contact in games.",
+    "Drop the splitter and finish the changeup. Keep the 15 inches of run, aim for 84–85 mph and 45%+ in the zone, so he can use it early in counts to righties.",
+    "Bring the sweeper to righties as a back-foot chase pitch. It gets 32% misses and he only shows it to lefties.",
+    "Lock in the slider's release height (5.2 ft), so the 34% zone rate from the majors gets back to the 43% he had at Triple-A."
+   ],
+   "strength": [
+    "Size and back-side strength block through December. Re-test fastball velo at about 93.5+ in January pens before shape work starts.",
+    "Grip, forearm and shoulder-blade endurance work, aimed at the late-season drop in velo and ride (11.5 inches in August, 9.7 in September).",
+    "Build a 100-inning conditioning plan for 2027. He's never carried a full starter's load at Triple-A or the majors."
+   ],
+   "pens": [
+    "Pen order: sinker command first (arm-side edge to righties), then four-seam up, then slider and sweeper in the zone, changeup last.",
+    "Every pen charted for first-pitch strikes and sliders in the zone. Those two numbers separated Triple-A (57% and 43%) from the big-league stint.",
+    "Live at-bats against righties only in February. That's the matchup that cost him (4 homers and a .346 average in the majors)."
+   ]
+  },
+  "source": "Pitch numbers combine tracked pitches from Triple-A and the majors (1,766)."
+ },
+ "volchko": {
+  "summary": "Georgia ace year: 11-2 with a 3.68 ERA, 95.1 innings, 119 strikeouts and 46 walks in 18 starts. He threw a 15-strikeout complete game against Texas at the College World Series (a Georgia record there), made Third Team All-American, then went to the White Sox at pick 77. No official pro innings yet. The offseason problem is already on our board: the fastball started acting like a cutter, and three grip fixes didn't bring it back.",
+  "who": [
+   "The season line is a starter's line: 119 strikeouts in 95.1 innings. They came from two very good breaking balls and a fastball that works even with its shape.",
+   "The fastball is the whole offseason. During the season the four-seam lost ride and arm-side run compared to 2025 and drifted toward a cutter. His release slot dropped on every pitch. A re-centered four-seam, a two-seam and a seam-turn test all failed to bring it back. In the July 3 pen it had about 1 inch of ride and 1 inch of run.",
+   "The splitter test is the answer for lefties. The grip test gave him a real splitter at 87.6 mph with 0.6 inches of ride. A sinker is the backup that fits how his hand works.",
+   "Walks are the cost right now. 46 walks is roughly 11% of hitters. With a fastball he can't trust, he'll nibble.",
+   "The White Sox have given him their own suggestions, and we don't know what they said. The first talk of the winter is lining those up with what the lab finds.",
+   "His breaking balls move toward first base: away from righties, in on lefties. That's why lefties are a built-in problem and not a command one."
+  ],
+  "plan": {
+   "mocap": [
+    "Day one is filming the full delivery. The release slot dropped on every pitch in 2026. We need to know if that's coming from his body before trying another grip.",
+    "Compare a 2025-style delivery cue to 2026 on force plates and motion capture. The fastball problem may start in the lower half.",
+    "Wrist and forearm on high-speed video, so we measure how his hand turns instead of guessing."
+   ],
+   "shapes": [
+    "Bring the fastball back, one change at a time after the motion capture answer: slot first, then seams. Goal: 2025 ride and run. It counts only when a live pen shows it three sessions in a row.",
+    "Build out the splitter. 40+ splitters a week, charted for velo, spin and ride. Goal: one he can repeat at 87–88 with under 3 inches of ride.",
+    "Sinker as the backup arm-side pitch if the splitter stalls."
+   ],
+   "strength": [
+    "Get ready for a pro workload: 95 innings as a college junior going to a 120–130 inning pro season. Base conditioning, arm care and mass.",
+    "Shoulder program built on whatever the motion capture says about the slot drop."
+   ],
+   "pens": [
+    "Fastball-only pens until the shape is back. No other pitches until ride and run read right.",
+    "Splitter pens second. Slider and curve just enough to keep them.",
+    "Live at-bats against lefties in February. That's the test."
+   ]
+  },
+  "notes": ["in 2026 it drifted toward a cutter (about 1 inch of ride and 1 inch of run in a July pen); slot dropped", "very good; breaks toward first base", "very good; breaks toward first base", "new grip; the pitch for lefties", "backup arm-side pitch"],
+  "need": [
+   "2026 Georgia pitch-tracking game files, every start, to see when the fastball started to drift",
+   "All 2026 tracked bullpen sessions, including the July 3 seam test and the splitter sessions",
+   "Anything the White Sox sent him, so our plan doesn't fight theirs"
+  ],
+  "source": "Official college season stats. His games weren't publicly pitch-tracked; shape notes come from our own in-season and bullpen tracking."
+ },
+ "ekness": {
+  "summary": "Rookie year in the big-league bullpen: 27 games, 27 innings, a 3.67 ERA on 98-mph heat. But he walked 14.2% of hitters and struck out 17.5%, so the results were better than the pitching behind them. At Triple-A the same stuff struck out 37.5% and walked 6.8%. The arm is major-league. The strike-throwing isn't yet.",
+  "who": [
+   "Four-seam: 97.9 mph (touched 100.7) with 14.6 inches of ride, 7 inches of run and 6.8 ft of extension. Top-end velo and extension, average shape. Triple-A hitters missed 36% of their swings. Big-league hitters missed 23%, because it was in the zone only 51% of the time and they didn't chase (25%). 13 of his 18 walks came on it.",
+   "The sweeper is the second pitch. 85.3 mph at 2,630 rpm. 27% misses in the majors, 39% at Triple-A. It's his best chase pitch to righties.",
+   "The curve is a strike pitch, not a weapon. Only 10.5% misses, but hitters don't do damage on it. They take it. The 89-mph slider he showed at Triple-A (57% misses on 12 pitches) is the more interesting third pitch.",
+   "Command is the gap. In the majors: 59% first-pitch strikes and 14.2% walks. At Triple-A: 62.5% first-pitch strikes and 6.8% walks.",
+   "The sinker at 98.3 doesn't get used enough (11%). It gets 54.5% ground balls. It's the answer for lefties and ground balls, and lefties only saw it 10% of the time.",
+   "Velo climbed all year: 97.2 in May, 97.9 in August, 98.4 in September. Health and arm speed are not the problem."
+  ],
+  "plan": {
+   "mocap": [
+    "Film for a repeatable release. Measure how spread out his four-seam release point is across 30 pitches. The goal is a tighter group, not more velo.",
+    "Check front-leg timing and posture. 6.8 ft of extension at 98 is top-end. The command fix can't cost either one.",
+    "Elbow and shoulder baseline. He added velo during the season as a rookie reliever, and that's worth watching going into a full big-league year."
+   ],
+   "shapes": [
+    "Sinker to 25% against lefties. It's 98 with 14.6 inches of run, and lefties saw it 10% of the time.",
+    "Four-seam: aim for 16+ inches of ride by changing how the seams sit, so the high fastball misses more bats in the majors (23% up to 30%).",
+    "Finish the 89-mph slider as the pitch between 98 and 85. 57% misses on 12 Triple-A pitches is a lead worth chasing.",
+    "The curve becomes a 0-0 and 1-0 strike pitch only."
+   ],
+   "strength": [
+    "Maintain, don't chase. Velo is already 98–100. The work is mobility, shoulder durability and recovery for a 60-appearance big-league season.",
+    "Lower-half stability work based on the motion capture. A steady front side is the physical half of the command fix."
+   ],
+   "pens": [
+    "Every pen is a command pen: 0-0 and 1-1 counts only, four-seam and sinker to a target, charted for strikes and how far the misses are.",
+    "Goal: 65% first-pitch strikes and 55% four-seams in the zone in pens before shape work starts.",
+    "Live at-bats against lefties with the sinker plan (2 homers and a .265 average against lefties)."
+   ]
+  },
+  "source": "Pitch numbers combine tracked pitches from Triple-A (358) and the majors (496)."
+ },
+ "quinn": {
+  "summary": "Breakout year: 116.2 innings between High-A (3.75 ERA, 27.5% strikeouts, 7.3% walks) and a late move up to Chesapeake (1.96 ERA in 5 starts, 69% ground balls). The stuff is 95–97 touching 99, with two very good breaking balls. Two things followed him up: homers on the fastball (15 at High-A) and walks when the fastball scatters (12.4% at Double-A, 14% against lefties).",
+  "who": [
+   "High-A was dominant, with one leak. 106 strikeouts in 93.2 innings, 28.7% swings and misses, 61% first-pitch strikes, and 15 homers. A 55% ground-ball rate says the fastball getting lifted is the four-seam, not the sinker.",
+   "Walks follow the fastball. Walk rate by month at High-A: 5, 16, 6, 7, 3. At Double-A: 13 and 11. Scouts are down on his command and describe the four-seam as poorly shaped.",
+   "Double-A showed what works. After he added the sinker and a kick change during the season, his ground-ball rate went to 69.4% with only 8% fly balls. Righties hit .119 and struck out 34% of the time.",
+   "Lefties are the open question. At Double-A they struck out 14.0% of the time, walked 14.0% and hit .326 in 50 trips to the plate. At High-A he handled them (29.5% strikeouts). The kick change has to become the pitch for lefties.",
+   "The workload was a career high. 26 starts, 482 hitters and 116.2 innings at 22 years old, without a missed turn.",
+   "His games weren't pitch-tracked in 2026. The pitch list on this page is from scouting grades. The first lab session is the measurement."
+  ],
+  "plan": {
+   "mocap": [
+    "Measure every pitch with pitch tracking and high-speed video. We need the real four-seam shape, and how the sinker and four-seam releases compare, before touching anything.",
+    "Film the delivery at 6'6\". How spread out the release point is across 30 fastballs is the command number. Find where the scatter starts: lower half or timing.",
+    "Arm range of motion and strength baseline after 116 innings. He's 22 and just doubled his workload."
+   ],
+   "shapes": [
+    "Make the sinker the main fastball. The Double-A ground-ball rate (69%) is the proof. The four-seam becomes an up-only pitch, or gets re-gripped for ride if the measurements say it's in between.",
+    "The kick change is the winter build. Goal: 86–88 mph with 15+ inches of run off the sinker. It counts when lefties stop doing damage (xwOBA under .320) and walk under 10% in live at-bats.",
+    "Slider and curve stay. Both are very good. Give each a job: slider to righties, back foot and away; curve as the 0-0 pitch and chase pitch to lefties."
+   ],
+   "strength": [
+    "Hold velo through 150 innings. The 2027 plan is a full year in a Double-A or Triple-A rotation. Base conditioning and arm care before any velo work.",
+    "Lower-half stability based on the motion capture. The command fix is physical first."
+   ],
+   "pens": [
+    "Sinker command pens to the arm-side edge. Goal: 55% in the zone.",
+    "Kick change is 30% of every pen until it has a shape. Chart its run and how much slower it is than the sinker.",
+    "Live at-bats against lefties. That's the matchup that decides whether he starts."
+   ]
+  },
+  "notes": ["60/60 grade; shape described as poor, likely in between", "added in 2026; drove 69% ground balls at Double-A", "60/60; works against both sides", "60/60; chase pitch", "40/50; still being built. The pitch for lefties"],
+  "source": "His High-A and Double-A games weren't pitch-tracked in 2026. Results count every hitter he faced (482). The pitch list is from scouting grades, not measured."
+ },
+ "scott": {
+  "summary": "The move from Stanford to Georgia turned a starter with a 6.02 ERA into a 7-0 swingman and closer with a 4.22 ERA, 76 strikeouts in 59.2 innings and 5 saves for a 53-14 SEC champion. Cleveland drafted him in the 8th round. No official pro innings yet. At 6'7\" and 241, the frame is the strength. The 30 walks are the cost.",
+  "who": [
+   "Strikeouts jumped with the new role. 56 in 52.1 innings as a Stanford starter in 2025, then 76 in 59.2 innings at Georgia, mostly in relief. Short outings fit his stuff.",
+   "At 6'7\" his release and extension should be a big advantage. We haven't measured either. That's the first lab session.",
+   "The walks stayed. 22 in 52.1 innings in 2025, then 30 in 59.2 in 2026. Roughly 11–12% of hitters walked both years.",
+   "Two years, two roles, and now a third team. Stanford rotation, Georgia bullpen, now Cleveland. This winter has to show what he is before someone else decides for him.",
+   "His college games weren't publicly pitch-tracked. The pitch list on this page is from draft reports."
+  ],
+  "plan": {
+   "mocap": [
+    "Measure every pitch with pitch tracking and high-speed video. Nothing on him has been measured publicly.",
+    "Film the delivery at 6'7\": extension, release height, and how spread out the release point is across 30 fastballs (that's the walk number).",
+    "Body check: hip and ankle mobility on a tall frame. That's usually what limits repeating a delivery at his height."
+   ],
+   "shapes": [
+    "Nothing changes until it's measured. Then: if the four-seam has ride from a high release, it's an up pitch and the slider works off it. If it's in between, we talk about a sinker.",
+    "Decide what the slider is, tight or sweeping, and build the changeup as the pitch for lefties if he's going to start.",
+    "A pitch-mix plan for the role Cleveland gives him (likely relief first)."
+   ],
+   "strength": [
+    "Pro-season base: his college high was about 60 innings. Build toward 80–100 as a reliever or 120 as a starter.",
+    "Stability and mobility for the frame. At 241 lb, velo will come from timing, not more mass."
+   ],
+   "pens": [
+    "Measuring pen first: every grip, every pitch.",
+    "Strike pens: 0-0 fastball to a target. 65% strikes before any shape work.",
+    "Live at-bats against both sides in February, charting walks and finished at-bats."
+   ]
+  },
+  "notes": ["shape not measured; release and extension at 6'7\" unknown", "main breaking ball", "third pitch"],
+  "need": [
+   "2026 Georgia pitch-tracking game files, for a first look at his shapes",
+   "Any pen or high-speed video from Georgia or Cleveland's complex",
+   "The role Cleveland has in mind for 2027 (relief or building up to start)"
+  ],
+  "source": "Official college season stats. His games weren't publicly pitch-tracked."
+ },
+ "monteverde": {
+  "summary": "A full Triple-A starter's season: 106.1 innings in 28 games (21 starts), a 5.84 ERA, 19 homers, 17.0% strikeouts and 8.8% walks, then a late look in Miami. He throws seven pitches from a high slot. The cutter and slider are real. The 89.6-mph four-seam and the splitter give it back. The real problem this year was velo, not the number of pitches.",
+  "who": [
+   "Four-seam: 89.6 mph with 15.8 inches of ride and 9 inches of run from a 5.9 ft release. The ride is fine for his slot. The velo isn't. 21.6% misses, 42% hard contact, 6 homers and 20 walks, the most walks of any of his pitches. Velo was flat all year (89.1–90.0 by month).",
+   "The curve gets called strikes, not swings. When hitters do swing, 50% of the contact is hit hard. Fine as a 0-0 pitch, not a finisher.",
+   "Righties hit 14 of the 19 homers. The cutter and changeup need to be the default plan against them. He threw righties the four-seam 27.5% of the time.",
+   "The cutter is his best pitch: 85.9 mph with 10 inches of ride, 24.7% misses and 34% chase.",
+   "The slider (80.7 mph) is the weapon against lefties. He throws it 35% of the time to them and gets 29% misses.",
+   "The big-league sample is 65 pitches over 4 innings. The cutter got hit, and the sinker showed 16 inches of run at 89. Too small to grade, but it confirms the velo ceiling.",
+   "The splitter is his worst pitch: 80.7 mph, in the zone 35% of the time, 41% hard contact. The changeup (80.8 mph, 14 inches of run) does the same job better: 25.5% misses, 45% in the zone, 11 strikeouts."
+  ],
+  "plan": {
+   "mocap": [
+    "Finding velo is the whole offseason. He has only 5.9 ft of extension on a 6'2\" frame. Measure stride length, front leg and posture to find the 2 mph.",
+    "Compare the cutter and four-seam releases. The cutter is his best pitch, so it's the model the four-seam should match.",
+    "Shoulder and hip range-of-motion baseline. A 106-inning year at 28 needs a recovery plan, not only a build."
+   ],
+   "shapes": [
+    "Drop the splitter. Seven pitches down to six. The changeup already does the arm-side job with 2 more inches of run and is in the zone 10 points more often.",
+    "Four-seam: add velo before anything else, and keep it up in the zone. No more than 25% to righties until it's 91+.",
+    "Cutter to 25%+ overall and the first pitch to righties. The slider stays the finisher to lefties.",
+    "The sinker (11.5 inches of ride, 14 inches of run) is fine as a different look to lefties only."
+   ],
+   "strength": [
+    "Velo block: strength and max-effort throwing through January, aiming for 91.5 mph in pens by February.",
+    "Body composition and back-side strength. He throws a lot of innings from a slot that's hard on the shoulder, so shoulder care work every week.",
+    "Long toss and weighted balls only after the motion capture says the arm path isn't what's holding him back."
+   ],
+   "pens": [
+    "Pen order: cutter and changeup command to righties first (14 homers to righties), four-seam up second, curve for 0-0 strikes third.",
+    "Track homer-type pitches: anything 89 or under in the middle third gets flagged and counted.",
+    "Live at-bats against righties. It counts at 20%+ misses and limited damage (under .340 xwOBA) across 40 trips to the plate, before we credit any change."
+   ]
+  },
+  "source": "Pitch numbers combine tracked pitches from Triple-A (1,751) and the majors (65)."
+ },
+ "cosgrove": {
+  "summary": "A two-pitch sidearm lefty who lives on a 73-mph sweeper with 19 inches of sweep, thrown 62–66% of the time at both levels. It worked at Triple-A (28% misses) and stopped working in Washington (15%) once hitters sat on it. The 88-mph fastball has no room for error: 47% hard contact and 2 homers in 75 big-league pitches. And there's no pitch that moves to his arm side against righties.",
+  "who": [
+   "The sweeper is the career. 73–74 mph at 2,800–2,880 rpm, with 18 to 19 inches of sweep from a very low slot. Triple-A: 28% misses. Majors: 15%. Same pitch. Big-league hitters just took it (52% in the zone, 28% chase).",
+   "Righties own him. They hit .333 and walked 11.6% of the time in the majors. At Triple-A, 78 of the 143 hitters he faced were righties, and he walked 15% of everyone (46.9% first-pitch strikes).",
+   "The sweeper grades well and the rest doesn't. His ERA in the majors was 7.71, and some of that was bad luck, but the problem is real. He's 30, so the offseason has to add velo or add a pitch. Polishing won't do it.",
+   "The fastball is 88.6 mph with 10.5 inches of ride and 4–5 inches of run from a 4.8 ft release. Coming in flat is the only thing it has. In the majors: 47% hard contact and both homers. Velo went from 89.2 in March to 88.0 in June.",
+   "There's a 15-mph gap between his two pitches and nothing in between. The sinker (88 mph, 9 inches of run) was 4% of his pitches and got 0 misses at Triple-A."
+  ],
+  "plan": {
+   "mocap": [
+    "Full motion capture at his real slot. Measure how much of the 88 mph is lost in the arm path and how much in the lower half. If the legs are leaving 2 mph on the table, that's the winter.",
+    "Track release height on the fastball and the sweeper (4.8 and 4.6 ft). Matching releases are why the sweeper works. Keep that while adding a third pitch."
+   ],
+   "shapes": [
+    "Build a pitch that moves away from righties. From a sidearm slot, a sinker or changeup with 14+ inches of run is the natural fit. The current sinker (9 inches of run, 0 misses) isn't it. Goal: a changeup at 79–81 mph with 14 or more inches of run, in the zone 45% of the time.",
+    "Fastball: keep it up. From a 4.8 ft release it belongs at the top of the zone only. Aim for 12+ inches of ride by changing how the seams sit, so it isn't 10.5 and flat.",
+    "The sweeper stays. Add a harder version (78–80 mph) so righties can't sit on one speed."
+   ],
+   "strength": [
+    "Velo is the priority. Going from 88 to 90 changes every other number. Lower-half power, sprints and med balls, and mass (190 lb at 6'2\").",
+    "Velo dropped 1.2 mph by June. Build the base to hold March velo through September."
+   ],
+   "pens": [
+    "Pens are 40% new arm-side pitch, 30% fastball up, 30% sweeper. Flip this season's mix on purpose until the third pitch has a shape.",
+    "Chart first-pitch strikes against righties only (46.9% at Triple-A).",
+    "Live at-bats against righties in February. It counts when they do little damage (under .300 xwOBA) and walk under 10% across 40 trips to the plate."
+   ]
+  },
+  "source": "Pitch numbers combine tracked pitches from Triple-A (560) and the majors (268)."
+ }
+}

@@ -1,0 +1,193 @@
+﻿<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cole Henry · 2026 Snapshot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#05080b; --panel:#0a1117; --panel2:#0e171f; --line:#1a2a36; --line2:#24394a;
+  --ink:#e8f1f6; --ink2:#a9b9c5; --ink3:#6f8494;
+  --cy:#4fd3ff; --cy2:#1f8fb8; --cydim:rgba(79,211,255,.10);
+  --good:#36e2b4; --warn:#ffb347; --bad:#ff6b5a;
+  --disp:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--body);margin:0;
+  background-image:linear-gradient(rgba(79,211,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(79,211,255,.035) 1px,transparent 1px);background-size:32px 32px}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:20px;padding-block:0 64px}
+h1,h2,h3{font-family:var(--disp);text-transform:uppercase;letter-spacing:.04em;margin:0;text-wrap:balance}
+.eyebrow{font:600 11px/1.3 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--cy)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.hud{position:relative;background:var(--panel);border:1px solid var(--line2);
+  clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+.hud::before{content:"";position:absolute;left:0;top:0;width:20px;height:20px;border-top:2px solid var(--cy);border-left:2px solid var(--cy);clip-path:polygon(0 0,100% 0,0 100%)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(5,8,11,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:18px;padding-block:10px;flex-wrap:wrap}
+.nb{display:flex;align-items:center;gap:10px}
+.nb b{font:800 26px/1 var(--disp);letter-spacing:.02em;color:#fff;border:2px solid var(--cy);padding:2px 6px 0;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.nb span{font:600 12px/1.15 var(--disp);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;margin-top:22px}
+.hero .id{padding:22px 24px}
+.hero h1{font-size:clamp(42px,7vw,76px);line-height:.9;font-weight:800;margin-top:10px}
+.hero .org{margin-top:10px;font:500 13px/1.4 var(--mono);color:var(--ink2)}
+.hero .org em{color:var(--cy);font-style:normal}
+.where{padding:18px 22px}
+.where p{margin:10px 0 0;color:var(--ink2)}
+section{margin-top:40px;scroll-margin-top:70px}
+.sechead{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--line2);padding-bottom:8px;margin-bottom:14px}
+.sechead h2{font-size:30px;font-weight:700}
+.sechead .n{font:600 12px var(--mono);color:var(--cy)}
+.sechead p{margin:0;color:var(--ink3);font-size:13px;flex-basis:100%}
+.note{color:var(--ink3);font-size:12px;margin:10px 0 0}
+.tablewrap{overflow-x:auto;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%}
+th{font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--ink3);text-align:left;padding:8px 10px;background:var(--panel2);border-bottom:1px solid var(--line2);white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.m{font-family:var(--mono);font-size:12.5px;white-space:nowrap}
+td small{display:block;color:var(--ink3);font:500 11px var(--mono)}
+td.nt{color:var(--ink2);font-size:13px;min-width:200px}
+.pill{display:inline-block;min-width:34px;text-align:center;font:700 12px var(--mono);padding:2px 6px;color:#06090c;border-radius:2px;margin-right:6px}
+.chip{display:inline-block;font:600 10.5px var(--mono);text-transform:uppercase;letter-spacing:.08em;padding:3px 7px;border:1px solid var(--cy2);color:#06090c;background:var(--cy)}
+.chip.nm{background:transparent;border:1px dashed var(--ink3);color:var(--ink3)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.tile{padding:14px 16px;border:1px solid var(--line);background:var(--panel)}
+.tile b{display:block;font:700 30px/1 var(--disp);color:#fff;letter-spacing:.02em}
+.tile span{display:block;margin-top:6px;color:var(--ink2);font-size:12.5px}
+.two{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:16px;align-items:start}
+.plot{padding:14px}
+.plot svg{display:block;width:100%;height:auto}
+.plot .dot{cursor:pointer}
+.plot .read{min-height:38px;margin-top:8px;font:500 12px/1.5 var(--mono);color:var(--ink2);padding:0}
+.plot .read b{color:#fff}
+tr.on td{background:var(--cydim)}
+tbody.pick tr{cursor:pointer}
+.models{display:grid;gap:6px;margin-top:10px}
+.models div{font:500 12px/1.5 var(--mono);color:var(--ink2);padding:8px 10px;border-left:2px solid var(--cy2);background:var(--panel)}
+.models b{color:var(--ink);font-weight:600}
+.readp{padding:18px 20px}.readp p{margin:0 0 10px;color:var(--ink2)}.readp p:last-child{margin-bottom:0}.readp p b{color:var(--ink)}
+.lanes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.lanetabs{display:none;gap:4px;flex-wrap:wrap;margin-bottom:10px}
+.lanetabs button{background:var(--panel);border:1px solid var(--line2);padding:7px 10px;font:600 14px/1 var(--disp);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.lanetabs button[aria-pressed="true"]{border-color:var(--cy);background:var(--cydim);color:#fff}
+.lane4{padding:14px 16px;border:1px solid var(--line);background:var(--panel)}
+.lane4 h3{font-size:16px;color:var(--cy)}.lane4 ul{margin:8px 0 0;padding-left:16px;color:var(--ink2);font-size:13px;display:grid;gap:7px}
+.need{padding:16px 18px}.need ul{margin:8px 0 0;padding-left:18px;color:var(--ink2);display:grid;gap:6px}
+footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--ink3);font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.1em}
+@media (max-width:1150px){.two{grid-template-columns:minmax(0,1fr)}.two .hud{max-width:480px}}
+@media (max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.lanes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.wrap{padding-inline:16px}.lanes{grid-template-columns:minmax(0,1fr)}.lanetabs{display:flex}.lanes.tabbed .lane4{display:none}.lanes.tabbed .lane4.show{display:block}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style></head><body>
+<header class="top"><div class="wrap"><div class="nb"><b>NB</b><span>No Brand Baseball Analytics<br>2026 Snapshot + Offseason Plan</span></div></div></header>
+<main class="wrap" id="app"></main>
+<script id="data" type="application/json">{"file":"cole-henry","hand":"RHP","eyebrow":"RHP · 27 yrs · 6' 4\" 200","org":"Washington Nationals","role":"MLB / AAA reliever · arm angle 22°","name":"Cole Henry","summary":"An up-and-down year as a reliever: 11 big-league outings (7.90 ERA) and 22 at Rochester (6.43), with 8 homers in 34.2 innings between them. The sinker was his best pitch in the majors and he barely threw it. The four-seam and the sweeper were 82% of his pitches, and those got hit.","levels":[{"level":"MLB","team":"Washington Nationals","g":"11/0","ip":"13.2","era":"7.90","k":"21.1","bb":"11.3","hr":"4","csw":"25.0","whiff":"23.3","gb":"27.3","fps":"47.9","vl":"19 / 13","vr":"22 / 10","vlbf":"31 BF · 2 HR","vrbf":"40 BF · 2 HR"},{"level":"AAA","team":"Rochester Red Wings","g":"22/1","ip":"21.0","era":"6.43","k":"20.2","bb":"2.1","hr":"4","csw":"23.9","whiff":"22.4","gb":"19.1","fps":"53.2","vl":"23 / 4","vr":"17 / 0","vlbf":"53 BF · 4 HR","vrbf":"41 BF · 0 HR"}],"seasons":[],"arsenal":[{"code":"FF","name":"4-Seam","use":"43","velo":"93.8","ivb":"13.1","hb":"13.7","spin":"2483","ext":"6.5","relH":"5.4","relS":"2.2","zone":"48","whiff":"22","csw":"26","chase":"25","ev":"86.7","hard":"38","gb":"23","vl":"52","vr":"35","top":"96.3"},{"code":"ST","name":"Sweeper","use":"36","velo":"82.4","ivb":"1.2","hb":"-12.3","spin":"2582","ext":"6.2","relH":"5.2","relS":"2.4","zone":"41","whiff":"22","csw":"21","chase":"31","ev":"85.6","hard":"34","gb":"18","vl":"30","vr":"42","top":"85.7"},{"code":"SI","name":"Sinker","use":"10","velo":"94.0","ivb":"6.0","hb":"17.5","spin":"2372","ext":"6.5","relH":"5.3","relS":"2.2","zone":"48","whiff":"24","csw":"29","chase":"39","ev":"84.8","hard":"33","gb":"33","vl":"2","vr":"19","top":"95.7"},{"code":"FC","name":"Cutter","use":"9","velo":"90.6","ivb":"11.2","hb":"2.5","spin":"2431","ext":"6.4","relH":"5.4","relS":"2.2","zone":"39","whiff":"23","csw":"22","chase":"28","ev":"90.3","hard":"38","gb":"25","vl":"15","vr":"3","top":"93.0"}],"tracked":"AAA, MLB","who":["The four-seam is in between. 93.8 mph with 13 inches of ride and 13–14 inches of run. It doesn't ride enough to beat bats up top and doesn't sink enough to get ground balls. It got its share of swings and misses (21–23%), but 4 of the 8 homers came off it. He threw it more than 50% of the time to lefties.","The cutter was two different pitches by level. 90.6 mph with 12 inches of ride and 3 inches of cut. At Triple-A hitters missed 35% of their swings and only 20% of contact was hit hard. In the majors: 0 misses on 21 pitches. Small sample, but it's the pitch for lefties if the shape holds.","The sinker is the hidden weapon. 94.2 mph with 5 inches of ride and 17.5 inches of run. On 28 big-league pitches hitters chased 73% of the ones off the plate, and he threw it only 10% of the time. Build the plan against righties around it.","The sweeper had two shapes. It swept 10 inches at Triple-A and 15 inches in the majors, where it got more misses (29%). The spin is there at 2,650 rpm. The release isn't repeating.","Command was the difference between levels. He walked 2.1% of hitters at Triple-A and 11.3% in the majors, with 48% first-pitch strikes in the bigs.","Velo dipped in the middle of the year: 94.6 in May, 92.6 in July, 93.8 in August. His extension (6.4–6.7 ft) is a real strength."],"source":"Pitch numbers combine tracked pitches from Triple-A (398) and the majors (284).","plan":{"mocap":["Film the sweeper release across a full pen. The 10-inch and 15-inch versions say the hand is drifting. Find the cue that holds one shape.","Find what caused the July velo dip so it doesn't happen again, and protect the 6.5+ ft of extension.","With his injury history, baseline shoulder and elbow range of motion and strength now, and re-test every month."],"shapes":["Sinker to 30%+ against righties. It already gets 73% chase. Build the arm-side command to match.","Four-seam: either add ride (goal 16+ inches, by changing how the seams sit) or cut it to 35% against lefties and let the cutter do the work in the zone.","Pick one sweeper. The 15-inch big-league version got more misses. Lock it in and get it back in the zone 45% of the time."],"strength":["Hold 94+ for a full season. Going from 94.6 to 92.6 in two months is a conditioning flag for a reliever who pitches back-to-back days.","Rotational power block. He's 200 lb at 6'4\", so there's room to add mass without losing extension."],"pens":["First-pitch strikes are the number to watch: 48% in the majors, 53% at Triple-A. Every pen starts with 0-0 counts.","Sequence pens. To righties: sinker arm-side, sweeper at the back foot, four-seam up. To lefties: cutter in, four-seam up, sweeper away.","Live at-bats charted for homer-type pitches (four-seams over the middle). 8 homers in 34.2 innings is the number to bring down."]},"need":[],"reported":[],"id":"henry"}</script>
+<script>
+(function(){
+var D=JSON.parse(document.getElementById('data').textContent);
+function e(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+var COL={FF:'#ff6b5a',SI:'#f2d15c',FC:'#ffb347',SL:'#a98bff',ST:'#ff8fd0',CU:'#4da8ff',CH:'#36e2b4',FS:'#9be36a'};
+var LEVEL={MLB:'MLB',AAA:'Triple-A',AA:'Double-A','A+':'High-A',A:'Low-A',Rk:'Rookie',CPX:'Complex'};
+function sign(v){return (/^-/.test(v)?'':'+')+v}
+var h='',n=0;
+function sec(id,title,sub){n++;return '<section id="'+id+'"><div class="sechead"><span class="n">'+(n<10?'0':'')+n+'</span><h2>'+title+'</h2>'+(sub?'<p>'+sub+'</p>':'')+'</div>'}
+
+// ---------- hero ----------
+h+='<div class="hero"><div class="hud id"><div class="eyebrow">'+e(D.eyebrow)+'</div><h1>'+e(D.name)+'</h1>'+
+   '<div class="org"><em>'+e(D.org)+'</em></div><div class="org" style="margin-top:4px">'+e(D.role)+'</div></div>'+
+   '<div class="hud where"><div class="eyebrow">2026 in short</div><p>'+e(D.summary)+'</p></div></div>';
+
+// ---------- tiles: straight off the season line with the most innings ----------
+var tiles=[];
+if(D.levels.length){
+  var L=D.levels.slice().sort(function(a,b){return parseFloat(b.ip)-parseFloat(a.ip)})[0],at=' · '+(LEVEL[L.level]||L.level)+' '+L.team;
+  tiles=[[L.ip,'Innings'+at],[L.era,'ERA'+at],[L.k+'%','Strikeout rate'+at],[L.bb+'%','Walk rate'+at]];
+}else if(D.seasons.length){
+  var S=D.seasons[0],at2=' · '+S.year+' '+S.team;
+  tiles=[[S.ip,'Innings'+at2],[S.era,'ERA'+at2],[S.k,'Strikeouts'+at2],[S.bb,'Walks'+at2]];
+}
+h+='<div class="tiles">'+tiles.map(function(t){return '<div class="tile"><b>'+e(t[0])+'</b><span>'+e(t[1])+'</span></div>'}).join('')+'</div>';
+
+// ---------- season ----------
+if(D.levels.length){
+  h+=sec('season','Season by level','K% is strikeouts and BB% is walks, out of every hitter he faced. vs L and vs R show strikeout % / walk % against lefties and righties, with hitters faced (BF) and homers under it. CSW is called strikes plus swings and misses. GB is ground balls.');
+  h+='<div class="tablewrap"><table><thead><tr><th>Level</th><th>G</th><th>GS</th><th>IP</th><th>ERA</th><th>K%</th><th>BB%</th><th>HR</th><th>CSW%</th><th>Whiff%</th><th>GB%</th><th>1st-pitch strike%</th><th>vs L</th><th>vs R</th></tr></thead><tbody>'+
+  D.levels.map(function(l){var g=l.g.split('/');return '<tr><td><b>'+e(LEVEL[l.level]||l.level)+'</b><small>'+e(l.team)+'</small></td>'+
+    [g[0],g[1],l.ip,l.era,l.k,l.bb,l.hr,l.csw,l.whiff,l.gb,l.fps].map(function(v){return '<td class="m">'+e(v)+'</td>'}).join('')+
+    '<td class="m">'+e(l.vl)+'<small>'+e(l.vlbf)+'</small></td><td class="m">'+e(l.vr)+'<small>'+e(l.vrbf)+'</small></td></tr>'}).join('')+'</tbody></table></div>';
+  h+='</section>';
+}else if(D.seasons.length){
+  h+=sec('season','Season by season','');
+  h+='<div class="tablewrap"><table><thead><tr><th>Season</th><th>G</th><th>GS</th><th>IP</th><th>W-L</th><th>ERA</th><th>K</th><th>BB</th><th>Notes</th></tr></thead><tbody>'+
+  D.seasons.map(function(s){var g=s.g.split('/');return '<tr><td><b>'+e(s.year)+'</b><small>'+e(s.team)+'</small></td>'+
+    [g[0],g[1],s.ip,s.wl,s.era,s.k,s.bb].map(function(v){return '<td class="m">'+e(v)+'</td>'}).join('')+'<td class="nt">'+e(s.notes)+'</td></tr>'}).join('')+'</tbody></table></div></section>';
+}
+
+// ---------- arsenal ----------
+if(D.arsenal.length){
+  h+=sec('arsenal','The arsenal','<span class="chip">Measured</span> &nbsp;2026 tracked games: '+e(D.tracked)+'. Break is from his side: + ride means it holds up, + run means it moves to his arm side. Exit velo and hard-hit are on balls in play. Tap a pitch.');
+  // movement plot, pitcher's view: arm side is right for a righty, left for a lefty
+  var W=420,H=420,R=25,px=function(v){return W/2+v*(W/2)/R},py=function(v){return H/2-v*(H/2)/R},dir=D.hand==='LHP'?-1:1,s='';
+  s+='<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="#0b1319" stroke="#24394a"/>';
+  for(var g=-20;g<=20;g+=10){
+    s+='<line x1="'+px(g)+'" y1="0" x2="'+px(g)+'" y2="'+H+'" stroke="'+(g?'#1a2a36':'#2f4a5e')+'"/><line x1="0" y1="'+py(g)+'" x2="'+W+'" y2="'+py(g)+'" stroke="'+(g?'#1a2a36':'#2f4a5e')+'"/>';
+    if(g){s+='<text x="'+px(g)+'" y="'+(py(0)+13)+'" fill="#6f8494" font-size="10" text-anchor="middle" font-family="IBM Plex Mono">'+Math.abs(g)+'</text>';
+          s+='<text x="'+(px(0)+5)+'" y="'+(py(g)+3)+'" fill="#6f8494" font-size="10" font-family="IBM Plex Mono">'+(g>0?'+':'')+g+'</text>';}
+  }
+  s+='<text x="'+(W/2)+'" y="13" fill="#a9b9c5" font-size="10" text-anchor="middle" font-family="IBM Plex Mono">RIDE ↑</text>';
+  s+='<text x="'+(dir>0?W-6:6)+'" y="'+(H-8)+'" fill="#a9b9c5" font-size="10" text-anchor="'+(dir>0?'end':'start')+'" font-family="IBM Plex Mono">ARM SIDE</text>';
+  s+='<text x="'+(dir>0?6:W-6)+'" y="'+(H-8)+'" fill="#a9b9c5" font-size="10" text-anchor="'+(dir>0?'start':'end')+'" font-family="IBM Plex Mono">GLOVE SIDE</text>';
+  D.arsenal.forEach(function(p,i){var x=px(dir*parseFloat(p.hb)),y=py(parseFloat(p.ivb)),c=COL[p.code]||'#e8f1f6';
+    s+='<g class="dot" data-i="'+i+'" tabindex="0" role="button" aria-label="'+e(p.name)+'"><circle cx="'+x+'" cy="'+y+'" r="20" fill="'+c+'" fill-opacity=".14" stroke="'+c+'" stroke-opacity=".5"/><circle class="core" cx="'+x+'" cy="'+y+'" r="11" fill="'+c+'"/><text x="'+x+'" y="'+(y+3.5)+'" text-anchor="middle" font-size="10" font-weight="700" fill="#06090c" font-family="IBM Plex Mono">'+p.code+'</text></g>'});
+  h+='<div class="two"><div class="hud plot"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Pitch movement plot, pitcher\'s view">'+s+'</svg><div class="read" id="pread"></div></div>';
+  h+='<div class="tablewrap"><table><thead><tr><th>Pitch</th><th>Use</th><th>vs L</th><th>vs R</th><th>Velo</th><th>Top</th><th>Spin</th><th>Ride</th><th>Run</th><th>Whiff</th><th>EV</th><th>Hard</th></tr></thead><tbody class="pick">'+
+  D.arsenal.map(function(p,i){return '<tr data-i="'+i+'"><td style="white-space:nowrap"><span class="pill" style="background:'+(COL[p.code]||'#e8f1f6')+'">'+p.code+'</span>'+e(p.name)+'</td>'+
+    [p.use+'%',p.vl+'%',p.vr+'%',p.velo,p.top,Number(p.spin).toLocaleString('en-US'),sign(p.ivb),sign(p.hb),p.whiff+'%',p.ev,p.hard+'%'].map(function(v){return '<td class="m">'+e(v)+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div></div></section>';
+}else if(D.reported.length){
+  h+=sec('arsenal','The arsenal','<span class="chip nm">Not measured</span> &nbsp;These are reported, not tracked. No pitch shapes for 2026 yet, so there is no movement plot.');
+  h+='<div class="tablewrap"><table><thead><tr><th>Pitch</th><th>Velo</th><th>Note</th></tr></thead><tbody>'+
+  D.reported.map(function(p){return '<tr><td style="white-space:nowrap"><b>'+e(p.pitch)+'</b></td><td class="m">'+e(p.velo)+'</td><td class="nt">'+e(p.note)+'</td></tr>'}).join('')+'</tbody></table></div></section>';
+}
+
+// ---------- who he was ----------
+h+=sec('who','Who he was in 2026','')+'<div class="hud readp">'+D.who.map(function(p){
+  var m=p.match(/^(.{6,80}?[:.])\s(?=\S)/);
+  return '<p>'+(m?'<b>'+e(m[1])+'</b> '+e(p.slice(m[0].length)):e(p))+'</p>'}).join('')+'</div></section>';
+
+// ---------- plan ----------
+var LN=[['mocap','Mocap + delivery'],['shapes','Pitch shapes + grips'],['strength','Strength + workouts'],['pens','Bullpens + plan']];
+h+=sec('plan','Offseason plan: what we fix','Every item is tied to a 2026 number. Nothing gets credited until it shows up in games.');
+h+='<div class="lanetabs">'+LN.map(function(l,i){return '<button type="button" data-l="'+i+'" aria-pressed="'+(i===0)+'">'+l[1].split(' + ')[0]+'</button>'}).join('')+'<button type="button" data-l="all" aria-pressed="false">All</button></div>';
+h+='<div class="lanes tabbed">'+LN.map(function(l,i){return '<div class="lane4'+(i===0?' show':'')+'"><h3>'+l[1]+'</h3><ul>'+D.plan[l[0]].map(function(b){return '<li>'+e(b)+'</li>'}).join('')+'</ul></div>'}).join('')+'</div></section>';
+
+if(D.need.length)h+='<section id="need"><div class="hud need"><div class="eyebrow">What we need in hand before the first lab day</div><ul>'+D.need.map(function(b){return '<li>'+e(b)+'</li>'}).join('')+'</ul></div></section>';
+if(D.source)h+='<p class="note" style="margin-top:28px">'+e(D.source)+'</p>';
+h+='<footer><span>No Brand Baseball Analytics</span><span>2026 snapshot · offseason plan</span></footer>';
+document.getElementById('app').innerHTML=h;
+
+// ---------- interactions ----------
+var pread=document.getElementById('pread');
+function pick(i){
+  var p=D.arsenal[i];
+  document.querySelectorAll('tbody.pick tr').forEach(function(r){r.classList.toggle('on',+r.dataset.i===i)});
+  document.querySelectorAll('.dot').forEach(function(d){var on=+d.dataset.i===i;d.querySelector('.core').setAttribute('stroke',on?'#fff':'none');d.querySelector('.core').setAttribute('stroke-width',on?2:0)});
+  pread.innerHTML='<b>'+e(p.name)+'</b> · '+e(p.velo)+' mph, top '+e(p.top)+' · ride '+e(sign(p.ivb))+' in, run '+e(sign(p.hb))+' in<br>thrown '+e(p.use)+'% · '+e(p.vl)+'% to lefties, '+e(p.vr)+'% to righties · whiff '+e(p.whiff)+'%';
+}
+if(pread){
+  document.querySelectorAll('tbody.pick tr,.dot').forEach(function(el){
+    el.addEventListener('click',function(){pick(+el.dataset.i)});
+    el.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();pick(+el.dataset.i)}});
+  });
+  pick(0);
+}
+var lanes=document.querySelector('.lanes'),cards=document.querySelectorAll('.lane4');
+document.querySelectorAll('.lanetabs button').forEach(function(b){b.addEventListener('click',function(){
+  document.querySelectorAll('.lanetabs button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});
+  if(b.dataset.l==='all'){lanes.classList.remove('tabbed')}else{lanes.classList.add('tabbed');cards.forEach(function(c,i){c.classList.toggle('show',i===+b.dataset.l)})}
+})});
+})();
+</script>
+</body></html>

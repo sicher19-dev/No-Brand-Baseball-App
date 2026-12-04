@@ -65,11 +65,19 @@ Pitchers can record a mobility video and message the coaches from their player p
 5. Project Settings -> API: copy **Project URL** and the **anon public** key into `www/config.js`, commit and push.
 6. In this repo add secrets `SUPABASE_URL` (same Project URL) and `SUPABASE_SERVICE_ROLE_KEY` (the **service_role** key, never put this one in the app),
    and a secret `COACH_EMAILS` with the coach addresses, comma-separated (a secret so the public workflow logs mask them).
+   For a coach who should sign in with a username instead of an email, add a secret `COACH_LOGINS` with one
+   `username:password:Display Name` per line; the account is created as `<username>@coaches.nobrandbaseball.app` and
+   the app maps the username to it. Tick *reset_coach_passwords* when you change one of those passwords.
 7. Actions -> **Provision app users** -> Run workflow. Every pitcher in `www/roster.js` gets a login; coaches get an invite email to set a password.
    Re-run it whenever you add a pitcher. Tick *reset_passwords* after fixing a pitcher's first name.
 
 Pitchers keep signing in with last name / first name; the app derives their backend login from the roster.
-Coaches use Coach sign in with their email and the password from the invite.
+A pitcher can have his own username and real password instead: give his roster entry `"username": "..."` and
+`"auth": "password"`, put `pitcher_id:password` in the `PITCHER_LOGINS` secret, and run Provision app users. The password
+never appears in the roster; Supabase checks it. (Needs app 1.5 or the web app.)
+PDFs for a pitcher (throwing programs, plans) go in `docs/<pitcher>/`; the Pages deploy publishes them under `/docs/`
+without bundling them into the phone builds.
+Coaches use Coach sign in with their username (or email) and password.
 
 ### Where things live
 | Thing | Where |
@@ -78,6 +86,62 @@ Coaches use Coach sign in with their email and the password from the invite.
 | Video records, coach notes | table `assessments` |
 | Messages | table `messages`, one thread per pitcher |
 | Who is a coach | table `profiles`, `role = 'coach'` |
+
+Coaches can also **run an assessment in person**: on a pitcher's coach page, *Record video* films them on the coach's phone
+and the video lands on the pitcher's page like a remote assessment, marked "In person". Same size cap as pitcher uploads.
+
+### Coach email alerts
+The **Notify coaches** workflow runs every 10 minutes and emails the coaches one digest of every new pitcher message and
+video since the last email (nothing is sent when there is nothing new). Set it up once:
+
+1. Re-run `supabase/schema.sql` in the Supabase SQL editor (adds the `notified_at` columns). Safe to re-run.
+2. Pick the mailbox that sends the alerts. For a Gmail account: turn on 2-Step Verification, then
+   Google Account -> Security -> **App passwords** -> create one named "No Brand app" (16 characters).
+   For iCloud: appleid.apple.com -> Sign-In and Security -> App-Specific Passwords, and use host `smtp.mail.me.com`, port `587`.
+3. Add these repo secrets (Settings -> Secrets and variables -> Actions):
+
+| Secret | Value |
+|---|---|
+| `SMTP_USER` | The sending address, e.g. the No Brand Gmail |
+| `SMTP_PASS` | The app password from step 2 (not the normal account password) |
+| `NOTIFY_TO` | Coach addresses to alert, comma-separated |
+| `SMTP_USER_2` / `SMTP_PASS_2` | Optional second mailbox (e.g. an iCloud address + app-specific password). Used only if the first one fails |
+| `SMTP_HOST` / `SMTP_PORT` | Optional. Worked out from the address: Gmail `smtp.gmail.com` / `465`, iCloud `smtp.mail.me.com` / `587`. `_2` versions for the second mailbox |
+| `NOTIFY_FROM` | Optional. Sender shown in the email; defaults to `SMTP_USER` |
+
+4. Actions -> **Notify coaches** -> Run workflow with *test* ticked. Both coach inboxes should get "coach alerts are working".
+
+Pitcher activity older than two days when the workflow first runs is marked as seen without an email. Coach-recorded
+videos and coach replies never trigger an alert. GitHub pauses scheduled workflows after 60 days without a push; any
+push to the repo turns them back on.
+
+### Database changes without the dashboard
+The **Supabase - deploy** workflow applies `supabase/schema.sql` to the live project (and deploys the push function below)
+every time something under `supabase/` is pushed, or on Run workflow. It needs one secret: `SUPABASE_ACCESS_TOKEN`
+(supabase.com -> Account -> Access Tokens -> Generate new token). With that in place nobody has to paste SQL again.
+
+### Push notifications
+Pitchers get a buzz when a coach replies, reviews their video or saves an in-person video to their page; coaches get one
+when a pitcher messages or uploads. iOS goes straight through Apple (APNs); Android waits for a Firebase project.
+
+How it fits together: the app stores the phone's token in the `devices` table after sign-in (`www/push.js`); a database
+trigger (`supabase/push_webhook.sql`) calls the edge function `supabase/functions/push` on each new message or video,
+and the function sends through APNs.
+
+One-time setup, in this order:
+1. developer.apple.com -> Certificates, IDs & Profiles -> **Keys** -> (+) name "No Brand Push", tick
+   **Apple Push Notifications service (APNs)** -> Continue -> Register -> **Download** the `.p8` (only offered once; keep it with
+   the other key) and note its **Key ID**.
+2. Repo secrets: `APNS_KEY_ID` (from step 1) and `APNS_KEY_CONTENT` (the `.p8` file, base64 on one line like `ASC_KEY_CONTENT`),
+   plus `SUPABASE_ACCESS_TOKEN` if not already there.
+3. Actions -> **One-time push setup** -> Run workflow. It enables Push Notifications on the App ID, regenerates the
+   provisioning profile and sets `PUSH_ENABLED=true` so builds sign with `ios/App/App/App.entitlements`.
+   (If the API refuses the capability, tick *Push Notifications* on developer.apple.com -> Identifiers -> com.nobrandbaseball.app and re-run.)
+4. Actions -> **Supabase - deploy** -> Run workflow (deploys the function with the APNs key).
+5. In `www/roster.js` set `"push": true` at the top level and push. Then tag a new build (`git tag v1.4.0`).
+   Phones ask for notification permission on the next sign-in or app open, and only then.
+
+`APNS_HOST` defaults to Apple's production gateway, which is what TestFlight and App Store builds use.
 
 ## Ship to the App Store and Google Play (no Mac needed)
 

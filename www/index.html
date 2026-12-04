@@ -51,8 +51,8 @@
       </div>
       <div id="login-coach-fields" hidden>
         <label class="field">
-          <span>Coach email</span>
-          <input id="login-email" type="email" name="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="you@nobrandbaseball.com">
+          <span>Coach username or email</span>
+          <input id="login-email" type="text" name="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" placeholder="username or you@nobrandbaseball.com">
         </label>
         <label class="field">
           <span>Password</span>
@@ -81,7 +81,7 @@
       <button id="setpw-btn" type="submit" class="btn-primary">Save password</button>
     </form>
 
-    <div class="login-foot mono">No Brand Baseball Analytics &middot; <span id="roster-stamp"></span></div>
+    <div class="login-foot mono">No Brand Baseball Analytics</div>
   </div>
 </section>
 
@@ -193,6 +193,11 @@
       <div class="panel-text"><b>Sign in faster next time.</b> Turn on <span class="bio-label">Face ID</span> and the app opens with a glance.</div>
       <div class="row"><button type="button" class="btn-primary js-bio-on">Turn on <span class="bio-label">Face ID</span></button><button type="button" class="btn-ghost js-bio-later">Not now</button></div>
     </div>
+    <div id="coach-tools"></div>
+    <section class="group" id="coach-inbox-group">
+      <div class="group-title"><span>Inbox</span><span class="c" id="coach-inbox-count"></span></div>
+      <div id="coach-inbox" class="list"></div>
+    </section>
     <section class="group">
       <div class="group-title"><span>Needs attention</span><span class="c" id="coach-attn-count"></span></div>
       <div id="coach-attn" class="list"></div>
@@ -214,8 +219,26 @@
   <main class="home-wrap">
     <div class="chips" id="cp-chips"></div>
     <div id="cp-status" class="status" hidden></div>
+    <div id="cp-reports"></div>
     <section class="group">
       <div class="group-title"><span>Assessments</span><span class="c" id="cp-assess-count"></span></div>
+      <div class="panel">
+        <div class="panel-text">Run an assessment here and now: film <span id="cp-record-name">the pitcher</span> on this phone and it lands on their page like a remote assessment.</div>
+        <div class="row">
+          <label class="btn-primary btn-file">Record video<input type="file" accept="video/*" capture="environment" id="cp-assess-record" hidden></label>
+          <label class="btn-ghost btn-file">Choose from library<input type="file" accept="video/*" id="cp-assess-pick" hidden></label>
+        </div>
+        <div id="cp-assess-preview" hidden>
+          <video id="cp-assess-video" controls playsinline muted></video>
+          <div class="meta mono" id="cp-assess-meta"></div>
+          <textarea id="cp-assess-note" rows="2" placeholder="Note on this video (optional)"></textarea>
+          <div class="row">
+            <button id="cp-assess-send" class="btn-primary" type="button">Save to pitcher's page</button>
+            <button id="cp-assess-cancel" class="btn-ghost" type="button">Cancel</button>
+          </div>
+        </div>
+        <div id="cp-assess-status" class="status" hidden></div>
+      </div>
       <div id="cp-assess" class="list"></div>
     </section>
     <section class="group">
@@ -236,6 +259,7 @@
 <script src="roster.js"></script>
 <script src="backend.js"></script>
 <script src="bio.js"></script>
+<script src="push.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

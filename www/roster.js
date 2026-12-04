@@ -1,5 +1,20 @@
 window.NBB_ROSTER = {
-  "updated": "2026-11-12",
+  "updated": "2026-12-02",
+  "push": true,
+  "coachTools": [
+    {
+      "id": "mocap-library",
+      "title": "Motion Capture Library",
+      "updated": "2026-11-17",
+      "url": "https://sicher19-dev.github.io/No-Brand-Baseball-MoCap-Library/"
+    },
+    {
+      "id": "grip-library",
+      "title": "Pitch Grip Library",
+      "updated": "2026-09-07",
+      "url": "https://sicher19-dev.github.io/No-Brand-Baseball-Pitch-Grip-Library/"
+    }
+  ],
   "season": "2027",
   "pitchers": [
     {
@@ -17,13 +32,6 @@ window.NBB_ROSTER = {
           "title": "Offseason Bullpen Plan 2026-27",
           "updated": "2026-11-06",
           "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pens/index.html#skenes"
-        },
-        {
-          "id": "skenes-scout",
-          "kind": "scout",
-          "title": "Scouting Report - STL @ PIT, Sep 24 (The Finale)",
-          "updated": "2026-09-21",
-          "url": "https://sicher19-dev.github.io/skenes-scout/"
         },
         {
           "id": "skenes-reverse",
@@ -82,13 +90,6 @@ window.NBB_ROSTER = {
           "url": "https://sicher19-dev.github.io/skenes-defense-probability/"
         },
         {
-          "id": "skenes-altitude",
-          "kind": "lab",
-          "title": "Altitude Study",
-          "updated": "2026-06-17",
-          "url": "https://sicher19-dev.github.io/skenes-altitude/"
-        },
-        {
           "id": "skenes-economy",
           "kind": "lab",
           "title": "Pitch Economy",
@@ -110,13 +111,6 @@ window.NBB_ROSTER = {
           "url": "https://sicher19-dev.github.io/skenes-miss-diagnostic/"
         },
         {
-          "id": "skenes-dodgers",
-          "kind": "lab",
-          "title": "Dodgers Attack Plan",
-          "updated": "2026-06-09",
-          "url": "https://sicher19-dev.github.io/skenes-dodgers-attack-plan/"
-        },
-        {
           "id": "skenes-contact",
           "kind": "lab",
           "title": "Contact Point Lab",
@@ -124,11 +118,39 @@ window.NBB_ROSTER = {
           "url": "https://sicher19-dev.github.io/skenes-contact-lab/"
         },
         {
-          "id": "skenes-projection",
+          "id": "skenes-execution-lab",
           "kind": "lab",
-          "title": "Start-to-Start Projections",
-          "updated": "2026-05-22",
-          "url": "https://sicher19-dev.github.io/skenes-projection/"
+          "title": "Execution Lab",
+          "updated": "2026-11-13",
+          "url": "https://sicher19-dev.github.io/execution-lab-preview/"
+        },
+        {
+          "id": "skenes-tip",
+          "kind": "lab",
+          "title": "Pitch Tipping Report 2026",
+          "updated": "2026-11-17",
+          "url": "https://sicher19-dev.github.io/skenes-tip/"
+        },
+        {
+          "id": "skenes-tip-compare",
+          "kind": "lab",
+          "title": "Tip Report Comparison (Skenes, Wheeler, Sanchez)",
+          "updated": "2026-11-17",
+          "url": "https://sicher19-dev.github.io/skenes-tip/compare/"
+        },
+        {
+          "id": "skenes-snapshot-page",
+          "kind": "picture",
+          "title": "2026 Snapshot (interactive)",
+          "updated": "2026-12-02",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/docs/skenes/snapshot-2026.html"
+        },
+        {
+          "id": "skenes-grips",
+          "kind": "lab",
+          "title": "Pitch Grip Library",
+          "updated": "2026-09-07",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-Pitch-Grip-Library/"
         }
       ]
     },
@@ -147,6 +169,13 @@ window.NBB_ROSTER = {
           "title": "Offseason Bullpen Plan 2026-27",
           "updated": "2026-11-06",
           "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pens/index.html#chandler"
+        },
+        {
+          "id": "chandler-program",
+          "kind": "pen",
+          "title": "2026-27 Off-Season Throwing Program (Weeks 5-10)",
+          "updated": "2026-11-23",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pdfview.html?f=docs%2Fchandler%2Foffseason-throwing-program-2026-27-wk5-10.pdf&t=2026-27%20Off-Season%20Throwing%20Program%20(Weeks%205-10)"
         },
         {
           "id": "chandler-scout",
@@ -168,6 +197,20 @@ window.NBB_ROSTER = {
           "title": "2026 Full Picture",
           "updated": "2026-09-28",
           "url": "https://sicher19-dev.github.io/Bubba-Chandler-Full-Picture-2026/"
+        },
+        {
+          "id": "chandler-snapshot-page",
+          "kind": "picture",
+          "title": "2026 Snapshot (interactive)",
+          "updated": "2026-12-02",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/docs/chandler/snapshot-2026.html"
+        },
+        {
+          "id": "chandler-grips",
+          "kind": "lab",
+          "title": "Pitch Grip Library",
+          "updated": "2026-09-07",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-Pitch-Grip-Library/"
         }
       ]
     },
@@ -207,6 +250,20 @@ window.NBB_ROSTER = {
           "title": "2026 Full Picture",
           "updated": "2026-09-28",
           "url": "https://sicher19-dev.github.io/Mackenzie-Gore-Full-Picture-2026/"
+        },
+        {
+          "id": "gore-snapshot-page",
+          "kind": "picture",
+          "title": "2026 Snapshot (interactive)",
+          "updated": "2026-12-02",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/docs/gore/snapshot-2026.html"
+        },
+        {
+          "id": "gore-grips",
+          "kind": "lab",
+          "title": "Pitch Grip Library",
+          "updated": "2026-09-07",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-Pitch-Grip-Library/"
         }
       ]
     },
@@ -225,6 +282,13 @@ window.NBB_ROSTER = {
           "title": "Offseason Bullpen Plan 2026-27",
           "updated": "2026-11-06",
           "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pens/index.html#jax"
+        },
+        {
+          "id": "jax-program",
+          "kind": "pen",
+          "title": "2026-27 Off-Season Throwing Program (Weeks 1-4)",
+          "updated": "2026-11-23",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pdfview.html?f=docs%2Fjax%2Foffseason-throwing-program-2026-27-wk1-4.pdf&t=2026-27%20Off-Season%20Throwing%20Program%20(Weeks%201-4)"
         },
         {
           "id": "jax-scout",
@@ -253,6 +317,20 @@ window.NBB_ROSTER = {
           "title": "BioMech + Analytics Player Report",
           "updated": "2026-10-09",
           "url": "https://sicher19-dev.github.io/Griffin-Jax-Player-Report/"
+        },
+        {
+          "id": "jax-snapshot-page",
+          "kind": "picture",
+          "title": "2026 Snapshot (interactive)",
+          "updated": "2026-12-02",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/docs/jax/snapshot-2026.html"
+        },
+        {
+          "id": "jax-grips",
+          "kind": "lab",
+          "title": "Pitch Grip Library",
+          "updated": "2026-09-07",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-Pitch-Grip-Library/"
         }
       ]
     },
@@ -278,6 +356,20 @@ window.NBB_ROSTER = {
           "title": "ALDS Scout",
           "updated": "2026-10-01",
           "url": "https://sicher19-dev.github.io/taylor-scout/"
+        },
+        {
+          "id": "taylor-snapshot-page",
+          "kind": "picture",
+          "title": "2026 Snapshot (interactive)",
+          "updated": "2026-12-02",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/docs/taylor/snapshot-2026.html"
+        },
+        {
+          "id": "taylor-grips",
+          "kind": "lab",
+          "title": "Pitch Grip Library",
+          "updated": "2026-09-07",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-Pitch-Grip-Library/"
         }
       ]
     },
@@ -296,6 +388,27 @@ window.NBB_ROSTER = {
           "title": "Offseason Bullpen Plan 2026-27",
           "updated": "2026-11-06",
           "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pens/index.html#joyce"
+        },
+        {
+          "id": "joyce-program",
+          "kind": "pen",
+          "title": "2026-27 Off-Season Throwing Program (Weeks 4-6)",
+          "updated": "2026-11-23",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pdfview.html?f=docs%2Fjoyce%2Foffseason-throwing-program-2026-27-wk4-6.pdf&t=2026-27%20Off-Season%20Throwing%20Program%20(Weeks%204-6)"
+        },
+        {
+          "id": "joyce-snapshot-page",
+          "kind": "picture",
+          "title": "2026 Snapshot (interactive)",
+          "updated": "2026-12-02",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/docs/joyce/snapshot-2026.html"
+        },
+        {
+          "id": "joyce-grips",
+          "kind": "lab",
+          "title": "Pitch Grip Library",
+          "updated": "2026-09-07",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-Pitch-Grip-Library/"
         }
       ]
     },
@@ -323,11 +436,25 @@ window.NBB_ROSTER = {
           "url": "https://sicher19-dev.github.io/henry-scout/"
         },
         {
+          "id": "henry-snapshot-page",
+          "kind": "picture",
+          "title": "2026 Snapshot (interactive)",
+          "updated": "2026-12-02",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/docs/henry/snapshot-2026.html"
+        },
+        {
           "id": "henry-snapshot",
           "kind": "snapshot",
           "title": "2026 Season Snapshot",
           "updated": "2026-09-26",
-          "url": "https://sicher19-dev.github.io/No-Brand-2026-Season-Snapshots/cole-henry.pdf"
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pdfview.html?f=https%3A%2F%2Fsicher19-dev.github.io%2FNo-Brand-2026-Season-Snapshots%2Fcole-henry.pdf&t=2026%20Season%20Snapshot"
+        },
+        {
+          "id": "henry-grips",
+          "kind": "lab",
+          "title": "Pitch Grip Library",
+          "updated": "2026-09-07",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-Pitch-Grip-Library/"
         }
       ]
     },
@@ -348,6 +475,13 @@ window.NBB_ROSTER = {
           "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pens/index.html#cosgrove"
         },
         {
+          "id": "cosgrove-program",
+          "kind": "pen",
+          "title": "2026-27 Off-Season Throwing Program (Weeks 6-10)",
+          "updated": "2026-11-23",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pdfview.html?f=docs%2Fcosgrove%2Foffseason-throwing-program-2026-27-wk6-10.pdf&t=2026-27%20Off-Season%20Throwing%20Program%20(Weeks%206-10)"
+        },
+        {
           "id": "cosgrove-scout",
           "kind": "scout",
           "title": "Arm Scout",
@@ -355,11 +489,25 @@ window.NBB_ROSTER = {
           "url": "https://sicher19-dev.github.io/Cosgrove_Scout/"
         },
         {
+          "id": "cosgrove-snapshot-page",
+          "kind": "picture",
+          "title": "2026 Snapshot (interactive)",
+          "updated": "2026-12-02",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/docs/cosgrove/snapshot-2026.html"
+        },
+        {
           "id": "cosgrove-snapshot",
           "kind": "snapshot",
           "title": "2026 Season Snapshot",
           "updated": "2026-09-26",
-          "url": "https://sicher19-dev.github.io/No-Brand-2026-Season-Snapshots/tom-cosgrove.pdf"
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pdfview.html?f=https%3A%2F%2Fsicher19-dev.github.io%2FNo-Brand-2026-Season-Snapshots%2Ftom-cosgrove.pdf&t=2026%20Season%20Snapshot"
+        },
+        {
+          "id": "cosgrove-grips",
+          "kind": "lab",
+          "title": "Pitch Grip Library",
+          "updated": "2026-09-07",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-Pitch-Grip-Library/"
         }
       ]
     },
@@ -380,11 +528,25 @@ window.NBB_ROSTER = {
           "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pens/index.html#ekness"
         },
         {
+          "id": "ekness-snapshot-page",
+          "kind": "picture",
+          "title": "2026 Snapshot (interactive)",
+          "updated": "2026-12-02",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/docs/ekness/snapshot-2026.html"
+        },
+        {
           "id": "ekness-snapshot",
           "kind": "snapshot",
           "title": "2026 Season Snapshot",
           "updated": "2026-09-26",
-          "url": "https://sicher19-dev.github.io/No-Brand-2026-Season-Snapshots/josh-ekness.pdf"
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pdfview.html?f=https%3A%2F%2Fsicher19-dev.github.io%2FNo-Brand-2026-Season-Snapshots%2Fjosh-ekness.pdf&t=2026%20Season%20Snapshot"
+        },
+        {
+          "id": "ekness-grips",
+          "kind": "lab",
+          "title": "Pitch Grip Library",
+          "updated": "2026-09-07",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-Pitch-Grip-Library/"
         }
       ]
     },
@@ -405,6 +567,13 @@ window.NBB_ROSTER = {
           "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pens/index.html#barco"
         },
         {
+          "id": "barco-program",
+          "kind": "pen",
+          "title": "2026-27 Off-Season Throwing Program (Weeks 6-10)",
+          "updated": "2026-11-23",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pdfview.html?f=docs%2Fbarco%2Foffseason-throwing-program-2026-27-wk6-10.pdf&t=2026-27%20Off-Season%20Throwing%20Program%20(Weeks%206-10)"
+        },
+        {
           "id": "barco-scout",
           "kind": "scout",
           "title": "Scouting Report",
@@ -412,32 +581,25 @@ window.NBB_ROSTER = {
           "url": "https://sicher19-dev.github.io/barco-scout/"
         },
         {
+          "id": "barco-snapshot-page",
+          "kind": "picture",
+          "title": "2026 Snapshot (interactive)",
+          "updated": "2026-12-02",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/docs/barco/snapshot-2026.html"
+        },
+        {
           "id": "barco-snapshot",
           "kind": "snapshot",
           "title": "2026 Season Snapshot",
           "updated": "2026-09-26",
-          "url": "https://sicher19-dev.github.io/No-Brand-2026-Season-Snapshots/hunter-barco.pdf"
-        }
-      ]
-    },
-    {
-      "id": "boyd",
-      "first": "Matt",
-      "last": "Boyd",
-      "aliases": [
-        "Matthew"
-      ],
-      "org": "Free agent",
-      "level": "MLB",
-      "role": "Starter",
-      "hand": "LHP",
-      "reports": [
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pdfview.html?f=https%3A%2F%2Fsicher19-dev.github.io%2FNo-Brand-2026-Season-Snapshots%2Fhunter-barco.pdf&t=2026%20Season%20Snapshot"
+        },
         {
-          "id": "boyd-scout",
-          "kind": "scout",
-          "title": "Wild Card Game 1 Scout",
-          "updated": "2026-09-30",
-          "url": "https://sicher19-dev.github.io/boyd_scout/"
+          "id": "barco-grips",
+          "kind": "lab",
+          "title": "Pitch Grip Library",
+          "updated": "2026-09-07",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-Pitch-Grip-Library/"
         }
       ]
     },
@@ -456,6 +618,27 @@ window.NBB_ROSTER = {
           "title": "Offseason Bullpen Plan 2026-27",
           "updated": "2026-11-06",
           "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pens/index.html#dana"
+        },
+        {
+          "id": "dana-program",
+          "kind": "pen",
+          "title": "2026-27 Off-Season Throwing Program (Weeks 4-6)",
+          "updated": "2026-11-23",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pdfview.html?f=docs%2Fdana%2Foffseason-throwing-program-2026-27-wk4-6.pdf&t=2026-27%20Off-Season%20Throwing%20Program%20(Weeks%204-6)"
+        },
+        {
+          "id": "dana-snapshot-page",
+          "kind": "picture",
+          "title": "2026 Snapshot (interactive)",
+          "updated": "2026-12-02",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/docs/dana/snapshot-2026.html"
+        },
+        {
+          "id": "dana-grips",
+          "kind": "lab",
+          "title": "Pitch Grip Library",
+          "updated": "2026-09-07",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-Pitch-Grip-Library/"
         }
       ]
     },
@@ -474,6 +657,20 @@ window.NBB_ROSTER = {
           "title": "Offseason Bullpen Plan 2026-27",
           "updated": "2026-11-06",
           "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pens/index.html#kudrna"
+        },
+        {
+          "id": "kudrna-snapshot-page",
+          "kind": "picture",
+          "title": "2026 Snapshot (interactive)",
+          "updated": "2026-12-02",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/docs/kudrna/snapshot-2026.html"
+        },
+        {
+          "id": "kudrna-grips",
+          "kind": "lab",
+          "title": "Pitch Grip Library",
+          "updated": "2026-09-07",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-Pitch-Grip-Library/"
         }
       ]
     },
@@ -492,6 +689,27 @@ window.NBB_ROSTER = {
           "title": "Offseason Bullpen Plan 2026-27",
           "updated": "2026-11-06",
           "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pens/index.html#bwhite"
+        },
+        {
+          "id": "white-brandon-program",
+          "kind": "pen",
+          "title": "2026-27 Off-Season Throwing Program (Weeks 5-8)",
+          "updated": "2026-11-23",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pdfview.html?f=docs%2Fwhite-brandon%2Foffseason-throwing-program-2026-27-wk5-8.pdf&t=2026-27%20Off-Season%20Throwing%20Program%20(Weeks%205-8)"
+        },
+        {
+          "id": "white-brandon-snapshot-page",
+          "kind": "picture",
+          "title": "2026 Snapshot (interactive)",
+          "updated": "2026-12-02",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/docs/white-brandon/snapshot-2026.html"
+        },
+        {
+          "id": "white-brandon-grips",
+          "kind": "lab",
+          "title": "Pitch Grip Library",
+          "updated": "2026-09-07",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-Pitch-Grip-Library/"
         }
       ]
     },
@@ -519,11 +737,25 @@ window.NBB_ROSTER = {
           "url": "https://sicher19-dev.github.io/monteverde-scout/"
         },
         {
+          "id": "monteverde-snapshot-page",
+          "kind": "picture",
+          "title": "2026 Snapshot (interactive)",
+          "updated": "2026-12-02",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/docs/monteverde/snapshot-2026.html"
+        },
+        {
           "id": "monteverde-snapshot",
           "kind": "snapshot",
           "title": "2026 Season Snapshot",
           "updated": "2026-09-26",
-          "url": "https://sicher19-dev.github.io/No-Brand-2026-Season-Snapshots/patrick-monteverde.pdf"
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pdfview.html?f=https%3A%2F%2Fsicher19-dev.github.io%2FNo-Brand-2026-Season-Snapshots%2Fpatrick-monteverde.pdf&t=2026%20Season%20Snapshot"
+        },
+        {
+          "id": "monteverde-grips",
+          "kind": "lab",
+          "title": "Pitch Grip Library",
+          "updated": "2026-09-07",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-Pitch-Grip-Library/"
         }
       ]
     },
@@ -544,6 +776,13 @@ window.NBB_ROSTER = {
           "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pens/index.html#johnson"
         },
         {
+          "id": "johnson-postpen-2026-11-20",
+          "kind": "pen",
+          "title": "Post-Pen Card - Pen 1, Nov 20",
+          "updated": "2026-11-20",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pdfview.html?f=docs%2Fjohnson%2Fpost-pen-2026-11-20.pdf&t=Post-Pen%20Card%20-%20Pen%201%2C%20Nov%2020"
+        },
+        {
           "id": "johnson-snapshot-page",
           "kind": "picture",
           "title": "2026 Snapshot (interactive)",
@@ -555,7 +794,14 @@ window.NBB_ROSTER = {
           "kind": "snapshot",
           "title": "2026 Season Snapshot",
           "updated": "2026-09-26",
-          "url": "https://sicher19-dev.github.io/No-Brand-2026-Season-Snapshots/marcus-johnson.pdf"
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pdfview.html?f=https%3A%2F%2Fsicher19-dev.github.io%2FNo-Brand-2026-Season-Snapshots%2Fmarcus-johnson.pdf&t=2026%20Season%20Snapshot"
+        },
+        {
+          "id": "johnson-grips",
+          "kind": "lab",
+          "title": "Pitch Grip Library",
+          "updated": "2026-09-07",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-Pitch-Grip-Library/"
         }
       ]
     },
@@ -583,11 +829,25 @@ window.NBB_ROSTER = {
           "url": "https://sicher19-dev.github.io/edwards-scout/"
         },
         {
+          "id": "edwards-snapshot-page",
+          "kind": "picture",
+          "title": "2026 Snapshot (interactive)",
+          "updated": "2026-12-02",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/docs/edwards/snapshot-2026.html"
+        },
+        {
           "id": "edwards-snapshot",
           "kind": "snapshot",
           "title": "2026 Season Snapshot",
           "updated": "2026-09-26",
-          "url": "https://sicher19-dev.github.io/No-Brand-2026-Season-Snapshots/garrett-edwards.pdf"
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pdfview.html?f=https%3A%2F%2Fsicher19-dev.github.io%2FNo-Brand-2026-Season-Snapshots%2Fgarrett-edwards.pdf&t=2026%20Season%20Snapshot"
+        },
+        {
+          "id": "edwards-grips",
+          "kind": "lab",
+          "title": "Pitch Grip Library",
+          "updated": "2026-09-07",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-Pitch-Grip-Library/"
         }
       ]
     },
@@ -615,11 +875,25 @@ window.NBB_ROSTER = {
           "url": "https://sicher19-dev.github.io/quinn-scout/"
         },
         {
+          "id": "quinn-snapshot-page",
+          "kind": "picture",
+          "title": "2026 Snapshot (interactive)",
+          "updated": "2026-12-02",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/docs/quinn/snapshot-2026.html"
+        },
+        {
           "id": "quinn-snapshot",
           "kind": "snapshot",
           "title": "2026 Season Snapshot",
           "updated": "2026-09-26",
-          "url": "https://sicher19-dev.github.io/No-Brand-2026-Season-Snapshots/jt-quinn.pdf"
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pdfview.html?f=https%3A%2F%2Fsicher19-dev.github.io%2FNo-Brand-2026-Season-Snapshots%2Fjt-quinn.pdf&t=2026%20Season%20Snapshot"
+        },
+        {
+          "id": "quinn-grips",
+          "kind": "lab",
+          "title": "Pitch Grip Library",
+          "updated": "2026-09-07",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-Pitch-Grip-Library/"
         }
       ]
     },
@@ -647,11 +921,25 @@ window.NBB_ROSTER = {
           "url": "https://sicher19-dev.github.io/curley-scout/"
         },
         {
+          "id": "curley-snapshot-page",
+          "kind": "picture",
+          "title": "2026 Snapshot (interactive)",
+          "updated": "2026-12-02",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/docs/curley/snapshot-2026.html"
+        },
+        {
           "id": "curley-snapshot",
           "kind": "snapshot",
           "title": "2026 Season Snapshot",
           "updated": "2026-09-26",
-          "url": "https://sicher19-dev.github.io/No-Brand-2026-Season-Snapshots/brian-curley.pdf"
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pdfview.html?f=https%3A%2F%2Fsicher19-dev.github.io%2FNo-Brand-2026-Season-Snapshots%2Fbrian-curley.pdf&t=2026%20Season%20Snapshot"
+        },
+        {
+          "id": "curley-grips",
+          "kind": "lab",
+          "title": "Pitch Grip Library",
+          "updated": "2026-09-07",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-Pitch-Grip-Library/"
         }
       ]
     },
@@ -672,6 +960,20 @@ window.NBB_ROSTER = {
           "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pens/index.html#volchko"
         },
         {
+          "id": "volchko-program",
+          "kind": "pen",
+          "title": "2026-27 Off-Season Throwing Program (Weeks 9-12)",
+          "updated": "2026-11-21",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pdfview.html?f=docs%2Fvolchko%2Foffseason-throwing-program-2026-27-wk9-12.pdf&t=2026-27%20Off-Season%20Throwing%20Program%20(Weeks%209-12)"
+        },
+        {
+          "id": "volchko-grades",
+          "kind": "grades",
+          "title": "2026 Pitch Grades",
+          "updated": "2026-11-21",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/docs/volchko/pitch-grades-2026.html"
+        },
+        {
           "id": "volchko-scout",
           "kind": "scout",
           "title": "Scouting Report & Pitch Sequencing - Texas (CWS)",
@@ -679,11 +981,32 @@ window.NBB_ROSTER = {
           "url": "https://sicher19-dev.github.io/volchko-cws-scout/"
         },
         {
+          "id": "volchko-snapshot-page",
+          "kind": "picture",
+          "title": "2026 Snapshot (interactive)",
+          "updated": "2026-12-02",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/docs/volchko/snapshot-2026.html"
+        },
+        {
           "id": "volchko-snapshot",
           "kind": "snapshot",
           "title": "2026 Season Snapshot",
           "updated": "2026-09-26",
-          "url": "https://sicher19-dev.github.io/No-Brand-2026-Season-Snapshots/joey-volchko.pdf"
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pdfview.html?f=https%3A%2F%2Fsicher19-dev.github.io%2FNo-Brand-2026-Season-Snapshots%2Fjoey-volchko.pdf&t=2026%20Season%20Snapshot"
+        },
+        {
+          "id": "volchko-grips",
+          "kind": "lab",
+          "title": "Pitch Grip Library",
+          "updated": "2026-09-07",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-Pitch-Grip-Library/"
+        },
+        {
+          "id": "volchko-design",
+          "kind": "lab",
+          "title": "Pitch Design Project: Splitter + Sinker",
+          "updated": "2026-11-21",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/docs/volchko/pitch-design-2026-27.html"
         }
       ]
     },
@@ -702,6 +1025,20 @@ window.NBB_ROSTER = {
           "title": "Offseason Bullpen Plan 2026-27",
           "updated": "2026-11-06",
           "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pens/index.html#jwhite"
+        },
+        {
+          "id": "white-josh-snapshot-page",
+          "kind": "picture",
+          "title": "2026 Snapshot (interactive)",
+          "updated": "2026-12-02",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/docs/white-josh/snapshot-2026.html"
+        },
+        {
+          "id": "white-josh-grips",
+          "kind": "lab",
+          "title": "Pitch Grip Library",
+          "updated": "2026-09-07",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-Pitch-Grip-Library/"
         }
       ]
     },
@@ -729,11 +1066,25 @@ window.NBB_ROSTER = {
           "url": "https://sicher19-dev.github.io/bolden_scout/"
         },
         {
+          "id": "bolden-snapshot-page",
+          "kind": "picture",
+          "title": "2026 Snapshot (interactive)",
+          "updated": "2026-12-02",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/docs/bolden/snapshot-2026.html"
+        },
+        {
           "id": "bolden-snapshot",
           "kind": "snapshot",
           "title": "2026 Season Snapshot",
           "updated": "2026-09-26",
-          "url": "https://sicher19-dev.github.io/No-Brand-2026-Season-Snapshots/caleb-bolden.pdf"
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pdfview.html?f=https%3A%2F%2Fsicher19-dev.github.io%2FNo-Brand-2026-Season-Snapshots%2Fcaleb-bolden.pdf&t=2026%20Season%20Snapshot"
+        },
+        {
+          "id": "bolden-grips",
+          "kind": "lab",
+          "title": "Pitch Grip Library",
+          "updated": "2026-09-07",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-Pitch-Grip-Library/"
         }
       ]
     },
@@ -754,43 +1105,57 @@ window.NBB_ROSTER = {
           "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pens/index.html#scott"
         },
         {
+          "id": "scott-snapshot-page",
+          "kind": "picture",
+          "title": "2026 Snapshot (interactive)",
+          "updated": "2026-12-02",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/docs/scott/snapshot-2026.html"
+        },
+        {
           "id": "scott-snapshot",
           "kind": "snapshot",
           "title": "2026 Season Snapshot",
           "updated": "2026-09-26",
-          "url": "https://sicher19-dev.github.io/No-Brand-2026-Season-Snapshots/matt-scott.pdf"
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pdfview.html?f=https%3A%2F%2Fsicher19-dev.github.io%2FNo-Brand-2026-Season-Snapshots%2Fmatt-scott.pdf&t=2026%20Season%20Snapshot"
+        },
+        {
+          "id": "scott-grips",
+          "kind": "lab",
+          "title": "Pitch Grip Library",
+          "updated": "2026-09-07",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-Pitch-Grip-Library/"
         }
       ]
     },
     {
-      "id": "harrington",
-      "first": "Thomas",
-      "last": "Harrington",
-      "org": "Pirates",
-      "level": "MiLB",
-      "role": "Swingman",
+      "id": "veasey",
+      "first": "Ariston",
+      "last": "Veasey",
+      "org": "Cubs",
+      "level": "Low-A Myrtle Beach",
+      "role": "Reliever",
       "hand": "RHP",
       "reports": [
         {
-          "id": "harrington-pen",
+          "id": "veasey-pen",
           "kind": "pen",
-          "title": "Offseason Bullpen Plan 2026-27",
-          "updated": "2026-11-06",
-          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pens/index.html#harrington"
+          "title": "Offseason Bullpen Sheet 2026-27",
+          "updated": "2026-12-01",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/docs/veasey/offseason-2026-27.html#pens"
         },
         {
-          "id": "harrington-scout",
-          "kind": "scout",
-          "title": "Scouting Report",
-          "updated": "2026-07-10",
-          "url": "https://sicher19-dev.github.io/harrington-scout/"
+          "id": "veasey-recap",
+          "kind": "picture",
+          "title": "2026 Recap and Arsenal",
+          "updated": "2026-12-01",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/docs/veasey/offseason-2026-27.html#recap"
         },
         {
-          "id": "harrington-snapshot",
-          "kind": "snapshot",
-          "title": "2026 Season Snapshot",
-          "updated": "2026-09-26",
-          "url": "https://sicher19-dev.github.io/No-Brand-2026-Season-Snapshots/thomas-harrington.pdf"
+          "id": "veasey-grips",
+          "kind": "lab",
+          "title": "Pitch Grip Library",
+          "updated": "2026-09-07",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-Pitch-Grip-Library/"
         }
       ]
     },
@@ -811,11 +1176,58 @@ window.NBB_ROSTER = {
           "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pens/index.html#mozzicato"
         },
         {
+          "id": "mozzicato-snapshot-page",
+          "kind": "picture",
+          "title": "2026 Snapshot (interactive)",
+          "updated": "2026-12-02",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/docs/mozzicato/snapshot-2026.html"
+        },
+        {
           "id": "mozzicato-snapshot",
           "kind": "snapshot",
           "title": "2026 Season Snapshot",
           "updated": "2026-09-26",
-          "url": "https://sicher19-dev.github.io/No-Brand-2026-Season-Snapshots/frank-mozzicato.pdf"
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pdfview.html?f=https%3A%2F%2Fsicher19-dev.github.io%2FNo-Brand-2026-Season-Snapshots%2Ffrank-mozzicato.pdf&t=2026%20Season%20Snapshot"
+        },
+        {
+          "id": "mozzicato-grips",
+          "kind": "lab",
+          "title": "Pitch Grip Library",
+          "updated": "2026-09-07",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-Pitch-Grip-Library/"
+        }
+      ]
+    },
+    {
+      "id": "pence",
+      "first": "Striker",
+      "last": "Pence",
+      "username": "strikerpence",
+      "org": "Santiago HS (Corona, CA)",
+      "level": "High School - Class of 2027",
+      "role": "Starter",
+      "hand": "RHP",
+      "reports": [
+        {
+          "id": "pence-program",
+          "kind": "pen",
+          "title": "2026-27 Off-Season Throwing Program",
+          "updated": "2026-11-20",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pdfview.html?f=docs%2Fpence%2Foffseason-throwing-program-2026-27.pdf&t=2026-27%20Off-Season%20Throwing%20Program"
+        },
+        {
+          "id": "pence-pen",
+          "kind": "pen",
+          "title": "Offseason Bullpen Plan 2026-27",
+          "updated": "2026-11-20",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pdfview.html?f=docs%2Fpence%2Foffseason-bullpen-plan-2026-27.pdf&t=Offseason%20Bullpen%20Plan%202026-27"
+        },
+        {
+          "id": "pence-grips",
+          "kind": "lab",
+          "title": "Pitch Grip Library",
+          "updated": "2026-09-07",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-Pitch-Grip-Library/"
         }
       ]
     },
@@ -848,6 +1260,13 @@ window.NBB_ROSTER = {
           "title": "Sample Pitch Grades (Skenes 2026)",
           "updated": "2026-08-13",
           "url": "https://sicher19-dev.github.io/Skenes-Pitch-Grades/"
+        },
+        {
+          "id": "demo-grips",
+          "kind": "lab",
+          "title": "Pitch Grip Library",
+          "updated": "2026-09-07",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-Pitch-Grip-Library/"
         }
       ]
     }

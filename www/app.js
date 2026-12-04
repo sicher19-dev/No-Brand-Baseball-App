@@ -1,6 +1,7 @@
 /* No Brand Baseball - pitcher portal
    Pitchers: username = last name, password = first name (case-insensitive).
-   Coaches: email + password (Coach sign in).
+   Coaches: username (or email) + password (Coach sign in). A username maps to
+   <username>@coaches.nobrandbaseball.app in Supabase; tools/provision_users.mjs creates those from COACH_LOGINS.
    Roster lives in roster.js and is refreshed from the live site on launch.
    Assessments + messages live in Supabase via backend.js (optional; see config.js). */
 (function () {
@@ -9,6 +10,7 @@
   var LIVE_ROSTER_URL = 'https://sicher19-dev.github.io/No-Brand-Baseball-App/roster.js';
   var STORE_KEY = 'nbb.session';
   var B = window.NBB_BACKEND;
+  var PUSH = window.NBB_PUSH || null;
   var CFG = window.NBB_CONFIG || {};
   var COACH_LABEL = CFG.coachLabel || 'the coaches';
 
@@ -25,7 +27,6 @@
 
   var roster = window.NBB_ROSTER || { updated: '', pitchers: [] };
   var session = null;          // { kind: 'pitcher', id, backend: bool } | { kind: 'coach', name, email }
-  var pendingFile = null;      // video chosen but not yet sent
   var coachLoadedId = null;    // pitcher currently open in coach view
 
   var $ = function (id) { return document.getElementById(id); };
@@ -96,6 +97,8 @@
     var p = (password || '').trim().toLowerCase();
     var matches = roster.pitchers.filter(function (x) { return (x.username || x.last).toLowerCase() === u; });
     for (var i = 0; i < matches.length; i++) {
+      // auth: "password" = the pitcher has a real password that only the backend knows (nothing to compare here).
+      if (matches[i].auth === 'password') return matches[i];
       var ok = [matches[i].first].concat(matches[i].aliases || []);
       for (var j = 0; j < ok.length; j++) if (ok[j].toLowerCase() === p) return matches[i];
     }
@@ -135,22 +138,7 @@
         '<span class="hero-cta">Open report &rarr;</span>' +
       '</a>' : '';
 
-    var groups = {};
-    reports.forEach(function (r) { (groups[r.kind] = groups[r.kind] || []).push(r); });
-    var html = '';
-    KIND_ORDER.forEach(function (k) {
-      var list = groups[k]; if (!list || !list.length) return;
-      html += '<section class="group"><div class="group-title"><span>' + esc(KIND_LABEL[k] || k) + '</span><span class="c">' + list.length + '</span></div>';
-      list.forEach(function (r) {
-        html += '<a class="card" href="#/r/' + esc(r.id) + '">' +
-          '<div class="card-ico">' + (KIND_ICO[r.kind] || 'RPT') + '</div>' +
-          '<div class="card-body"><div class="card-title">' + esc(r.title) + '</div>' +
-          '<div class="card-meta">' + esc(fmtDate(r.updated)) + (r.note ? ' &middot; ' + esc(r.note) : '') + '</div></div>' +
-          '<div class="card-arrow">&#8250;</div></a>';
-      });
-      html += '</section>';
-    });
-    $('report-groups').innerHTML = html;
+    $('report-groups').innerHTML = reportGroupsHtml(reports, function (r) { return '#/r/' + r.id; });
     $('empty').hidden = reports.length > 0;
     renderBioOffer();
 
@@ -164,39 +152,55 @@
     if (on) { loadAssessments(p); loadThread(p); }
   }
 
-  // ---------- assessments (pitcher) ----------
-  function chooseFile(file) {
-    if (!file) return;
-    pendingFile = file;
-    var v = $('assess-video');
-    try { v.src = URL.createObjectURL(file); } catch (e) {}
-    $('assess-meta').textContent = (file.name || 'video') + ' · ' + fmtMB(file.size);
-    $('assess-preview').hidden = false;
-    setStatus('assess-status', '');
-    if (file.size > B.MAX_BYTES) setStatus('assess-status', 'This video is ' + fmtMB(file.size) + '. Keep it under ' + B.MAX_MB + ' MB (' + B.MAX_HINT + ').', 'bad');
-  }
-  function cancelFile() {
-    pendingFile = null;
-    $('assess-preview').hidden = true;
-    $('assess-video').removeAttribute('src');
-    $('assess-note').value = '';
-    $('assess-record').value = ''; $('assess-pick').value = '';
-  }
-  async function sendAssessment(p) {
-    if (!pendingFile) return;
-    var btn = $('assess-send');
-    btn.disabled = true; btn.textContent = 'Uploading…';
-    setStatus('assess-status', 'Uploading your video. This can take a minute on cellular; keep the app open.', 'info');
-    try {
-      await B.uploadAssessment(p, pendingFile, $('assess-note').value.trim());
-      setStatus('assess-status', 'Sent. ' + COACH_LABEL + ' will take a look and reply here.', 'good');
-      cancelFile();
-      loadAssessments(p);
-    } catch (e) {
-      setStatus('assess-status', 'Upload failed: ' + e.message, 'bad');
+  // ---------- assessment uploader ----------
+  // One recorder, two homes: the pitcher's own page (ids assess-*) and the coach's in-person recorder on a
+  // pitcher's coach page (ids cp-assess-*). opts: pitcher(), by(), uploading, done(p), after(p).
+  function assessUploader(px, opts) {
+    var pending = null;
+    function id(s) { return px + s; }
+    function choose(file) {
+      if (!file) return;
+      pending = file;
+      var v = $(id('video'));
+      try { v.src = URL.createObjectURL(file); } catch (e) {}
+      $(id('meta')).textContent = (file.name || 'video') + ' · ' + fmtMB(file.size);
+      $(id('preview')).hidden = false;
+      setStatus(id('status'), '');
+      if (file.size > B.MAX_BYTES) setStatus(id('status'), 'This video is ' + fmtMB(file.size) + '. Keep it under ' + B.MAX_MB + ' MB (' + B.MAX_HINT + ').', 'bad');
     }
-    btn.disabled = false; btn.textContent = 'Send to No Brand';
+    function cancel() {
+      pending = null;
+      $(id('preview')).hidden = true;
+      $(id('video')).removeAttribute('src');
+      $(id('note')).value = '';
+      $(id('record')).value = ''; $(id('pick')).value = '';
+    }
+    async function send() {
+      var p = opts.pitcher(); if (!pending || !p) return;
+      var btn = $(id('send')); var label = btn.textContent;
+      btn.disabled = true; btn.textContent = 'Uploading…';
+      setStatus(id('status'), opts.uploading, 'info');
+      try {
+        await B.uploadAssessment(p, pending, $(id('note')).value.trim(), opts.by());
+        setStatus(id('status'), opts.done(p), 'good');
+        cancel();
+        if (opts.after) opts.after(p);
+      } catch (e) {
+        setStatus(id('status'), 'Upload failed: ' + e.message, 'bad');
+      }
+      btn.disabled = false; btn.textContent = label;
+    }
+    $(id('record')).addEventListener('change', function (e) { choose(e.target.files && e.target.files[0]); });
+    $(id('pick')).addEventListener('change', function (e) { choose(e.target.files && e.target.files[0]); });
+    $(id('cancel')).addEventListener('click', cancel);
+    $(id('send')).addEventListener('click', send);
+    return { cancel: cancel };
   }
+  function recordedBy(a) {
+    return a.uploaded_by_role === 'coach' ? 'Recorded in person' + (a.uploaded_by_name ? ' by ' + a.uploaded_by_name : '') : '';
+  }
+
+  // ---------- assessments (pitcher) ----------
   async function loadAssessments(p) {
     try {
       var rows = await B.listAssessments(p.id);
@@ -204,7 +208,8 @@
       $('assess-list').innerHTML = rows.length ? rows.map(function (a) {
         return '<div class="item">' +
           '<div class="item-head"><span class="item-title">' + esc(fmtWhen(a.created_at)) + '</span>' +
-          '<span class="badge ' + (a.reviewed_at ? 'good' : '') + '">' + (a.reviewed_at ? 'Reviewed' : 'Received') + '</span></div>' +
+          '<span class="badge ' + (a.reviewed_at ? 'good' : '') + '">' + (a.reviewed_at ? 'Reviewed' : (a.uploaded_by_role === 'coach' ? 'In person' : 'Received')) + '</span></div>' +
+          (recordedBy(a) ? '<div class="item-meta">' + esc(recordedBy(a)) + '</div>' : '') +
           (a.note ? '<div class="item-text">' + esc(a.note) + '</div>' : '') +
           (a.coach_note ? '<div class="item-reply"><b>' + esc(COACH_LABEL) + ':</b> ' + esc(a.coach_note) + '</div>' : '') +
           '<div class="item-meta mono">' + esc(fmtMB(a.size_bytes)) + '</div>' +
@@ -250,18 +255,52 @@
   // =====================================================================
   // REPORT VIEWER
   // =====================================================================
-  function openReport(id) {
-    var p = session && session.kind === 'pitcher' && pitcherById(session.id);
-    if (!p) { location.hash = '#/login'; return; }
+  // Report cards grouped by kind, shared by the pitcher's home page and the coach's view of a pitcher.
+  function reportGroupsHtml(reports, hrefFor) {
+    var groups = {};
+    reports.forEach(function (r) { (groups[r.kind] = groups[r.kind] || []).push(r); });
+    var html = '';
+    KIND_ORDER.forEach(function (k) {
+      var list = groups[k]; if (!list || !list.length) return;
+      html += '<section class="group"><div class="group-title"><span>' + esc(KIND_LABEL[k] || k) + '</span><span class="c">' + list.length + '</span></div>';
+      list.forEach(function (r) {
+        html += '<a class="card" href="' + esc(hrefFor(r)) + '">' +
+          '<div class="card-ico">' + (KIND_ICO[r.kind] || 'RPT') + '</div>' +
+          '<div class="card-body"><div class="card-title">' + esc(r.title) + '</div>' +
+          '<div class="card-meta">' + esc(fmtDate(r.updated)) + (r.note ? ' &middot; ' + esc(r.note) : '') + '</div></div>' +
+          '<div class="card-arrow">&#8250;</div></a>';
+      });
+      html += '</section>';
+    });
+    return html;
+  }
+
+  // Where the viewer's Back button goes: the pitcher's home, or the coach's page for that pitcher.
+  var viewerBack = '#/home';
+  function openReport(id, pitcherId) {
+    var coach = !!(session && session.kind === 'coach');
+    var p = coach ? pitcherById(pitcherId) : (session && session.kind === 'pitcher' && pitcherById(session.id));
+    if (!p) { location.hash = coach ? '#/coach' : '#/login'; return; }
+    viewerBack = coach ? '#/coach/' + encodeURIComponent(p.id) : '#/home';
     var r = (p.reports || []).filter(function (x) { return x.id === id; })[0];
-    if (!r) { location.hash = '#/home'; return; }
-    $('viewer-title').textContent = r.title;
-    $('viewer-ext').href = r.url;
+    if (!r) { location.hash = viewerBack; return; }
+    showInViewer(r.title, r.url);
+  }
+  // Coach-wide libraries (roster.coachTools: MoCap library, grip library...) open in the same viewer.
+  function openTool(id) {
+    var t = (roster.coachTools || []).filter(function (x) { return x.id === id; })[0];
+    if (!t) { location.hash = '#/coach'; return; }
+    viewerBack = '#/coach';
+    showInViewer(t.title, t.url);
+  }
+  function showInViewer(title, url) {
+    $('viewer-title').textContent = title;
+    $('viewer-ext').href = url;
     var frame = $('viewer-frame'); var loading = $('viewer-loading');
     loading.hidden = false;
     frame.onload = function () { loading.hidden = true; };
     // location.replace keeps the report out of the browser history, so Back is a single tap.
-    try { frame.contentWindow.location.replace(r.url); } catch (e) { frame.src = r.url; }
+    try { frame.contentWindow.location.replace(url); } catch (e) { frame.src = url; }
     show('report');
   }
 
@@ -271,6 +310,8 @@
   async function renderCoach() {
     $('coach-name').textContent = session.name || 'Coach';
     renderBioOffer();
+    var tools = (roster.coachTools || []).map(function (t) { return { id: t.id, kind: 'lab', title: t.title, updated: t.updated, note: t.note }; });
+    $('coach-tools').innerHTML = tools.length ? reportGroupsHtml(tools, function (t) { return '#/coach/lib/' + encodeURIComponent(t.id); }) : '';
     setStatus('coach-status', 'Loading…', 'info');
     var overview = [];
     try { overview = await B.coachOverview(); setStatus('coach-status', ''); }
@@ -291,23 +332,60 @@
         '<div class="card-ico">' + esc((p.first[0] || '') + (p.last[0] || '')) + '</div>' +
         '<div class="card-body"><div class="card-title">' + esc(p.first + ' ' + p.last) + ' ' + badges + '</div>' +
         '<div class="card-meta">' + esc([p.org, p.level, p.role].filter(Boolean).join(' · ')) +
-        (o.last_activity ? ' · last activity ' + esc(fmtWhen(o.last_activity)) : '') + '</div></div>' +
+        (o.last_seen ? ' · last sign-in ' + esc(fmtWhen(o.last_seen)) : (o.last_activity ? ' · last activity ' + esc(fmtWhen(o.last_activity)) : ' · never signed in')) + '</div></div>' +
         '<div class="card-arrow">&#8250;</div></a>';
     }
+    // Inbox: every pitcher video not yet reviewed and every pitcher message not yet read, newest first,
+    // each opening that pitcher's page. This is what the header counts are made of.
+    var inbox = { videos: [], messages: [] };
+    try { inbox = await B.coachInbox(); } catch (e) { console.warn('inbox', e && e.message); }
+    function who(id) { var p = pitcherById(id); return p ? p.first + ' ' + p.last + (id === 'demo' ? ' (test account)' : '') : id; }
+    function ini(id) { var p = pitcherById(id); return p ? (p.first[0] || '') + (p.last[0] || '') : '?'; }
+    var items = inbox.videos.map(function (a) { return { t: a.created_at, id: a.pitcher_id, kind: 'video', text: a.note || '' }; })
+      .concat(inbox.messages.map(function (m) { return { t: m.created_at, id: m.pitcher_id, kind: 'message', text: m.body || '' }; }));
+    items.sort(function (a, b) { return String(b.t).localeCompare(String(a.t)); });
+    $('coach-inbox').innerHTML = items.length ? items.map(function (it) {
+      var snippet = it.text.length > 140 ? it.text.slice(0, 140) + '…' : it.text;
+      return '<a class="card" href="#/coach/' + esc(it.id) + '">' +
+        '<div class="card-ico">' + esc(ini(it.id)) + '</div>' +
+        '<div class="card-body"><div class="card-title">' + esc(who(it.id)) + ' ' +
+          (it.kind === 'video' ? '<span class="badge">New video</span>' : '<span class="badge gold">Unread</span>') + '</div>' +
+        '<div class="card-meta">' + esc(fmtWhen(it.t)) + (snippet ? ' · ' + esc(snippet) : '') + '</div></div>' +
+        '<div class="card-arrow">&#8250;</div></a>';
+    }).join('') : '<div class="panel-text muted">Nothing waiting on you.</div>';
+    $('coach-inbox-count').textContent = items.length || '';
     $('coach-attn').innerHTML = attn.length ? attn.map(card).join('') : '<div class="panel-text muted">Nothing waiting on you.</div>';
     $('coach-attn-count').textContent = attn.length || '';
-    $('coach-all').innerHTML = all.map(card).join('');
+    // The demo account is left out of the roster lists, so its test uploads and messages must not be counted
+    // in the header either; when it has activity it gets one card at the end of All pitchers so it can be cleared.
+    var demo = pitcherById('demo'), od = byId.demo || {};
+    var demoBusy = demo && (Number(od.new_assessments) > 0 || Number(od.unread_messages) > 0);
+    $('coach-all').innerHTML = all.map(card).join('') + (demoBusy ? card(demo) : '');
     $('coach-all-count').textContent = all.length;
-    var totalNew = overview.reduce(function (n, o) { return n + Number(o.new_assessments || 0); }, 0);
-    var totalUnread = overview.reduce(function (n, o) { return n + Number(o.unread_messages || 0); }, 0);
-    $('coach-summary').textContent = totalNew + ' new videos · ' + totalUnread + ' unread';
+    var sum = function (key) { return all.reduce(function (n, p) { return n + Number((byId[p.id] || {})[key] || 0); }, 0); };
+    var totalNew = sum('new_assessments'), totalUnread = sum('unread_messages');
+    $('coach-summary').textContent = totalNew + ' new videos · ' + totalUnread + ' unread' +
+      (demoBusy ? ' · demo account: ' + (Number(od.new_assessments) || 0) + ' videos, ' + (Number(od.unread_messages) || 0) + ' unread' : '');
+    $('coach-summary').classList.toggle('link', items.length > 0);
   }
+  // Tapping the header counts jumps to the inbox that lists them.
+  $('coach-summary').addEventListener('click', function () {
+    var g = $('coach-inbox-group'); if (g) g.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
 
   async function renderCoachPitcher(id) {
     var p = pitcherById(id); if (!p) { location.hash = '#/coach'; return; }
     coachLoadedId = id;
     $('cp-title').textContent = p.first + ' ' + p.last;
     $('cp-chips').innerHTML = [p.org, p.level, p.role, p.hand].filter(Boolean).map(function (x) { return '<span class="chip">' + esc(x) + '</span>'; }).join('');
+    $('cp-record-name').textContent = p.first;
+    coachRecorder.cancel();
+    // Everything on the pitcher's page, opened in the same viewer the pitcher uses.
+    var reports = (p.reports || []).slice();
+    reports.sort(function (a, b) { return (b.updated || '').localeCompare(a.updated || ''); });
+    $('cp-reports').innerHTML = reports.length
+      ? reportGroupsHtml(reports, function (r) { return '#/coach/' + encodeURIComponent(p.id) + '/r/' + encodeURIComponent(r.id); })
+      : '<div class="panel-text muted">Nothing on ' + esc(p.first) + '\'s page yet.</div>';
     setStatus('cp-status', 'Loading…', 'info');
     try {
       var rows = await B.listAssessments(id);
@@ -315,7 +393,8 @@
       $('cp-assess').innerHTML = rows.length ? rows.map(function (a) {
         return '<div class="item" data-id="' + esc(a.id) + '" data-path="' + esc(a.storage_path) + '">' +
           '<div class="item-head"><span class="item-title">' + esc(fmtWhen(a.created_at)) + '</span>' +
-          '<span class="badge ' + (a.reviewed_at ? 'good' : 'gold') + '">' + (a.reviewed_at ? 'Reviewed' : 'New') + '</span></div>' +
+          '<span class="badge ' + (a.reviewed_at ? 'good' : (a.uploaded_by_role === 'coach' ? '' : 'gold')) + '">' + (a.reviewed_at ? 'Reviewed' : (a.uploaded_by_role === 'coach' ? 'In person' : 'New')) + '</span></div>' +
+          (recordedBy(a) ? '<div class="item-meta">' + esc(recordedBy(a)) + '</div>' : '') +
           (a.note ? '<div class="item-text">' + esc(a.note) + '</div>' : '') +
           '<div class="item-meta mono">' + esc(fmtMB(a.size_bytes)) + ' · ' + esc(a.content_type || '') + '</div>' +
           '<div class="row"><button class="btn-ghost js-play" type="button">Play</button><a class="btn-ghost js-open" target="_blank" rel="noopener" href="#">Open / download</a></div>' +
@@ -386,6 +465,11 @@
       return;
     }
     if (session.kind === 'coach') {
+      var mt = h.match(/^#\/coach\/lib\/(.+)$/);
+      if (mt) { openTool(decodeURIComponent(mt[1])); return; }
+      var mr = h.match(/^#\/coach\/([^/]+)\/r\/(.+)$/);
+      if (mr) { openReport(decodeURIComponent(mr[2]), decodeURIComponent(mr[1])); return; }
+      try { $('viewer-frame').contentWindow.location.replace('about:blank'); } catch (e0) { $('viewer-frame').src = 'about:blank'; }
       var m = h.match(/^#\/coach\/(.+)$/);
       if (m) { renderCoachPitcher(decodeURIComponent(m[1])); show('coachPitcher'); return; }
       renderCoach(); show('coach');
@@ -407,14 +491,45 @@
     var p = findPitcher(username, password);
     if (!p) throw new Error('That username and password did not match. Username is your last name, password is your first name.');
     var backend = false;
-    if (B.enabled()) { try { await B.signInPitcher(p); backend = true; } catch (be) { backend = false; } }
+    if (p.auth === 'password') {
+      // Real password: Supabase checks it, so there is no view-only fallback for this pitcher.
+      if (!B.enabled()) throw new Error('Sign in is not available right now. Try again in a minute.');
+      try { await B.signInPitcherWith(p, password); } catch (pe) { throw new Error('That username and password did not match.'); }
+      backend = true;
+    } else if (B.enabled()) { try { await B.signInPitcher(p); backend = true; } catch (be) { backend = false; } }
     saveSession({ kind: 'pitcher', id: p.id, backend: backend });
+    if (backend) B.touch();
+    syncPush();
     return p;
   }
-  async function signInCoachWith(email, password) {
+  // Native app: ask for notification permission once signed in and store this phone for the user.
+  function syncPush() {
+    // roster.push is flipped to true (live, no app update) once the APNs key and profile are in place,
+    // so phones are not asked for notification permission before pushes can actually arrive.
+    if (!PUSH || !B.enabled() || !session || !roster.push) return;
+    if (session.kind === 'pitcher' && !session.backend) return;
+    PUSH.enable(B.registerDevice, function (hash) { location.hash = hash; }).catch(function (e) { console.warn('push', e && e.message); });
+  }
+  // Coaches may sign in with a username instead of an email; usernames live at @coaches.nobrandbaseball.app.
+  function coachLoginId(entered) {
+    var v = String(entered || '').trim();
+    if (v.indexOf('@') >= 0) return v.toLowerCase();
+    return v.toLowerCase().replace(/[^a-z0-9]/g, '') + '@coaches.nobrandbaseball.app';
+  }
+  async function signInCoachWith(entered, password) {
     if (!B.enabled()) throw new Error('Coach sign in is not set up yet.');
-    var prof = await B.signInCoach(email, password);
+    var email = coachLoginId(entered);
+    var prof;
+    try { prof = await B.signInCoach(email, password); }
+    catch (e) {
+      if (email.indexOf('@coaches.nobrandbaseball.app') > 0 && /invalid|credentials/i.test(e.message || '')) {
+        throw new Error('That username and password did not match.');
+      }
+      throw e;
+    }
     saveSession({ kind: 'coach', name: prof.display_name || 'Coach', email: email });
+    B.touch();
+    syncPush();
     return prof;
   }
 
@@ -508,6 +623,7 @@
     var err = $('login-error'), info = $('login-info');
     err.hidden = true; info.hidden = true;
     if (!email) { err.textContent = 'Type your coach email first, then tap Forgot password.'; err.hidden = false; return; }
+    if (email.indexOf('@') < 0) { err.textContent = 'Username logins do not have email reset. Ask Brian to reset your password.'; err.hidden = false; return; }
     try {
       await B.sendPasswordReset(email);
       info.textContent = 'Check ' + email + ' for a link to set a new password.'; info.hidden = false;
@@ -580,6 +696,7 @@
   async function doSignOut() {
     clearSession();
     bioPending = null; renderBioOffer();
+    if (PUSH) { try { await PUSH.disable(B.unregisterDevice); } catch (e0) {} }
     try { await B.signOut(); } catch (e) {}
     location.hash = '#/login';
     route();
@@ -591,12 +708,23 @@
   $('coach-refresh').addEventListener('click', renderCoach);
   $('cp-refresh').addEventListener('click', function () { if (coachLoadedId) renderCoachPitcher(coachLoadedId); });
   $('coach-back').addEventListener('click', function () { location.hash = '#/coach'; });
-  $('back').addEventListener('click', function () { location.hash = '#/home'; });
+  $('back').addEventListener('click', function () { location.hash = viewerBack; });
 
-  $('assess-record').addEventListener('change', function (e) { chooseFile(e.target.files && e.target.files[0]); });
-  $('assess-pick').addEventListener('change', function (e) { chooseFile(e.target.files && e.target.files[0]); });
-  $('assess-cancel').addEventListener('click', cancelFile);
-  $('assess-send').addEventListener('click', function () { var p = pitcherById(session.id); if (p) sendAssessment(p); });
+  assessUploader('assess-', {
+    pitcher: function () { return session && pitcherById(session.id); },
+    by: function () { var p = pitcherById(session.id); return { role: 'pitcher', name: p ? p.first + ' ' + p.last : null }; },
+    uploading: 'Uploading your video. This can take a minute on cellular; keep the app open.',
+    done: function () { return 'Sent. ' + COACH_LABEL + ' will take a look and reply here.'; },
+    after: loadAssessments
+  });
+  // Coach films a pitcher in person; the video lands on the pitcher's page like a remote assessment.
+  var coachRecorder = assessUploader('cp-assess-', {
+    pitcher: function () { return coachLoadedId && pitcherById(coachLoadedId); },
+    by: function () { return { role: 'coach', name: (session && session.name) || 'Coach' }; },
+    uploading: 'Uploading. Keep the app open until it finishes.',
+    done: function (p) { return 'Saved to ' + p.first + '\'s page.'; },
+    after: function () { if (coachLoadedId) renderCoachPitcher(coachLoadedId); }
+  });
   $('msg-form').addEventListener('submit', function (e) { e.preventDefault(); var p = pitcherById(session.id); if (p) sendPitcherMessage(p); });
 
   window.addEventListener('hashchange', route);
@@ -613,7 +741,6 @@
   });
 
   // ---------- boot ----------
-  $('roster-stamp').textContent = 'reports as of ' + (roster.updated || '-');
   if (linkType) { return; } // set-password screen is up; routing resumes after the password is saved
   loadSession();
   // Face ID lock: when it is turned on, every cold start asks for a glance before showing anything.
@@ -630,13 +757,15 @@
   // If the backend session expired or was never established, retry quietly for pitchers.
   if (session && session.kind === 'pitcher' && B.enabled()) {
     B.session().then(function (s) {
-      if (!s) { var p = pitcherById(session.id); if (p) return B.signInPitcher(p).then(function () { session.backend = true; saveSession(session); if (!views.home.hidden) renderHome(p); }); }
-      else if (!session.backend) { session.backend = true; saveSession(session); }
+      if (!s) { var p = pitcherById(session.id); if (p) return B.signInPitcher(p).then(function () { session.backend = true; saveSession(session); B.touch(); syncPush(); if (!views.home.hidden) renderHome(p); }); }
+      else { if (!session.backend) { session.backend = true; saveSession(session); } B.touch(); syncPush(); }
     }).catch(function () {});
+  } else if (session && session.kind === 'coach') {
+    if (B.enabled()) B.touch();
+    syncPush();
   }
   route();
   refreshRoster().then(function (changed) {
-    $('roster-stamp').textContent = 'reports as of ' + (roster.updated || '-');
     if (changed && session && session.kind === 'pitcher' && !views.home.hidden) renderHome(pitcherById(session.id));
   });
 
