@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Execution Lab · Bullpens</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0b0d; --panel:#131316; --panel2:#191920; --raise:#202027;
+  --ink:#efece4; --mute:#8e8e96; --dim:#5c5c63;
+  --gold:#f5b700; --gold-dim:#b58400; --gold-soft:rgba(245,183,0,.12);
+  --line:#232328; --line-soft:#1b1b1f;
+  --green:#4caf6d; --blue:#6aa5d6; --red:#d65c5c;
+  --FB:#e85d75; --SI:#f08c2e; --CT:#b98be8; --SL:#e5e05a; --SW:#c9a227; --CB:#5bc8f5; --CH:#4ccc6a; --SPL:#3fb8a8;
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font-family:'Archivo',system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.4;-webkit-font-smoothing:antialiased}
+button,select,input{font-family:inherit;color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:calc(14px + var(--sat)) 14px calc(50px + var(--sab))}
+header.top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.mark{width:40px;height:40px;border-radius:10px;background:var(--gold);color:#0b0b0d;font-weight:900;font-size:17px;letter-spacing:-1px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.kicker{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--gold);font-weight:700}
+h1{font-size:22px;margin:2px 0 0;font-weight:900;letter-spacing:-.3px;line-height:1.1}
+.sub{color:var(--mute);font-size:13px;margin-top:3px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h2{font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:var(--mute);margin:0 0 10px;font-weight:700;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card h2 small{letter-spacing:0;text-transform:none;font-weight:500;font-size:12px;color:var(--dim);text-align:right}
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;padding:calc(6px + var(--sat)) 0 10px;margin:-6px 0 2px;background:linear-gradient(var(--bg) 85%,transparent)}
+.tab{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 8px;font-size:13px;font-weight:700;cursor:pointer;min-height:40px;color:var(--mute)}
+.tab.on{background:var(--gold);color:#0b0b0d;border-color:var(--gold)}
+.btn{background:transparent;border:1px solid var(--line);border-radius:9px;padding:8px 12px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;min-height:36px}
+.btn:active{background:var(--raise)}
+.btn[disabled]{opacity:.35;cursor:default}
+.btn.on{background:var(--gold);color:#0b0b0d;border-color:var(--gold)}
+.btn.warn{border-color:var(--red);color:var(--red)}
+select,input[type=number],input[type=text],input[type=date]{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:14px;min-height:36px;max-width:100%}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.ctl .lab{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim);font-weight:700;width:100%}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(min-width:620px){.tiles{grid-template-columns:repeat(5,1fr)}}
+.tile{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px}
+.tile .k{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mute);font-weight:700}
+.tile .v{font-weight:900;font-size:28px;line-height:1.1;margin-top:4px;font-variant-numeric:tabular-nums}
+.tile .n{font-size:12px;color:var(--mute);margin-top:3px}
+.d{font-family:'JetBrains Mono',monospace;font-size:12px}
+.d.up{color:var(--green)}.d.dn{color:var(--red)}.d.flat{color:var(--dim)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.note{font-size:12px;color:var(--dim);margin-top:8px;line-height:1.45}
+.note b{color:var(--mute)}
+.msg{font-size:13px;background:var(--gold-soft);border:1px solid var(--gold-dim);border-radius:10px;padding:10px 12px;margin-top:10px}
+svg{display:block;width:100%;height:auto;touch-action:manipulation}
+svg text{font-family:'Archivo',system-ui,sans-serif;fill:var(--dim);font-size:11px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mute);text-align:right;padding:6px 6px;border-bottom:1px solid var(--line);font-weight:700;position:sticky;top:0;background:var(--panel)}
+td{padding:8px 6px;border-bottom:1px solid var(--line-soft);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th:first-child,td:first-child,th.l,td.l{text-align:left}
+tbody tr{cursor:pointer}
+tr.sel td{background:var(--gold-soft)}
+.scroll{max-height:420px;overflow:auto;-webkit-overflow-scrolling:touch;margin:0 -14px;padding:0 14px}
+.chip{display:inline-block;min-width:42px;text-align:center;padding:2px 6px;border-radius:6px;font-weight:700;font-family:'JetBrains Mono',monospace;font-size:12px}
+.sel-cap{font-weight:700;font-size:14px}
+.video{position:relative;margin-top:10px;background:#000;border-radius:10px;overflow:hidden;aspect-ratio:16/9}
+.video video{width:100%;height:100%;display:block;background:#000}
+.video .slot{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--mute);font-size:13px;padding:16px}
+.video .ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.video.cal .ov{pointer-events:auto;cursor:crosshair}
+.video.cal video{pointer-events:none}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px;margin-top:10px}
+.kv span:nth-child(odd){color:var(--mute)}
+.foot{margin-top:28px;color:var(--dim);font-size:11px;text-align:center}
+.grid2{display:grid;grid-template-columns:1fr;gap:8px}
+@media(min-width:620px){.grid2{grid-template-columns:1fr 1fr}}
+label.f{display:grid;gap:4px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mute);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="mark">NB</div>
+  <div>
+    <div class="kicker">No Brand Baseball Analytics</div>
+    <h1>Execution Lab · Bullpens</h1>
+    <div class="sub" id="who"></div>
+  </div>
+</header>
+
+<div class="card">
+  <div class="ctl" style="margin-top:0"><span class="lab">Pitcher</span><select id="pitcherSel"></select></div>
+  <div class="ctl"><span class="lab">Bullpen</span><select id="penSel"></select><button class="btn" id="prev">‹ Prev</button><button class="btn" id="next">Next ›</button></div>
+  <div class="ctl"><span class="lab">Pitch</span><span id="ptBtns"></span></div>
+  <div class="ctl"><span class="lab">Graded against</span><span id="layerBtns"></span></div>
+  <div class="note" id="layerNote"></div>
+</div>
+
+<div class="tabs" id="tabs">
+  <button class="tab" data-tab="read">Read</button>
+  <button class="tab" data-tab="pitches">Pitches</button>
+  <button class="tab" data-tab="pens">Pens</button>
+  <button class="tab" data-tab="setup">Setup</button>
+</div>
+
+<div class="pane" data-pane="read">
+  <div class="card"><h2>Read<small id="readSub"></small></h2><div class="tiles" id="tiles"></div><div class="note" id="readNote"></div></div>
+  <div class="card"><h2>By pitch<small>tap a row to show only that pitch</small></h2><div style="overflow:auto"><table id="ptTable"></table></div></div>
+</div>
+
+<div class="pane" data-pane="pitches">
+  <div class="card">
+    <h2>Location<small>pitcher's view · tap a pitch</small></h2>
+    <div class="seg"><button class="btn" id="vMiss">Miss pattern</button><button class="btn" id="vZone">Target to plate</button></div>
+    <div class="msg" id="liveBar" hidden style="margin:0 0 10px"></div>
+    <svg id="chart" viewBox="0 0 360 380"></svg>
+    <div class="legend" id="chartLeg"></div>
+    <div class="msg" id="editMsg" hidden></div>
+  </div>
+  <div class="card" id="selCard">
+    <h2>Selected pitch<small id="selHint">tap any dot or row</small></h2>
+    <div class="sel-cap" id="selCap">No pitch selected</div>
+    <div class="ctl" id="selTools" hidden>
+      <button class="btn" id="setT">Set target</button><button class="btn" id="setA">Set where it went</button>
+      <select id="selType"></select><button class="btn warn" id="delPitch">Delete pitch</button>
+    </div>
+    <div class="video" id="video">
+      <video id="player" playsinline controls preload="metadata" hidden></video>
+      <div class="slot" id="slot">Load this bullpen's video in Setup to watch pitches here</div>
+      <svg class="ov" id="overlay" viewBox="0 0 1000 562" preserveAspectRatio="none"></svg>
+    </div>
+    <div class="ctl" id="vidTools" hidden>
+      <button class="btn" id="markBtn" title="Play the video and press Space each time the ball is caught">Mark pitch times</button>
+      <button class="btn" id="markHere" title="Use the current video time for the selected pitch">This pitch is here</button>
+      <button class="btn" id="calBtn">Calibrate camera</button>
+    </div>
+    <div class="note" id="vidNote"></div>
+    <div class="kv" id="kv"></div>
+  </div>
+  <div class="card"><h2>Pitch log<small>tap a row</small></h2><div class="ctl" style="margin:0 0 8px"><button class="btn" id="addPitch">+ Add pitch</button></div><div class="scroll"><table id="log"></table></div></div>
+</div>
+
+<div class="pane" data-pane="pens">
+  <div class="card"><h2>Pen by pen<small>shaded = noise band · tap a pen to open it</small></h2><div style="overflow:auto"><svg id="trend" viewBox="0 0 720 250" style="min-width:520px"></svg></div><div class="legend" id="trendLeg"></div></div>
+  <div class="card"><h2>Bullpen log<small>tap a bullpen to open it</small></h2><div class="scroll"><table id="plog"></table></div></div>
+</div>
+
+<div class="pane" data-pane="setup">
+  <div class="card">
+    <h2>1 · Targets<small>from the Pen Tagger, or start one here</small></h2>
+    <div class="ctl" style="margin-top:0"><button class="btn on" id="impTargets">Load target file (CSV)</button><button class="btn" id="newPen">New bullpen</button><button class="btn" id="sample">Load a sample</button></div>
+    <div class="grid2" id="newPenForm" hidden style="margin-top:10px">
+      <label class="f">Pitcher<input type="text" id="npName" placeholder="First Last"></label>
+      <label class="f">Throws<select id="npHand"><option>R</option><option>L</option></select></label>
+      <label class="f">Date<input type="date" id="npDate"></label>
+      <div class="ctl"><button class="btn on" id="npGo">Start</button><button class="btn" id="npCancel">Cancel</button></div>
+    </div>
+    <div class="note">The target file is the Pen Tagger's export: one row per pitch with where the catcher set up. A file with several bullpens loads them all.</div>
+  </div>
+  <div class="card">
+    <h2>2 · Where each pitch went<small>from the radar's session file</small></h2>
+    <div class="ctl" style="margin-top:0"><button class="btn on" id="impRadar">Load radar file (CSV)</button>
+      <label class="f" style="width:150px">Pitch number offset<input type="number" id="tmOff" value="0" step="1"></label>
+      <label class="f" style="width:190px">Side axis<select id="tmFlip"><option value="auto">Work it out from the file</option><option value="flip">Plus = third-base side</option><option value="keep">Plus = first-base side</option></select></label>
+    </div>
+    <div class="note">Loads into the bullpen selected at the top, matched by pitch number, or by pitcher and date when "All bullpens" is selected. With no radar file, mark where each pitch went by hand in the Pen Tagger or on the Pitches tab. Velocity is never read.</div>
+  </div>
+  <div class="card">
+    <h2>Live radar feed<small>each pitch arrives as it is thrown</small></h2>
+    <div class="ctl" style="margin-top:0"><button class="btn on" id="liveBtn">Go live</button><button class="btn" id="simBtn" hidden>Simulate a pitch</button>
+      <label class="f" style="width:170px">Feed units<select id="liveUnit"><option value="auto">Work it out</option><option value="m">Metres</option><option value="ft">Feet</option></select></label>
+    </div>
+    <div class="note" id="liveNote"></div>
+    <div class="note">Live pitches go into the bullpen selected at the top, in the order they arrive. Set the target first with <b>+ Add pitch</b> on the Pitches tab and the pitch lands on it; with no target waiting, the pitch is added on its own and the target can be tapped in or loaded from the target file afterwards. The feed sends each pitch once: if the internet drops, load the radar file after the bullpen and it fills the gaps. The side axis follows the switch in step 2.</div>
+  </div>
+  <div class="card">
+    <h2>3 · Video<small>optional · stays on this computer</small></h2>
+    <div class="ctl" style="margin-top:0"><button class="btn on" id="impVideo">Load this bullpen's video</button><span class="note" id="vidName" style="margin:0"></span></div>
+    <div class="note">Use the camera behind the mound, level with the plate, with the plate and the catcher in frame. On the Pitches tab, <b>Mark pitch times</b> ties the video to the pitches (press Space at each catch) and <b>Calibrate camera</b> draws the target and the pitch on the picture from two taps on the plate.</div>
+  </div>
+  <div class="card">
+    <h2>Scoring and data<small>this computer only</small></h2>
+    <div class="ctl" style="margin-top:0">
+      <label class="f" style="width:170px">50 line (inches)<input type="number" id="anchor" step="0.5" min="1"></label>
+      <button class="btn" id="expJson">Save everything to a file</button><button class="btn" id="impJson">Load a saved file</button><button class="btn" id="expCsv">Export pitches (CSV)</button>
+      <button class="btn warn" id="delPen">Delete this bullpen</button>
+    </div>
+    <div class="note">The score is 100 on the target and 50 at a miss of this many inches. It is a placeholder until there are enough tagged bullpens to set it from real misses. Everything here lives in this browser: save to a file before changing computers.</div>
+    <div class="msg" id="setupMsg" hidden></div>
+  </div>
+</div>
+
+<input type="file" id="file" hidden>
+<div class="foot">No Brand Baseball Analytics · bullpen execution</div>
+</div>
+
+<script src="../../vendor/supabase.js"></script>
+<script src="../../config.js"></script>
+<script type="module">
+import { score, stats, mean, median } from './engine.js';
+
+// ---------- store (this browser) ----------
+// A bullpen: { id, pitcher, throws, date, zone:[bot, top] ft, pitches:[{ seq, type, t:[x,z], a:[x,z], src, note, vt }], cal, vname }
+// x is feet from the middle of the plate, plus = first-base side (catcher's view, the radar's and the Pen Tagger's frame);
+// z is feet above the ground. t = target (where the catcher set up), a = actual (where it crossed the plate).
+const KEY = 'nb_pen_v1';
+let DB = { anchor: 10, sessions: [] };
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && Array.isArray(s.sessions)) DB = s; } catch (e) { /* storage off */ }
+const RAW = ['seq', 'type', 't', 'a', 'src', 'note', 'vt', 'play', 'tsrc'];
+const srcWord = p => p.src === 'radar' ? 'radar' : p.src === 'live' ? 'radar, live' : p.src === 'sample' ? 'sample' : 'by hand';
+const pack = () => ({ schema: 'nb.pen/1', anchor: DB.anchor, sessions: DB.sessions.map(S => ({ id: S.id, pitcher: S.pitcher, throws: S.throws, date: S.date, zone: S.zone, cal: S.cal || null, vname: S.vname || null, pitches: S.pitches.map(p => Object.fromEntries(RAW.filter(k => p[k] != null).map(k => [k, p[k]]))) })) });
+function save() { try { localStorage.setItem(KEY, JSON.stringify(pack())); } catch (e) { say('Could not save in this browser: ' + e.message); } }
+const VID = {};   // bullpen id -> object URL of its video, this visit only
+
+const TYPES = ['FB', 'SI', 'CT', 'SL', 'SW', 'CB', 'CH', 'SPL'];
+const TYPE_NAME = { FB: 'Fastball', SI: 'Sinker', CT: 'Cutter', SL: 'Slider', SW: 'Sweeper', CB: 'Curveball', CH: 'Changeup', SPL: 'Splitter' };
+const RADAR_TYPE = { fastball: 'FB', fourseamfastball: 'FB', fourseam: 'FB', sinker: 'SI', twoseamfastball: 'SI', twoseam: 'SI', cutter: 'CT', slider: 'SL', sweeper: 'SW', curveball: 'CB', knucklecurve: 'CB', changeup: 'CH', splitter: 'SPL' };
+const LAYERS = ['glove', 'inferred'];
+const LAYER_NAME = { glove: 'The target', inferred: 'Target + habit' };
+const HABIT_MIN = 5, ONE_BALL = 3;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const f1 = x => x == null || isNaN(x) ? '–' : x.toFixed(1);
+const pct = x => x == null || isNaN(x) ? '–' : Math.round(x * 100) + '%';
+const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const col = t => getComputedStyle(document.documentElement).getPropertyValue('--' + t).trim() || '#999';
+const fmtDate = s => { const [y, m, d] = String(s).split('-'); return m ? ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m - 1] + ' ' + (+d) + ', ' + y : s; };
+function chipBg(s) { if (s == null) return 'transparent'; const t = Math.max(-1, Math.min(1, (s - 50) / 35)); return t >= 0 ? `rgba(76,175,109,${.15 + t * .55})` : `rgba(214,92,92,${.15 - t * .55})`; }
+function say(m) { const b = $('setupMsg'); b.hidden = !m; b.textContent = m || ''; }
+
+// ---------- state ----------
+const st = { pitcher: null, sid: 'all', pt: 'all', layer: 'glove', tab: 'read', view: 'miss', sel: null, edit: null };
+try { const t = localStorage.getItem('nb_pen_tab'); if (t) st.tab = t; } catch (e) {}
+const pitchers = () => [...new Set(DB.sessions.map(S => S.pitcher))].sort();
+const pens = () => DB.sessions.filter(S => S.pitcher === st.pitcher).sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+const pen = () => DB.sessions.find(S => S.id === st.sid) || null;
+const allP = () => pens().flatMap(S => S.pitches);
+const filt = P => st.pt === 'all' ? P : P.filter(p => p.type === st.pt);
+const cur = () => filt(pen() ? pen().pitches : allP());
+const isR = () => ((pen() || pens()[0] || {}).throws || 'R') !== 'L';
+
+// Which way a miss went, in the pitcher's words. x plus = first-base side: glove side for a right-hander.
+function dirWord(v, right) {
+  const m = Math.hypot(v[0], v[1]); if (m < 0.75) return 'on target';
+  const a = [];
+  if (Math.abs(v[1]) > m * 0.38) a.push(v[1] > 0 ? 'up' : 'down');
+  if (Math.abs(v[0]) > m * 0.38) a.push((v[0] > 0) === right ? 'glove side' : 'arm side');
+  return a.join(' / ');
+}
+
+// ---------- scoring ----------
+// Target layer: miss from where the catcher set up. Target + habit: the target moved by this pitcher's own
+// average miss on that pitch type, learned across all his bullpens (needs 5 on the type).
+function scoreAll() {
+  for (const S of DB.sessions) for (const p of S.pitches) p.S = S;
+  for (const name of pitchers()) {
+    const P = DB.sessions.filter(S => S.pitcher === name).flatMap(S => S.pitches);
+    const by = {};
+    for (const p of P) if (p.t && p.a) (by[p.type] = by[p.type] || []).push([p.a[0] - p.t[0], p.a[1] - p.t[1]]);
+    const H = {};
+    for (const [k, v] of Object.entries(by)) if (v.length >= HABIT_MIN) H[k] = [mean(v.map(d => d[0])), mean(v.map(d => d[1]))];
+    for (const p of P) {
+      p.glove = p.t && p.a ? p.t : null;
+      p.inferred = p.glove && H[p.type] ? [p.t[0] + H[p.type][0], p.t[1] + H[p.type][1]] : null;
+      p.m = {}; p.d = {}; p.s = {};
+      for (const l of LAYERS) {
+        const g = p[l]; p.m[l] = g ? [(p.a[0] - g[0]) * 12, (p.a[1] - g[1]) * 12] : null;
+        p.d[l] = p.m[l] ? Math.hypot(p.m[l][0], p.m[l][1]) : null; p.s[l] = p.m[l] ? score(p.d[l], DB.anchor) : null;
+      }
+    }
+  }
+}
+const within = (P, inches) => { const G = P.filter(p => p.d[st.layer] != null); return G.length ? G.filter(p => p.d[st.layer] <= inches).length / G.length : null; };
+
+// ---------- CSV ----------
+function parseCsv(text) {
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+    else if (c === '"') q = true;
+    else if (c === ',') { row.push(cell); cell = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); cell = ''; if (row.length > 1 || row[0] !== '') rows.push(row); row = []; }
+    else cell += c;
+  }
+  row.push(cell); if (row.length > 1 || row[0] !== '') rows.push(row);
+  if (!rows.length) return [];
+  const head = rows[0].map(h => h.replace(/^﻿/, '').trim());
+  return rows.slice(1).map(r => Object.fromEntries(head.map((h, i) => [h, (r[i] || '').trim()])));
+}
+const num = v => v === '' || v == null || isNaN(+v) ? null : +v;
+function findPen(pitcher, date) { return DB.sessions.find(S => slug(S.pitcher) === slug(pitcher) && S.date === date); }
+function makePen(pitcher, throws, date) {
+  let id = `${date}_${slug(pitcher)}`, n = 1; while (DB.sessions.some(S => S.id === id)) id = `${date}_${slug(pitcher)}_${++n}`;
+  const S = { id, pitcher, throws: throws === 'L' ? 'L' : 'R', date, zone: [1.5, 3.5], pitches: [] }; DB.sessions.push(S); return S;
+}
+const pitchAt = (S, seq) => { let p = S.pitches.find(q => q.seq === seq); if (!p) { p = { seq, type: 'FB' }; S.pitches.push(p); S.pitches.sort((a, b) => a.seq - b.seq); } return p; };
+
+// The Pen Tagger's export: session_id, pitcher, throws, date, pitch_seq, called_type, target_x_in, target_z_in, actual_x_in, actual_z_in, note
+function importTargets(text) {
+  const rows = parseCsv(text);
+  if (!rows.length || !('pitch_seq' in rows[0]) || !('target_x_in' in rows[0])) return say('That does not look like a target file: it needs pitch_seq and target_x_in columns.');
+  const touched = new Set(); let n = 0;
+  for (const r of rows) {
+    const seq = num(r.pitch_seq); if (seq == null || !r.pitcher || !r.date) continue;
+    const S = findPen(r.pitcher, r.date) || makePen(r.pitcher, r.throws, r.date);
+    const p = pitchAt(S, seq); touched.add(S.id); n++;
+    if (TYPES.includes(r.called_type)) p.type = r.called_type;
+    const tx = num(r.target_x_in), tz = num(r.target_z_in), ax = num(r.actual_x_in), az = num(r.actual_z_in);
+    p.t = tx != null && tz != null ? [+(tx / 12).toFixed(3), +(tz / 12).toFixed(3)] : null; delete p.tsrc;
+    if (ax != null && az != null && p.src !== 'radar') { p.a = [+(ax / 12).toFixed(3), +(az / 12).toFixed(3)]; p.src = 'hand'; }
+    if (r.note) p.note = r.note;
+  }
+  const last = DB.sessions.filter(S => touched.has(S.id)).sort((a, b) => a.date.localeCompare(b.date)).pop();
+  if (last) { st.pitcher = last.pitcher; st.sid = last.id; }
+  done(`Loaded ${n} pitches into ${touched.size} bullpen${touched.size === 1 ? '' : 's'}.`);
+}
+
+// The radar's session file: PitchNo, PlateLocSide, PlateLocHeight (feet), plus Pitcher, PitcherThrows, Date, TaggedPitchType, RelSide when present.
+function importRadar(text) {
+  const rows = parseCsv(text).filter(r => num(r.PitchNo) != null);
+  if (!rows.length || !('PlateLocSide' in rows[0]) || !('PlateLocHeight' in rows[0])) return say('That does not look like a radar file: it needs PitchNo, PlateLocSide and PlateLocHeight columns.');
+  // Side axis. Stored x is plus = first-base side. A right-hander lets go on the third-base side, so the file's
+  // own release side says which way its axis runs; with no release side, assume plus = third-base side.
+  let flip = $('tmFlip').value === 'flip', how = 'as set';
+  if ($('tmFlip').value === 'auto') {
+    const v = rows.map(r => { const rs = num(r.RelSide), h = (r.PitcherThrows || '')[0]; return rs == null || !/[RL]/i.test(h || '') ? null : rs * (/R/i.test(h) ? 1 : -1); }).filter(x => x != null);
+    if (v.length >= 3) { flip = mean(v) > 0; how = 'worked out from the release side'; } else { flip = true; how = 'assumed: no release side in the file, so check one known pitch'; }
+  }
+  const off = num($('tmOff').value) || 0, sel = pen();
+  const groups = {};
+  for (const r of rows) { const name = (r.Pitcher || '').includes(',') ? r.Pitcher.split(',').map(s => s.trim()).reverse().join(' ') : (r.Pitcher || ''); const date = (r.Date || '').replace(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/, (m, a, b, y) => `${y}-${a.padStart(2, '0')}-${b.padStart(2, '0')}`).slice(0, 10); (groups[name + '|' + date] = groups[name + '|' + date] || { name, date, rows: [] }).rows.push(r); }
+  let n = 0, miss = 0, liveSame = 0, liveOpp = 0, intents = 0; const touched = new Set();
+  for (const g of Object.values(groups)) {
+    const S = sel || findPen(g.name, g.date) || (g.name && /^\d{4}-\d\d-\d\d$/.test(g.date) ? makePen(g.name, /L/i.test((g.rows[0].PitcherThrows || '')[0] || '') ? 'L' : 'R', g.date) : null);
+    if (!S) { miss += g.rows.length; continue; }
+    for (const r of g.rows) {
+      const x = num(r.PlateLocSide), z = num(r.PlateLocHeight); if (x == null || z == null) { miss++; continue; }
+      const p = pitchAt(S, num(r.PitchNo) + off);
+      const nx = +((flip ? -x : x)).toFixed(3);
+      // A pitch that already came in live: the file is the check on the live feed's side axis.
+      if (p.src === 'live' && p.a && Math.abs(nx) > 0.2 && Math.abs(Math.abs(p.a[0]) - Math.abs(nx)) < 0.15) { if (Math.sign(p.a[0]) === Math.sign(nx)) liveSame++; else liveOpp++; }
+      p.a = [nx, +z.toFixed(3)]; p.src = 'radar'; n++; touched.add(S.id);
+      if (!p.t) { const t = RADAR_TYPE[(r.TaggedPitchType || r.AutoPitchType || '').toLowerCase().replace(/[^a-z]/g, '')]; if (t) p.type = t; }
+      // A target set in the radar's own app comes as optional columns, in the same frame as the plate location.
+      const ix = num(r.PlateIntentSide), iz = num(r.PlateIntentHeight);
+      if (ix != null && iz != null && (!p.t || p.tsrc === 'radar')) { p.t = [+((flip ? -ix : ix)).toFixed(3), +iz.toFixed(3)]; p.tsrc = 'radar'; intents++; }
+    }
+  }
+  if (!sel && touched.size) { const S = DB.sessions.find(x => touched.has(x.id)); st.pitcher = S.pitcher; st.sid = S.id; }
+  done(`Loaded ${n} plate locations into ${touched.size} bullpen${touched.size === 1 ? '' : 's'}${miss ? `, ${miss} rows skipped` : ''}${intents ? `, with ${intents} targets set in the radar's app` : ''}. Side axis ${how} (plus = ${flip ? 'third' : 'first'}-base side in the file).${liveOpp > liveSame ? ` WARNING: ${liveOpp} live pitches sat on the opposite side from the file, so the live feed's side axis is backwards. The file has corrected these; flip the Side axis switch before the next live bullpen.` : liveSame ? ` The live feed agreed with the file on ${liveSame} pitches.` : ''}`);
+}
+
+function sampleData() {
+  let seed = 7; const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+  const g = () => (rnd() + rnd() + rnd() + rnd() - 2) * 1.2;
+  const spots = { FB: [[-0.6, 3.3], [0.6, 3.3], [0.6, 1.8]], SL: [[0.7, 1.7], [0.9, 1.4]], CH: [[-0.6, 1.6], [-0.4, 1.5]], CB: [[0.2, 1.5]] };
+  const bias = { FB: [-0.12, 0.18], SL: [0.2, -0.15], CH: [-0.25, -0.1], CB: [0.05, -0.3] }, sd = { FB: 0.42, SL: 0.6, CH: 0.62, CB: 0.7 };
+  ['2026-11-18', '2026-11-25', '2026-12-02'].forEach((date, k) => {
+    const S = findPen('Sample Pitcher', date) || makePen('Sample Pitcher', 'R', date); S.pitches = [];
+    for (let i = 1; i <= 32; i++) { const type = ['FB', 'FB', 'SL', 'FB', 'CH', 'FB', 'SL', 'CB'][i % 8], t = spots[type][Math.floor(rnd() * spots[type].length)], q = sd[type] * (1 - k * 0.08);
+      S.pitches.push({ seq: i, type, t: [...t], a: [+(t[0] + bias[type][0] + g() * q).toFixed(3), +(t[1] + bias[type][1] + g() * q).toFixed(3)], src: 'sample' }); }
+  });
+  st.pitcher = 'Sample Pitcher'; st.sid = 'all'; done('Loaded three made-up bullpens for Sample Pitcher. They are generated, not real pitches.');
+}
+function done(msg) { st.sel = null; st.edit = null; save(); render(); say(msg); }
+
+// ---------- render ----------
+function setTab(t) { st.tab = t; try { localStorage.setItem('nb_pen_tab', t); } catch (e) {} for (const b of document.querySelectorAll('.tab')) b.classList.toggle('on', b.dataset.tab === t); for (const p of document.querySelectorAll('.pane')) p.hidden = p.dataset.pane !== t; }
+for (const b of document.querySelectorAll('.tab')) b.onclick = () => setTab(b.dataset.tab);
+function btns(host, opts, key) {
+  host.innerHTML = '';
+  for (const [v, label, c, off] of opts) { const b = document.createElement('button'); b.className = 'btn' + (st[key] === v ? ' on' : ''); b.innerHTML = (c ? `<span class="dot" style="background:${c}"></span>` : '') + esc(label); if (off) { b.disabled = true; b.title = off; } b.onclick = () => { st[key] = v; st.sel = null; render(); }; host.appendChild(b); }
+}
+function delta(v, ref) { if (v == null || ref == null || isNaN(v) || isNaN(ref)) return ''; const d = v - ref, cls = d > 0.05 ? 'up' : d < -0.05 ? 'dn' : 'flat'; return `<span class="d ${cls}">${d > 0 ? '+' : ''}${d.toFixed(1)} vs all his pens</span>`; }
+
+function render() {
+  scoreAll();
+  const names = pitchers();
+  if (!names.includes(st.pitcher)) st.pitcher = names[0] || null;
+  const L = pens(); if (st.sid !== 'all' && !L.some(S => S.id === st.sid)) st.sid = L.length === 1 ? L[0].id : 'all';
+  if (!names.length) setTab('setup');
+  $('pitcherSel').innerHTML = names.length ? names.map(n => `<option${n === st.pitcher ? ' selected' : ''}>${esc(n)}</option>`).join('') : '<option>No bullpens loaded yet</option>';
+  $('penSel').innerHTML = `<option value="all">All bullpens (${L.length})</option>` + L.map(S => `<option value="${esc(S.id)}"${S.id === st.sid ? ' selected' : ''}>${esc(fmtDate(S.date))} · ${S.pitches.length} pitches</option>`).join('');
+  const ix = L.findIndex(S => S.id === st.sid);
+  $('prev').disabled = ix <= 0; $('next').disabled = ix < 0 || ix === L.length - 1;
+  const S0 = pen(), P = cur(), A = filt(allP()), right = isR();
+  if (!LAYERS.some(l => l === st.layer && allP().some(p => p.m[l]))) st.layer = 'glove';
+  const fams = TYPES.filter(t => allP().some(p => p.type === t));
+  btns($('ptBtns'), [['all', 'All'], ...fams.map(t => [t, TYPE_NAME[t], col(t)])], 'pt');
+  btns($('layerBtns'), LAYERS.map(l => [l, LAYER_NAME[l], null, l === 'inferred' && !allP().some(p => p.m.inferred) ? `Needs ${HABIT_MIN} scored pitches of a type` : '']), 'layer');
+  $('layerNote').textContent = (st.layer === 'glove' ? 'The target: distance from where the catcher set up to where the pitch crossed the plate.' : 'Target + habit: the target moved by where this pitcher’s pitches of that type really go on average, so what is left is repeatability.') + ` Score: 100 on the target, 50 at a ${DB.anchor}" miss (a placeholder line, set in Setup).`;
+  $('who').textContent = st.pitcher ? `${st.pitcher} · ${right ? 'RHP' : 'LHP'} · ${L.length} bullpen${L.length === 1 ? '' : 's'}` : 'Load a bullpen in Setup to start';
+  $('readSub').textContent = S0 ? fmtDate(S0.date) + ' vs all his pens' : 'all bullpens';
+
+  const St = stats(P, st.layer), SA = stats(A, st.layer), T = $('tiles'); T.innerHTML = '';
+  const tile = (k, v, n, bg) => T.insertAdjacentHTML('beforeend', `<div class="tile" style="${bg ? 'background:' + bg : ''}"><div class="k">${k}</div><div class="v">${v}</div><div class="n">${n}</div></div>`);
+  if (St) {
+    tile('Command', f1(St.score), `± ${f1(St.band)} noise ${S0 ? '· ' + delta(St.score, SA && SA.score) : ''}`, chipBg(St.score));
+    tile('Typical miss', f1(St.med) + '"', `median · ${St.n} of ${St.total} scored`);
+    tile('Aim offset', f1(Math.hypot(...St.bias)) + '"', dirWord(St.bias, right) + ' · fixable by aim');
+    tile('Spread', f1(St.spread) + '"', 'around his own center');
+    tile('Within one ball', pct(within(P, ONE_BALL)), `${pct(within(P, 6))} inside 6"`);
+  } else tile('No scored pitches', '–', P.length ? 'these pitches need a target and a location' : 'nothing in this view');
+  const unT = P.filter(p => !p.t).length, unA = P.filter(p => !p.a).length, hand = P.filter(p => p.a && p.src === 'hand').length;
+  $('readNote').textContent = P.length ? `${P.length} pitches in view. ${unT ? unT + ' have no target. ' : ''}${unA ? unA + ' have no plate location. ' : ''}${hand ? hand + ' locations were marked by hand, so their inches are rougher than the radar’s. ' : ''}${St && St.n < 15 ? 'Under 15 scored pitches: read the score as a rough number.' : ''}` : '';
+
+  let h = '<thead><tr><th class="l">Pitch</th><th>N</th><th>Score</th><th>Miss</th><th>Aim offset</th><th>Spread</th><th>One ball</th></tr></thead><tbody>';
+  const base = S0 ? S0.pitches : allP();
+  for (const t of fams) { const Q = base.filter(p => p.type === t), X = stats(Q, st.layer); if (!X) continue; const XA = stats(allP().filter(p => p.type === t), st.layer);
+    const w = within(Q, ONE_BALL);
+    h += `<tr data-pt="${t}" class="${st.pt === t ? 'sel' : ''}"><td class="l"><span class="dot" style="background:${col(t)}"></span>${TYPE_NAME[t]}</td><td>${X.n}</td><td><span class="chip" style="background:${chipBg(X.score)}">${f1(X.score)}</span> ${S0 ? delta(X.score, XA && XA.score) : ''}</td><td>${f1(X.med)}"</td><td>${f1(Math.hypot(...X.bias))}" ${dirWord(X.bias, right)}</td><td>${f1(X.spread)}"</td><td>${pct(w)}</td></tr>`; }
+  $('ptTable').innerHTML = h + '</tbody>';
+  $('ptTable').querySelectorAll('tbody tr').forEach(r => r.onclick = () => { st.pt = st.pt === r.dataset.pt ? 'all' : r.dataset.pt; st.sel = null; render(); });
+
+  $('vMiss').className = 'btn' + (st.view === 'miss' ? ' on' : ''); $('vZone').className = 'btn' + (st.view === 'zone' ? ' on' : '');
+  if (st.view === 'miss' && !st.edit) drawMiss(P, St, right); else drawZone(P, S0);
+  $('chartLeg').innerHTML = (st.view === 'miss' && !st.edit ? '<span>◌ rings at 6" and 12"</span><span>⬭ spread</span><span>→ aim offset</span>' : '<span>○ target</span><span>● where it went</span><span>┌ zone</span>') + fams.map(t => `<span><i style="background:${col(t)}"></i>${TYPE_NAME[t]}</span>`).join('');
+  $('editMsg').hidden = !st.edit; if (st.edit) $('editMsg').textContent = `Tap the zone where ${st.edit === 't' ? 'the catcher set up' : 'the pitch crossed the plate'} for pitch ${st.sel.seq}. Pitcher’s view: first base is on the left.`;
+
+  h = '<thead><tr><th>#</th><th class="l">Pitch</th><th>Score</th><th>Miss</th><th class="l">Where</th><th class="l">Location from</th></tr></thead><tbody>';
+  P.forEach((p, i) => { h += `<tr data-ix="${i}" class="${st.sel === p ? 'sel' : ''}"><td>${S0 ? '' : esc(p.S.date.slice(5)) + ' · '}${p.seq}</td><td class="l"><span class="dot" style="background:${col(p.type)}"></span>${TYPE_NAME[p.type] || esc(p.type)}</td><td><span class="chip" style="background:${chipBg(p.s[st.layer])}">${f1(p.s[st.layer])}</span></td><td>${p.d[st.layer] == null ? '–' : f1(p.d[st.layer]) + '"'}</td><td class="l">${p.m[st.layer] ? dirWord(p.m[st.layer], right) : !p.t ? 'no target' : !p.a ? 'no location' : 'needs more pitches'}</td><td class="l">${p.a ? srcWord(p) : '–'}</td></tr>`; });
+  $('log').innerHTML = h + '</tbody>';
+  $('log').querySelectorAll('tbody tr').forEach(r => r.onclick = () => { const p = P[+r.dataset.ix]; select(st.sel === p ? null : p); });
+  $('addPitch').disabled = !S0; $('addPitch').title = S0 ? '' : 'Pick one bullpen first';
+
+  drawSel(); drawTrend(L); drawPenLog(L, SA);
+  $('anchor').value = DB.anchor; $('delPen').disabled = !S0; $('impVideo').disabled = !S0;
+  $('vidName').textContent = S0 ? (VID[S0.id] ? `Loaded: ${S0.vname}` : S0.vname ? `Last used: ${S0.vname}. Load it again for this visit.` : '') : 'Pick one bullpen at the top first.';
+  drawLive(); setTab(st.tab);
+}
+
+const NS = 'http://www.w3.org/2000/svg';
+function el(svg, tag, a, txt) { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; svg.appendChild(e); return e; }
+function dot(svg, p, x, y) {
+  const sel = st.sel === p;
+  el(svg, 'circle', { cx: x, cy: y, r: sel ? 7 : 4.5, fill: col(p.type), stroke: sel ? '#fff' : '#0b0b0d', 'stroke-width': sel ? 2 : 1.2, opacity: st.sel && !sel ? .35 : .95 });
+  const h = el(svg, 'circle', { cx: x, cy: y, r: 12, fill: 'transparent', style: 'cursor:pointer' });
+  h.onclick = ev => { if (st.edit) return; ev.stopPropagation(); select(sel ? null : p); };
+}
+// Both charts are drawn from the pitcher's view (the camera behind the mound): first base on the left, so screen x = -x.
+function drawMiss(P, S, right) {
+  const s = $('chart'); s.innerHTML = ''; s.setAttribute('viewBox', '0 0 360 360'); s.onclick = null;
+  const R = 24, c = 180, k = 160 / R, X = v => c - v * k, Y = v => c - v * k, cl = v => Math.max(-R, Math.min(R, v));
+  for (const v of [-24, -12, 0, 12, 24]) { el(s, 'line', { x1: X(v), x2: X(v), y1: Y(-R), y2: Y(R), stroke: '#1b1b1f' }); el(s, 'line', { y1: Y(v), y2: Y(v), x1: X(-R), x2: X(R), stroke: '#1b1b1f' }); }
+  for (const r of [6, 12]) el(s, 'circle', { cx: c, cy: c, r: r * k, fill: 'none', stroke: '#5c5c63', 'stroke-dasharray': '4 4' });
+  el(s, 'text', { x: c + 12 * k + 3, y: c - 3 }, '12"'); el(s, 'text', { x: c + 6 * k + 3, y: c - 3 }, '6"');
+  el(s, 'text', { x: c, y: 14, 'text-anchor': 'middle' }, 'up'); el(s, 'text', { x: c, y: 354, 'text-anchor': 'middle' }, 'down');
+  el(s, 'text', { x: 6, y: c - 4 }, right ? 'glove side' : 'arm side'); el(s, 'text', { x: 354, y: c - 4, 'text-anchor': 'end' }, right ? 'arm side' : 'glove side');
+  const G = P.filter(p => p.m[st.layer]);
+  el(s, 'text', { x: 6, y: 354 }, `${G.filter(p => p.d[st.layer] <= 12).length} of ${G.length} inside 12"`);
+  for (const p of G) dot(s, p, X(cl(p.m[st.layer][0])), Y(cl(p.m[st.layer][1])));
+  if (S && S.n > 4) {
+    const [sxx, szz, sxz] = S.cov, tr = sxx + szz, det = sxx * szz - sxz * sxz, d = Math.sqrt(Math.max(0, tr * tr / 4 - det)), l1 = tr / 2 + d, l2 = Math.max(.01, tr / 2 - d), ang = Math.atan2(l1 - sxx, sxz || 1e-9);
+    el(s, 'ellipse', { cx: X(S.bias[0]), cy: Y(S.bias[1]), rx: Math.sqrt(l1) * k, ry: Math.sqrt(l2) * k, fill: 'rgba(245,183,0,.07)', stroke: 'var(--gold)', 'stroke-width': 1.5, transform: `rotate(${ang * 180 / Math.PI} ${X(S.bias[0])} ${Y(S.bias[1])})`, 'pointer-events': 'none' });
+    el(s, 'line', { x1: c, y1: c, x2: X(S.bias[0]), y2: Y(S.bias[1]), stroke: '#fff', 'stroke-width': 2.5, 'pointer-events': 'none' });
+    el(s, 'circle', { cx: X(S.bias[0]), cy: Y(S.bias[1]), r: 4, fill: '#fff', 'pointer-events': 'none' });
+  }
+}
+function drawZone(P, S0) {
+  const s = $('chart'); s.innerHTML = ''; s.setAttribute('viewBox', '0 0 360 400');
+  const k = 80, X = v => 180 - v * k, Y = v => 390 - v * k, zone = (S0 || pens()[0] || { zone: [1.5, 3.5] }).zone;
+  for (let v = -2; v <= 2; v++) el(s, 'line', { x1: X(v), x2: X(v), y1: 0, y2: 400, stroke: '#141418' });
+  for (let v = 0; v <= 4; v++) el(s, 'line', { y1: Y(v), y2: Y(v), x1: 0, x2: 360, stroke: '#141418' });
+  el(s, 'rect', { x: X(.708), y: Y(zone[1]), width: 1.417 * k, height: (zone[1] - zone[0]) * k, fill: 'none', stroke: '#8e8e96', 'stroke-width': 1.5 });
+  el(s, 'path', { d: `M${X(-.708)} 396 L${X(.708)} 396 L${X(.708)} 391 L${X(0)} 386 L${X(-.708)} 391 Z`, fill: 'none', stroke: '#5c5c63' });
+  el(s, 'text', { x: 6, y: 14 }, '1B side'); el(s, 'text', { x: 354, y: 14, 'text-anchor': 'end' }, '3B side');
+  const cx = v => Math.max(-2.2, Math.min(2.2, v)), cz = v => Math.max(.1, Math.min(4.8, v));
+  for (const p of P) { const t = st.layer === 'inferred' ? p.inferred : p.t, c = col(p.type), dim = st.sel && st.sel !== p; if (!t) continue;
+    if (p.a) el(s, 'line', { x1: X(t[0]), y1: Y(t[1]), x2: X(cx(p.a[0])), y2: Y(cz(p.a[1])), stroke: c, 'stroke-width': 1, opacity: dim ? .1 : .45 });
+    el(s, 'circle', { cx: X(t[0]), cy: Y(t[1]), r: 4, fill: 'none', stroke: c, 'stroke-width': 1.5, opacity: dim ? .15 : .9 }); }
+  for (const p of P) if (p.a) dot(s, p, X(cx(p.a[0])), Y(cz(p.a[1])));
+  s.style.cursor = st.edit ? 'crosshair' : '';
+  s.onclick = ev => {
+    if (!st.edit || !st.sel) return;
+    const b = s.getBoundingClientRect(), sx = (ev.clientX - b.left) / b.width * 360, sy = (ev.clientY - b.top) / b.height * 400;
+    const xz = [+((180 - sx) / k).toFixed(3), +((390 - sy) / k).toFixed(3)];
+    if (st.edit === 't') { st.sel.t = xz; delete st.sel.tsrc; } else { st.sel.a = xz; st.sel.src = 'hand'; }
+    st.edit = null; save(); render();
+  };
+}
+
+// ---------- pen by pen ----------
+function drawTrend(L) {
+  const s = $('trend'); s.innerHTML = '';
+  const pts = L.map((S, i) => { const X = stats(filt(S.pitches), st.layer); return X ? { i, v: X.score, band: X.band || 0, n: X.n } : null; }).filter(Boolean);
+  const Lx = 38, Rx = 708, T = 16, B = 212, n = Math.max(1, L.length), X = i => Lx + (Rx - Lx) * (i + .5) / n;
+  let lo = 100, hi = 0; for (const p of pts) { lo = Math.min(lo, p.v - p.band); hi = Math.max(hi, p.v + p.band); }
+  if (!pts.length) { lo = 0; hi = 100; } lo = Math.max(0, Math.floor((lo - 5) / 10) * 10); hi = Math.min(100, Math.ceil((hi + 5) / 10) * 10); if (hi <= lo) hi = lo + 10;
+  const Y = v => B - (v - lo) / (hi - lo) * (B - T);
+  for (let q = 0; q <= 5; q++) { const v = lo + (hi - lo) * q / 5; el(s, 'line', { x1: Lx, x2: Rx, y1: Y(v), y2: Y(v), stroke: '#1b1b1f' }); el(s, 'text', { x: Lx - 6, y: Y(v) + 4, 'text-anchor': 'end' }, Math.round(v)); }
+  if (lo <= 50 && hi >= 50) el(s, 'line', { x1: Lx, x2: Rx, y1: Y(50), y2: Y(50), stroke: '#5c5c63', 'stroke-dasharray': '4 4' });
+  L.forEach((S, i) => { if (n <= 14 || i % Math.ceil(n / 14) === 0) el(s, 'text', { x: X(i), y: 236, 'text-anchor': 'middle' }, S.date.slice(5)); });
+  if (pts.length > 1) { el(s, 'path', { d: 'M' + pts.map(o => `${X(o.i)} ${Y(o.v + o.band)}`).join(' L') + ' L' + pts.slice().reverse().map(o => `${X(o.i)} ${Y(o.v - o.band)}`).join(' L') + ' Z', fill: 'rgba(245,183,0,.10)' }); el(s, 'path', { d: 'M' + pts.map(o => `${X(o.i)} ${Y(o.v)}`).join(' L'), fill: 'none', stroke: '#efece4', 'stroke-width': 2 }); }
+  for (const o of pts) { const on = L[o.i].id === st.sid; el(s, 'circle', { cx: X(o.i), cy: Y(o.v), r: on ? 6 : 3.5, fill: on ? '#fff' : '#efece4', stroke: '#131316', 'stroke-width': 1.5 }); if (on || pts.length === 1) el(s, 'text', { x: X(o.i), y: Y(o.v) - 10, 'text-anchor': 'middle', style: 'fill:#efece4;font-weight:700' }, f1(o.v)); }
+  L.forEach((S, i) => { const h = el(s, 'rect', { x: X(i) - (Rx - Lx) / n / 2, y: T, width: (Rx - Lx) / n, height: B - T + 28, fill: 'transparent', style: 'cursor:pointer' }); h.onclick = () => openPen(S.id); });
+  $('trendLeg').innerHTML = `<span><i style="background:#efece4"></i>${st.pt === 'all' ? 'All pitches' : TYPE_NAME[st.pt]}</span><span>┄ 50 line</span>`;
+}
+function drawPenLog(L, SA) {
+  let h = '<thead><tr><th class="l">Bullpen</th><th>Pitches</th><th>Scored</th><th>Command</th><th>Miss</th><th>One ball</th></tr></thead><tbody>';
+  for (const S of L) { const Q = filt(S.pitches), X = stats(Q, st.layer);
+    h += `<tr data-id="${esc(S.id)}" class="${st.sid === S.id ? 'sel' : ''}"><td class="l">${esc(fmtDate(S.date))}</td><td>${Q.length}</td><td>${X ? X.n : 0}</td><td>${X ? `<span class="chip" style="background:${chipBg(X.score)}">${f1(X.score)}</span>` : '–'}</td><td>${X ? f1(X.med) + '"' : '–'}</td><td>${pct(within(Q, ONE_BALL))}</td></tr>`; }
+  if (SA) h += `<tr style="font-weight:700"><td class="l">All bullpens</td><td>${SA.total}</td><td>${SA.n}</td><td><span class="chip" style="background:${chipBg(SA.score)}">${f1(SA.score)}</span></td><td>${f1(SA.med)}"</td><td>${pct(within(filt(allP()), ONE_BALL))}</td></tr>`;
+  $('plog').innerHTML = h + '</tbody>';
+  $('plog').querySelectorAll('tbody tr[data-id]').forEach(r => r.onclick = () => openPen(r.dataset.id));
+}
+function openPen(id) { st.sid = id; st.sel = null; st.edit = null; st.tab = 'read'; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+// ---------- selected pitch, video, target on the picture ----------
+function select(p) { st.sel = p; st.edit = null; stopCal(); if (p && st.tab !== 'pitches') st.tab = 'pitches'; render(); if (p) { $('selCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); seek(p); } }
+let stopAt = null, mark = { on: false, list: [], i: 0 }, cal = { on: false, taps: [] };
+function seek(p) { const v = $('player'); if (v.hidden || p.vt == null || mark.on) return; v.currentTime = Math.max(0, p.vt - 3); stopAt = p.vt + 1.5; v.play().catch(() => {}); }
+$('player').addEventListener('timeupdate', () => { const v = $('player'); if (stopAt != null && v.currentTime >= stopAt) { v.pause(); stopAt = null; } });
+function drawSel() {
+  const p = st.sel, S = p ? p.S : pen(), v = $('player'), url = S && VID[S.id];
+  if (url) { if (v.getAttribute('src') !== url) { v.src = url; v.load(); } v.hidden = false; $('slot').hidden = true; } else { v.hidden = true; v.removeAttribute('src'); $('slot').hidden = false; }
+  $('vidTools').hidden = !url; $('selTools').hidden = !p;
+  $('markHere').disabled = !p; $('markBtn').textContent = mark.on ? 'Stop marking' : 'Mark pitch times'; $('calBtn').textContent = cal.on ? 'Cancel' : S && S.cal ? 'Recalibrate camera' : 'Calibrate camera';
+  $('setT').className = 'btn' + (st.edit === 't' ? ' on' : ''); $('setA').className = 'btn' + (st.edit === 'a' ? ' on' : '');
+  $('selType').innerHTML = TYPES.map(t => `<option value="${t}"${p && p.type === t ? ' selected' : ''}>${TYPE_NAME[t]}</option>`).join('');
+  const marked = S ? S.pitches.filter(q => q.vt != null).length : 0;
+  $('vidNote').textContent = mark.on ? `Marking: press Space (or tap This pitch is here) each time the ball is caught. Next up: pitch ${mark.list[mark.i] ? mark.list[mark.i].seq : '–'}. ${marked} marked.` : cal.on ? (cal.taps.length === 0 ? 'Calibrate, tap 1 of 2: the FIRST-BASE edge of home plate (the left edge from behind the mound).' : 'Calibrate, tap 2 of 2: the THIRD-BASE edge of home plate.') : url ? `${marked} of ${S.pitches.length} pitches tied to the video.${S.cal ? ' Ring = target, dot = where it crossed the plate (approximate: one camera, scaled from the plate’s width).' : ' Calibrate the camera to draw the target on the picture.'}` : '';
+  if (!p) { $('selHint').textContent = 'tap any dot or row'; $('selCap').textContent = 'No pitch selected'; $('kv').innerHTML = ''; drawOverlay(); return; }
+  $('selHint').textContent = fmtDate(p.S.date);
+  $('selCap').textContent = `Pitch ${p.seq}, ${TYPE_NAME[p.type] || p.type}`;
+  const row = (a, b) => `<span>${a}</span><span>${b}</span>`, right = (p.S.throws || 'R') !== 'L';
+  $('kv').innerHTML = LAYERS.map(l => row('vs ' + LAYER_NAME[l].toLowerCase(), p.m[l] ? `${f1(p.d[l])}" ${dirWord(p.m[l], right)} · score ${f1(p.s[l])}` : !p.t ? 'no target' : !p.a ? 'no plate location' : `needs ${HABIT_MIN} scored pitches of this type`)).join('')
+    + row('Target', p.t ? `${f1(p.t[0] * 12)}" across, ${f1(p.t[1] * 12)}" up` : '–') + row('Crossed the plate', p.a ? `${f1(p.a[0] * 12)}" across, ${f1(p.a[1] * 12)}" up · ${srcWord(p)}` : '–') + (p.note ? row('Note', esc(p.note)) : '');
+  drawOverlay();
+}
+// Where the picture sits inside the player box (letterboxing), as fractions.
+function contentRect() { const v = $('player'), bw = v.clientWidth, bh = v.clientHeight; if (!v.videoWidth || !bw) return { x: 0, y: 0, w: 1, h: 1 }; const s = Math.min(bw / v.videoWidth, bh / v.videoHeight), w = v.videoWidth * s / bw, h = v.videoHeight * s / bh; return { x: (1 - w) / 2, y: (1 - h) / 2, w, h }; }
+function drawOverlay() {
+  const s = $('overlay'); s.innerHTML = ''; const p = st.sel, S = p ? p.S : pen(), v = $('player'); if (v.hidden || !S) return;
+  const W = 1000, H = 562, R = contentRect(), U = u => (R.x + u * R.w) * W, V = y => (R.y + y * R.h) * H, c = S.cal;
+  for (const [i, t] of cal.taps.entries()) { el(s, 'circle', { cx: U(t[0]), cy: V(t[1]), r: 6, fill: 'var(--gold)', stroke: '#0b0b0d' }); el(s, 'text', { x: U(t[0]) + 9, y: V(t[1]) + 4, style: 'fill:#fff;font-size:14px;font-weight:700' }, String(i + 1)); }
+  if (!c || cal.on || !p) return;
+  const pr = xz => [U(c.u0 + c.ax * xz[0]), V(c.v0 - c.az * xz[1])], r = Math.max(10, 0.4 * Math.abs(c.ax) * R.w * W);
+  if (p.t && p.a) { const a = pr(p.t), b = pr(p.a); el(s, 'line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: col(p.type), 'stroke-width': 2, opacity: .8 }); }
+  if (p.t) { const a = pr(p.t); el(s, 'circle', { cx: a[0], cy: a[1], r, fill: 'none', stroke: 'var(--gold)', 'stroke-width': 3, 'stroke-dasharray': '6 4' }); }
+  if (p.a) { const b = pr(p.a); el(s, 'circle', { cx: b[0], cy: b[1], r: Math.max(4, r * .35), fill: col(p.type), stroke: '#0b0b0d', 'stroke-width': 1.5 }); }
+}
+function stopCal() { cal = { on: false, taps: [] }; $('video').classList.remove('cal'); }
+$('calBtn').onclick = () => { if (cal.on) stopCal(); else { $('player').pause(); cal = { on: true, taps: [] }; $('video').classList.add('cal'); } drawSel(); };
+$('overlay').addEventListener('click', ev => {
+  if (!cal.on) return; const S = st.sel ? st.sel.S : pen(); if (!S) return;
+  const b = $('overlay').getBoundingClientRect(), R = contentRect(), v = $('player');
+  cal.taps.push([((ev.clientX - b.left) / b.width - R.x) / R.w, ((ev.clientY - b.top) / b.height - R.y) / R.h]);
+  if (cal.taps.length < 2) return drawSel();
+  // Two taps on the plate's edges give the sideways scale and the ground line. The up-and-down scale is the same
+  // scale in pixels (the picture is square-pixelled), which holds for a camera near plate height looking level.
+  const [B1, B3] = cal.taps, ax = (B1[0] - B3[0]) / 1.417, aspect = (v.videoWidth || 16) / (v.videoHeight || 9);
+  if (Math.abs(ax) < 1e-4) { cal.taps = []; $('vidNote').textContent = 'Those two taps sit on one spot. Tap the two edges of the plate again.'; return; }
+  S.cal = { u0: (B1[0] + B3[0]) / 2, ax, v0: (B1[1] + B3[1]) / 2, az: Math.abs(ax) * aspect }; stopCal(); save(); drawSel();
+});
+$('player').addEventListener('loadedmetadata', drawOverlay); window.addEventListener('resize', drawOverlay);
+// Marking: one press at each catch, in pitch order, starting from the selected pitch or the first one without a time.
+function startMark() { const S = st.sel ? st.sel.S : pen(); if (!S) return; const from = st.sel ? S.pitches.indexOf(st.sel) : Math.max(0, S.pitches.findIndex(p => p.vt == null)); mark = { on: true, list: S.pitches.slice(from), i: 0 }; stopAt = null; $('player').play().catch(() => {}); drawSel(); }
+function stopMark() { mark = { on: false, list: [], i: 0 }; save(); render(); }
+function markNow() { if (!mark.on) return; const p = mark.list[mark.i]; if (!p) return stopMark(); p.vt = +$('player').currentTime.toFixed(2); mark.i++; if (mark.i >= mark.list.length) stopMark(); else drawSel(); }
+$('markBtn').onclick = () => mark.on ? stopMark() : startMark();
+$('markHere').onclick = () => { if (mark.on) return markNow(); if (st.sel) { st.sel.vt = +$('player').currentTime.toFixed(2); save(); drawSel(); } };
+document.addEventListener('keydown', ev => { if (/INPUT|SELECT|TEXTAREA/.test(ev.target.tagName)) return; if (mark.on && ev.code === 'Space') { ev.preventDefault(); markNow(); } else if (ev.key === 'Escape') { if (mark.on) stopMark(); if (cal.on) { stopCal(); drawSel(); } if (st.edit) { st.edit = null; render(); } } });
+
+// ---------- pitch tools ----------
+$('setT').onclick = () => { st.edit = st.edit === 't' ? null : 't'; render(); $('chart').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+$('setA').onclick = () => { st.edit = st.edit === 'a' ? null : 'a'; render(); $('chart').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+$('selType').onchange = e => { if (st.sel) { st.sel.type = e.target.value; save(); render(); } };
+$('delPitch').onclick = () => { const p = st.sel; if (!p || !confirm(`Delete pitch ${p.seq}?`)) return; p.S.pitches = p.S.pitches.filter(q => q !== p); st.sel = null; save(); render(); };
+$('addPitch').onclick = () => { const S = pen(); if (!S) return; const p = { seq: S.pitches.reduce((m, q) => Math.max(m, q.seq), 0) + 1, type: st.pt === 'all' ? 'FB' : st.pt }; S.pitches.push(p); p.S = S; st.sel = p; st.edit = 't'; st.view = 'zone'; save(); render(); };
+
+// ---------- header and setup wiring ----------
+$('pitcherSel').onchange = e => { st.pitcher = e.target.value; st.sid = 'all'; st.pt = 'all'; st.sel = null; render(); };
+$('penSel').onchange = e => { st.sid = e.target.value; st.sel = null; render(); };
+$('prev').onclick = () => { const L = pens(), i = L.findIndex(S => S.id === st.sid); if (i > 0) { st.sid = L[i - 1].id; st.sel = null; render(); } };
+$('next').onclick = () => { const L = pens(), i = L.findIndex(S => S.id === st.sid); if (i >= 0 && i < L.length - 1) { st.sid = L[i + 1].id; st.sel = null; render(); } };
+$('vMiss').onclick = () => { st.view = 'miss'; st.edit = null; render(); };
+$('vZone').onclick = () => { st.view = 'zone'; render(); };
+function pick(accept, fn, asUrl) { const f = $('file'); f.value = ''; f.accept = accept; f.onchange = () => { const file = f.files[0]; if (!file) return; if (asUrl) return fn(file); file.text().then(fn).catch(e => say('Could not read that file: ' + e.message)); }; f.click(); }
+$('impTargets').onclick = () => pick('.csv,text/csv', importTargets);
+$('impRadar').onclick = () => pick('.csv,text/csv', importRadar);
+$('impVideo').onclick = () => pick('video/*', file => { const S = pen(); if (!S) return; if (VID[S.id]) URL.revokeObjectURL(VID[S.id]); VID[S.id] = URL.createObjectURL(file); S.vname = file.name; save(); st.tab = 'pitches'; render(); }, true);
+$('sample').onclick = sampleData;
+$('newPen').onclick = () => { $('newPenForm').hidden = false; $('npDate').value = new Date().toLocaleDateString('en-CA'); $('npName').value = st.pitcher && st.pitcher !== 'Sample Pitcher' ? st.pitcher : ''; $('npName').focus(); };
+$('npCancel').onclick = () => { $('newPenForm').hidden = true; };
+$('npGo').onclick = () => { const name = $('npName').value.trim(), date = $('npDate').value; if (!name || !date) return say('A bullpen needs a pitcher and a date.'); const S = makePen(name, $('npHand').value, date); st.pitcher = name; st.sid = S.id; $('newPenForm').hidden = true; st.tab = 'pitches'; st.view = 'zone'; done('Bullpen started. Use + Add pitch on the Pitches tab, then tap the target and where it went.'); };
+$('anchor').onchange = e => { const v = +e.target.value; if (v >= 1) { DB.anchor = v; save(); render(); } };
+function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+$('expJson').onclick = () => download(`nb-bullpens-${new Date().toLocaleDateString('en-CA')}.json`, JSON.stringify(pack()), 'application/json');
+$('impJson').onclick = () => pick('.json,application/json', text => { let d; try { d = JSON.parse(text); } catch (e) { return say('That file is not a saved bullpen file.'); } if (!d || !Array.isArray(d.sessions)) return say('That file is not a saved bullpen file.'); let n = 0; for (const S of d.sessions) { if (!S || !S.id || !Array.isArray(S.pitches)) continue; DB.sessions = DB.sessions.filter(x => x.id !== S.id); DB.sessions.push(S); n++; } if (d.anchor >= 1) DB.anchor = d.anchor; done(`Loaded ${n} bullpens from the file. Bullpens with the same id were replaced.`); });
+$('expCsv').onclick = () => { scoreAll(); const q = v => v == null ? '' : /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v, r1 = v => v == null ? '' : +v.toFixed(1);
+  const lines = ['pitcher,throws,date,pitch_seq,type,target_x_in,target_z_in,actual_x_in,actual_z_in,location_from,miss_in,miss_x_in,miss_z_in,score,video_time_s,note'];
+  for (const S of DB.sessions) for (const p of S.pitches) lines.push([S.pitcher, S.throws, S.date, p.seq, p.type, p.t && r1(p.t[0] * 12), p.t && r1(p.t[1] * 12), p.a && r1(p.a[0] * 12), p.a && r1(p.a[1] * 12), p.a ? p.src || 'hand' : '', r1(p.d.glove), p.m.glove && r1(p.m.glove[0]), p.m.glove && r1(p.m.glove[1]), r1(p.s.glove), p.vt, p.note].map(q).join(','));
+  download(`nb-bullpen-pitches-${new Date().toLocaleDateString('en-CA')}.csv`, lines.join('\n') + '\n', 'text/csv'); };
+$('delPen').onclick = () => { const S = pen(); if (!S || !confirm(`Delete the ${fmtDate(S.date)} bullpen for ${S.pitcher} from this browser? This cannot be undone here.`)) return; DB.sessions = DB.sessions.filter(x => x !== S); st.sid = 'all'; done('Bullpen deleted.'); };
+
+// ---------- live radar feed ----------
+// The radar-feed edge function stores each event the vendor pushes; this page (coach signed in to the app on this
+// origin) reads new rows every second and a half and drops each pitch into the selected bullpen.
+const cfg = window.NBB_CONFIG || {}, SIM = new URLSearchParams(location.search).has('sim');
+let sbc = null, liveState = 'checking';
+let live = { on: false, sid: null, since: null, seen: new Set(), meta: {}, timer: null, n: 0, last: null, err: '' };
+(async () => {
+  if (!(cfg.supabaseUrl && cfg.supabaseAnonKey && window.supabase && window.supabase.createClient)) { liveState = 'no backend'; return drawLive(); }
+  try {
+    sbc = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true } });
+    const s = (await sbc.auth.getSession()).data.session;
+    if (!s) liveState = 'signed out';
+    else { const pr = await sbc.from('profiles').select('role').eq('user_id', s.user.id).maybeSingle(); liveState = pr.data && pr.data.role === 'coach' ? 'ready' : 'not coach'; }
+  } catch (e) { liveState = 'error'; }
+  drawLive();
+})();
+// One ball message -> [x, z] in feet, plus = first-base side. The feed's 50-foot plane (NineP X0 y) says whether it
+// is in metres (15.24) or feet (50). The side axis follows the same switch as the radar file.
+function ballXZ(d) {
+  const P = d && d.Pitch, L = P && P.Location; if (!d || d.Kind !== 'Pitch' || !L || L.Side == null || L.Height == null) return null;
+  const X0 = P.NineP && P.NineP.X0, y0 = X0 ? (Array.isArray(X0) ? X0[1] : X0.Y) : null, u = $('liveUnit').value;
+  const k = u === 'ft' || (u === 'auto' && y0 != null && y0 > 30) ? 1 : 3.28084, flip = $('tmFlip').value !== 'keep';
+  live.k = k;
+  return [+((flip ? -L.Side : L.Side) * k).toFixed(3), +(L.Height * k).toFixed(3)];
+}
+// A target set in the radar's own app ("pitch intent") rides along in the play metadata. The published description
+// names the idea but not the exact field layout, so look for any block whose name says intent and carries a side
+// and a height. Same units and side axis as the ball.
+function findIntent(o, depth = 0) {
+  if (!o || typeof o !== 'object' || depth > 5) return null;
+  const pick = (q, re) => { const k = Object.keys(q).find(k => re.test(k)); return k && typeof q[k] === 'number' ? q[k] : null; };
+  for (const k of Object.keys(o)) {
+    if (/intent/i.test(k) && o[k] && typeof o[k] === 'object') { const s = pick(o[k], /side/i), h = pick(o[k], /height/i); if (s != null && h != null) return [s, h]; }
+  }
+  const s = pick(o, /intent.*side/i), h = pick(o, /intent.*height/i); if (s != null && h != null) return [s, h];
+  for (const k of Object.keys(o)) { const r = findIntent(o[k], depth + 1); if (r) return r; }
+  return null;
+}
+function applyMeta(p, d) {
+  const t = d.PitchTag && RADAR_TYPE[String(d.PitchTag.TaggedPitchType || '').toLowerCase().replace(/[^a-z]/g, '')]; if (t && !p.t) p.type = t;
+  const it = findIntent(d);
+  if (it && !p.t) { const flip = $('tmFlip').value !== 'keep'; p.t = [+((flip ? -it[0] : it[0]) * live.k).toFixed(3), +(it[1] * live.k).toFixed(3)]; p.tsrc = 'radar'; }
+}
+function ingest(rows) {
+  const S = DB.sessions.find(x => x.id === live.sid); if (!S) return;
+  let got = null;
+  for (const r of rows) {
+    if (live.seen.has(r.event_id)) continue; live.seen.add(r.event_id);
+    const d = r.payload || {};
+    if (r.kind === 'meta' && d.PlayId) { const p = S.pitches.find(q => q.play === d.PlayId); if (p) { applyMeta(p, d); got = got || p; } else live.meta[d.PlayId] = d; continue; }
+    if (r.kind !== 'ball') continue;
+    const xz = ballXZ(d); if (!xz || (d.PlayId && S.pitches.some(q => q.play === d.PlayId))) continue;
+    // The pitch waiting for a location is the last one, if a target was set ahead of the throw; otherwise a new one.
+    let p = S.pitches[S.pitches.length - 1];
+    if (!p || p.a || p.play) { p = { seq: S.pitches.reduce((m, q) => Math.max(m, q.seq), 0) + 1, type: p ? p.type : 'FB' }; S.pitches.push(p); }
+    p.a = xz; p.src = 'live'; p.play = d.PlayId || r.event_id; p.S = S;
+    if (live.meta[p.play]) { applyMeta(p, live.meta[p.play]); delete live.meta[p.play]; }
+    live.n++; got = p;
+  }
+  if (got) { live.last = got; st.sel = got; st.edit = null; save(); render(); }
+}
+async function poll() {
+  if (!live.on) return;
+  try {
+    const r = await sbc.from('execution_feed_events').select('event_id,kind,play_id,payload,received_at').gte('received_at', live.since).order('received_at').limit(200);
+    if (r.error) throw new Error(r.error.message);
+    live.err = ''; if (r.data.length) { live.since = r.data[r.data.length - 1].received_at; ingest(r.data); }
+  } catch (e) { live.err = e.message; }
+  drawLive(); if (live.on) live.timer = setTimeout(poll, 1500);
+}
+async function goLive() {
+  const S = pen(); if (!S) return say('Pick one bullpen at the top (or start a new one) before going live.');
+  live = { on: true, sid: S.id, since: null, seen: new Set(), meta: {}, timer: null, n: 0, last: null, err: '', k: $('liveUnit').value === 'ft' ? 1 : 3.28084 };
+  if (sbc && liveState === 'ready') {
+    // Start from the newest event already stored, by the server's clock, so only pitches thrown from now on come in.
+    const r = await sbc.from('execution_feed_events').select('event_id,received_at').order('received_at', { ascending: false }).limit(1);
+    if (r.error) { live.on = false; return say('The live feed table could not be read: ' + r.error.message); }
+    if (r.data.length) { live.since = r.data[0].received_at; live.seen.add(r.data[0].event_id); } else live.since = '1970-01-01T00:00:00Z';
+    poll();
+  }
+  st.tab = 'pitches'; st.view = 'zone'; render();
+}
+function stopLive() { clearTimeout(live.timer); live.on = false; render(); }
+function simPitch() {
+  const S = DB.sessions.find(x => x.id === live.sid); if (!S) return;
+  const w = S.pitches[S.pitches.length - 1], t = w && !w.a && w.t ? w.t : [0, 2.5], g = () => (Math.random() + Math.random() + Math.random() - 1.5) * 0.6;
+  const x = t[0] + g(), z = t[1] + g(), flip = $('tmFlip').value !== 'keep', id = 'sim-' + Date.now();
+  const ev = [{ event_id: id, kind: 'ball', payload: { Kind: 'Pitch', PlayId: id, Pitch: { Location: { Side: (flip ? -x : x) / 3.28084, Height: z / 3.28084 }, NineP: { X0: [0.7, 15.24, 1.7] } } } }];
+  // With no target waiting on the page, pretend one was set in the radar's app (the field layout here is a guess).
+  if (!(w && !w.a && w.t)) ev.push({ event_id: id + '-m', kind: 'meta', payload: { PlayId: id, PitchIntent: { Side: (flip ? -t[0] : t[0]) / 3.28084, Height: t[1] / 3.28084 } } });
+  ingest(ev);
+  drawLive();
+}
+function drawLive() {
+  const ok = liveState === 'ready' || SIM, S = DB.sessions.find(x => x.id === live.sid);
+  $('liveBtn').textContent = live.on ? 'Stop live' : 'Go live'; $('liveBtn').disabled = !ok && !live.on; $('simBtn').hidden = !(SIM && live.on);
+  $('liveNote').textContent = { checking: 'Checking the sign-in…', 'no backend': 'The app’s backend is not set up on this copy of the page, so the live feed is off. The radar file in step 2 still works.', 'signed out': 'Sign in to the app as a coach in this browser, then reload this page, to use the live feed.', 'not coach': 'The live feed is for coach accounts.', error: 'Could not reach the app’s backend.', ready: 'Signed in as a coach: ready to go live.' }[liveState] + (SIM ? ' Simulation is on (?sim in the address): Simulate a pitch stands in for the radar.' : '');
+  const b = $('liveBar'); b.hidden = !live.on;
+  if (live.on) { const p = live.last, right = S ? S.throws !== 'L' : true;
+    b.innerHTML = `<b style="color:var(--gold)">LIVE</b> · ${esc(S ? S.pitcher : '')} · ${live.n} pitch${live.n === 1 ? '' : 'es'} received` + (p ? ` · last: #${p.seq} ${TYPE_NAME[p.type] || esc(p.type)}${p.m && p.m.glove ? ` <b>${f1(p.d.glove)}"</b> ${dirWord(p.m.glove, right)} · score <b>${f1(p.s.glove)}</b>` : ' (no target set)'}` : ' · waiting for the first pitch') + (live.err ? `<br><span style="color:var(--red)">Feed problem: ${esc(live.err)}</span>` : ''); }
+}
+$('liveBtn').onclick = () => live.on ? stopLive() : goLive();
+$('simBtn').onclick = simPitch;
+
+st.pitcher = pitchers()[0] || null;
+render();
+</script>
+</body>
+</html>

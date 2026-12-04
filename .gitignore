@@ -9,3 +9,10 @@ android/local.properties
 android/.idea/
 *.log
 .DS_Store
+
+# Execution Lab: plan rules, internal pitch data and internal reports stay local
+private/
+.claude/
+
+# Execution Lab: clip maps carry provider video URLs; local only
+www/lab/execution/data/*-clips.json

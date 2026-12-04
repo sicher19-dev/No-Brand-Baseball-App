@@ -3,6 +3,7 @@
 #
 # Secrets: SUPABASE_ACCESS_TOKEN (supabase.com -> Account -> Access Tokens), SUPABASE_SERVICE_ROLE_KEY (already set).
 # For push: APNS_KEY_ID, APNS_KEY_CONTENT (the APNs .p8, base64 or raw text), APPLE_TEAM_ID (already set).
+# For the live radar feed (Execution Lab bullpens): RADAR_FEED_KEY, a long random string (docs/execution-lab/BULLPEN.md).
 # Without the APNs secrets the schema still applies and the function deploys; it just reports "APNs not configured".
 name: Supabase - deploy
 
@@ -43,8 +44,14 @@ jobs:
       - name: Deploy push function
         run: npx --yes supabase@2 functions deploy push --project-ref "$SUPABASE_PROJECT_REF" --no-verify-jwt
 
+      # Live radar feed receiver for Execution Lab bullpens. The vendor cannot send a Supabase token, so no JWT check:
+      # the key in the URL (RADAR_FEED_KEY) is the gate, and with it unset the function refuses everything.
+      - name: Deploy radar-feed function
+        run: npx --yes supabase@2 functions deploy radar-feed --project-ref "$SUPABASE_PROJECT_REF" --no-verify-jwt
+
       - name: Function secrets and webhook trigger
         env:
+          RADAR_FEED_KEY: ${{ secrets.RADAR_FEED_KEY }}
           SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           APNS_KEY_ID: ${{ secrets.APNS_KEY_ID }}
           APNS_KEY_CONTENT: ${{ secrets.APNS_KEY_CONTENT }}
@@ -64,6 +71,12 @@ jobs:
             echo "APNs key present: push will send."
           else
             echo "::warning::APNS_KEY_ID / APNS_KEY_CONTENT not set yet: function deployed, but it cannot send until they are."
+          fi
+          if [ -n "$RADAR_FEED_KEY" ]; then
+            ARGS+=(RADAR_FEED_KEY="$RADAR_FEED_KEY")
+            echo "Radar feed key present: the live feed receiver will accept events."
+          else
+            echo "::warning::RADAR_FEED_KEY not set yet: radar-feed deployed, but it refuses every request until it is."
           fi
           npx --yes supabase@2 secrets set --project-ref "$SUPABASE_PROJECT_REF" "${ARGS[@]}"
           PUSH_SECRET="$PUSH_SECRET" node tools/supabase_sql.mjs supabase/push_webhook.sql
