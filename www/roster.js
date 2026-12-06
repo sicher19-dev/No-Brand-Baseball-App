@@ -1,5 +1,5 @@
 window.NBB_ROSTER = {
-  "updated": "2026-12-02",
+  "updated": "2026-12-06",
   "push": true,
   "coachTools": [
     {
@@ -958,6 +958,13 @@ window.NBB_ROSTER = {
           "title": "Offseason Bullpen Plan 2026-27",
           "updated": "2026-11-06",
           "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pens/index.html#volchko"
+        },
+        {
+          "id": "volchko-postpen-2026-12-01",
+          "kind": "pen",
+          "title": "Post-Pen Card - Dec 1",
+          "updated": "2026-12-01",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pdfview.html?f=docs%2Fvolchko%2Fpost-pen-2026-12-01.pdf&t=Post-Pen%20Card%20-%20Dec%201"
         },
         {
           "id": "volchko-program",
