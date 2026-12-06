@@ -960,6 +960,13 @@ window.NBB_ROSTER = {
           "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pens/index.html#volchko"
         },
         {
+          "id": "volchko-postpen-2026-12-05",
+          "kind": "pen",
+          "title": "Post-Pen Card - Dec 5",
+          "updated": "2026-12-05",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pdfview.html?f=docs%2Fvolchko%2Fpost-pen-2026-12-05.pdf&t=Post-Pen%20Card%20-%20Dec%205"
+        },
+        {
           "id": "volchko-postpen-2026-12-01",
           "kind": "pen",
           "title": "Post-Pen Card - Dec 1",
