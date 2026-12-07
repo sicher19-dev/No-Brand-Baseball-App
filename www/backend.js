@@ -149,6 +149,52 @@ window.NBB_BACKEND = (function () {
     return r.data;
   }
 
+  // ---------- throwing programs (PDF a coach uploads for one pitcher) ----------
+  var PROGRAM_BUCKET = 'programs';
+  var PROGRAM_MAX_MB = 25;
+  async function listPrograms(pitcherId) {
+    var c = sb();
+    var r = await c.from('programs').select('*').eq('pitcher_id', pitcherId).order('created_at', { ascending: false });
+    if (r.error) fail(r.error);
+    return r.data || [];
+  }
+  async function uploadProgram(p, file, title, byName) {
+    var c = sb(); if (!c) fail('The backend is not set up yet.');
+    title = String(title || '').trim();
+    if (!title) fail('Give it a title first.');
+    if (!(file.type === 'application/pdf' || /\.pdf$/i.test(file.name || ''))) fail('That file is not a PDF.');
+    if (file.size > PROGRAM_MAX_MB * 1024 * 1024) fail('That PDF is ' + Math.round(file.size / 1048576) + ' MB. Keep it under ' + PROGRAM_MAX_MB + ' MB.');
+    var stamp = new Date().toISOString().replace(/[:.]/g, '-');
+    var path = p.id + '/' + stamp + '.pdf';
+    var up = await c.storage.from(PROGRAM_BUCKET).upload(path, file, { contentType: 'application/pdf', upsert: false });
+    if (up.error) fail(up.error);
+    var s = await session();
+    var ins = await c.from('programs').insert({
+      pitcher_id: p.id, title: title.slice(0, 200), storage_path: path, size_bytes: file.size,
+      uploaded_by: s.user.id, uploaded_by_name: byName || null
+    }).select().single();
+    if (ins.error) {
+      // Do not leave a file behind that no card points to.
+      try { await c.storage.from(PROGRAM_BUCKET).remove([path]); } catch (e) {}
+      fail(ins.error);
+    }
+    return ins.data;
+  }
+  async function programUrl(path) {
+    var c = sb();
+    var r = await c.storage.from(PROGRAM_BUCKET).createSignedUrl(path, 3600);
+    if (r.error) fail(r.error);
+    return r.data.signedUrl;
+  }
+  async function deleteProgram(row) {
+    var c = sb();
+    var d = await c.from('programs').delete().eq('id', row.id).select();
+    if (d.error) fail(d.error);
+    if (!d.data || !d.data.length) fail('It could not be removed.');
+    var rm = await c.storage.from(PROGRAM_BUCKET).remove([row.storage_path]);
+    if (rm.error) console.warn('program file', rm.error.message);
+  }
+
   // ---------- messages ----------
   async function listMessages(pitcherId) {
     var c = sb();
@@ -223,6 +269,7 @@ window.NBB_BACKEND = (function () {
     signInPitcher: signInPitcher, signInPitcherWith: signInPitcherWith, signInCoach: signInCoach, signOut: signOut,
     registerDevice: registerDevice, unregisterDevice: unregisterDevice,
     listAssessments: listAssessments, uploadAssessment: uploadAssessment, videoUrl: videoUrl, reviewAssessment: reviewAssessment,
+    listPrograms: listPrograms, uploadProgram: uploadProgram, programUrl: programUrl, deleteProgram: deleteProgram, PROGRAM_MAX_MB: PROGRAM_MAX_MB,
     listMessages: listMessages, sendMessage: sendMessage, markRead: markRead, unreadForPitcher: unreadForPitcher,
     coachOverview: coachOverview, coachInbox: coachInbox, touch: touch, MAX_BYTES: MAX_BYTES, MAX_MB: MAX_MB, MAX_HINT: MAX_HINT,
     linkTypeInUrl: linkTypeInUrl, onAuthChange: onAuthChange, setPassword: setPassword, sendPasswordReset: sendPasswordReset

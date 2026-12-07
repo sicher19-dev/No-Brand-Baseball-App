@@ -133,3 +133,7 @@ textarea:focus{border-color:var(--gold)}
 #viewer-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
 .loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:13px;background:var(--bg);z-index:1}
 .chip.link{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+
+/* Throwing program upload (coach page) */
+.prog-title{margin-top:10px}
+#cp-prog-meta{margin-top:12px}

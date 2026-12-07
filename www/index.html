@@ -219,6 +219,25 @@
   <main class="home-wrap">
     <div class="chips" id="cp-chips"></div>
     <div id="cp-status" class="status" hidden></div>
+    <section class="group">
+      <div class="group-title"><span>Throwing Program</span><span class="c" id="cp-prog-count"></span></div>
+      <div class="panel">
+        <div class="panel-text">Add a throwing program PDF for <span id="cp-prog-name">the pitcher</span>. It shows up on their page right away.</div>
+        <div class="row">
+          <label class="btn-primary btn-file">Choose PDF<input type="file" accept="application/pdf,.pdf" id="cp-prog-pick" hidden></label>
+        </div>
+        <div id="cp-prog-preview" hidden>
+          <div class="meta mono" id="cp-prog-meta"></div>
+          <label class="field prog-title"><span>Title the pitcher sees</span><input id="cp-prog-title" type="text" maxlength="200" placeholder="Throwing Program, Weeks 1-4"></label>
+          <div class="row">
+            <button id="cp-prog-send" class="btn-primary" type="button">Add to pitcher's page</button>
+            <button id="cp-prog-cancel" class="btn-ghost" type="button">Cancel</button>
+          </div>
+        </div>
+        <div id="cp-prog-status" class="status" hidden></div>
+      </div>
+      <div id="cp-prog" class="list"></div>
+    </section>
     <div id="cp-reports"></div>
     <section class="group">
       <div class="group-title"><span>Assessments</span><span class="c" id="cp-assess-count"></span></div>

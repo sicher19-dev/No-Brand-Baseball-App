@@ -26,3 +26,8 @@ drop trigger if exists push_on_assessment on public.assessments;
 create trigger push_on_assessment
   after insert or update of reviewed_at, coach_note on public.assessments
   for each row execute function public.notify_push();
+
+drop trigger if exists push_on_program on public.programs;
+create trigger push_on_program
+  after insert on public.programs
+  for each row execute function public.notify_push();

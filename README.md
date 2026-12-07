@@ -79,6 +79,13 @@ PDFs for a pitcher (throwing programs, plans) go in `docs/<pitcher>/`; the Pages
 without bundling them into the phone builds.
 Coaches use Coach sign in with their username (or email) and password.
 
+### Throwing programs (coach upload)
+A coach opens a pitcher from the coach view, taps **Choose PDF** under Throwing Program, gives it a title and taps
+**Add to pitcher's page**. The card shows on that pitcher's page right away (group "Throwing Program") and he gets a push.
+**Remove** takes it off. The files sit in the private `programs` bucket (PDF only, 25 MB), one folder per pitcher:
+coaches write, a pitcher reads only his own. No roster edit and no push to `main` is needed.
+Needs the web app or a phone build made after 2026-12-07.
+
 ### Where things live
 | Thing | Where |
 |---|---|

@@ -322,3 +322,56 @@ language sql stable security definer set search_path = public as $$
   left join auth.users u on u.id = pr.user_id
   where pr.pitcher_id is not null and public.is_coach();
 $$;
+
+-- ---------------------------------------------------------------------------
+-- Throwing programs (added 2026-12-07). A coach uploads a PDF for one pitcher from that pitcher's coach
+-- page; it shows on the pitcher's own page as a card. Coaches write, a pitcher reads only his own.
+-- Private bucket, one folder per pitcher id, PDF only.
+-- ---------------------------------------------------------------------------
+create table if not exists public.programs (
+  id               uuid primary key default gen_random_uuid(),
+  pitcher_id       text not null,
+  title            text not null check (length(title) between 1 and 200),
+  storage_path     text not null,
+  size_bytes       bigint,
+  uploaded_by      uuid not null references auth.users(id) on delete cascade,
+  uploaded_by_name text,
+  created_at       timestamptz not null default now()
+);
+create index if not exists programs_pitcher_idx on public.programs (pitcher_id, created_at desc);
+
+alter table public.programs enable row level security;
+
+drop policy if exists "programs: pitcher reads own, coach reads all" on public.programs;
+create policy "programs: pitcher reads own, coach reads all" on public.programs
+  for select to authenticated using (pitcher_id = public.my_pitcher_id() or public.is_coach());
+
+drop policy if exists "programs: coach adds" on public.programs;
+create policy "programs: coach adds" on public.programs
+  for insert to authenticated with check (public.is_coach() and uploaded_by = auth.uid());
+
+drop policy if exists "programs: coach removes" on public.programs;
+create policy "programs: coach removes" on public.programs
+  for delete to authenticated using (public.is_coach());
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('programs', 'programs', false, 26214400, array['application/pdf'])
+on conflict (id) do update
+  set public = false,
+      file_size_limit = excluded.file_size_limit,
+      allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "programs bucket: coach uploads" on storage.objects;
+create policy "programs bucket: coach uploads" on storage.objects
+  for insert to authenticated
+  with check (bucket_id = 'programs' and public.is_coach());
+
+drop policy if exists "programs bucket: pitcher reads own, coach reads all" on storage.objects;
+create policy "programs bucket: pitcher reads own, coach reads all" on storage.objects
+  for select to authenticated
+  using (bucket_id = 'programs' and ((storage.foldername(name))[1] = public.my_pitcher_id() or public.is_coach()));
+
+drop policy if exists "programs bucket: coach removes" on storage.objects;
+create policy "programs bucket: coach removes" on storage.objects
+  for delete to authenticated
+  using (bucket_id = 'programs' and public.is_coach());

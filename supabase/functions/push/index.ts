@@ -1,5 +1,6 @@
 // No Brand Baseball - push notifications.
-// Called by the database trigger in supabase/push_webhook.sql on every new message and every video upload/review.
+// Called by the database trigger in supabase/push_webhook.sql on every new message, every video upload/review
+// and every throwing program a coach uploads.
 // Sends through Apple Push Notification service (token auth, no Firebase). Android devices are skipped until
 // Firebase is set up for the Play build.
 //
@@ -98,6 +99,12 @@ async function plan(p: Payload): Promise<{ note: Note; devices: { token: string;
     return {
       note: { title: `${name}: new message`, body: trim(r.body), hash: `#/coach/${encodeURIComponent(r.pitcher_id)}` },
       devices: await devicesForCoaches(),
+    };
+  }
+  if (p.table === "programs" && p.type === "INSERT") {
+    return {
+      note: { title: "New throwing program", body: trim(r.title) || "Open the app to see it.", hash: "#/home" },
+      devices: await devicesForPitcher(r.pitcher_id),
     };
   }
   if (p.table === "assessments" && p.type === "INSERT") {

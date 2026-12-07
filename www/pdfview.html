@@ -31,7 +31,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
 (function () {
-  var q = new URLSearchParams(location.search);
+  // Private files (a signed link) come in after the # so the link is never sent to the web server.
+  var q = new URLSearchParams(location.hash.length > 1 ? location.hash.slice(1) : location.search);
   var file = q.get('f') || '';
   var title = q.get('t') || '';
   if (title) document.title = title;

@@ -15,13 +15,13 @@
   var COACH_LABEL = CFG.coachLabel || 'the coaches';
 
   var KIND_LABEL = {
-    pen: 'Bullpen Plan', scout: 'Scouting Reports', reverse: 'Reverse Reports', grades: 'Pitch Grades',
+    program: 'Throwing Program', pen: 'Bullpen Plan', scout: 'Scouting Reports', reverse: 'Reverse Reports', grades: 'Pitch Grades',
     picture: 'Full Picture', execution: 'Execution', player: 'Player Report',
     zone: 'Zone Usage', lab: 'Labs & Tools', snapshot: '2026 Season Snapshot'
   };
-  var KIND_ORDER = ['pen', 'scout', 'reverse', 'grades', 'execution', 'picture', 'player', 'zone', 'snapshot', 'lab'];
+  var KIND_ORDER = ['program', 'pen', 'scout', 'reverse', 'grades', 'execution', 'picture', 'player', 'zone', 'snapshot', 'lab'];
   var KIND_ICO = {
-    pen: 'PEN', scout: 'SCT', reverse: 'REV', grades: 'GRD', picture: 'PIC', execution: 'EXE',
+    program: 'THR', pen: 'PEN', scout: 'SCT', reverse: 'REV', grades: 'GRD', picture: 'PIC', execution: 'EXE',
     player: 'PLR', zone: 'ZON', lab: 'LAB', snapshot: 'PDF'
   };
 
@@ -128,8 +128,9 @@
 
     var reports = (p.reports || []).slice();
     reports.sort(function (a, b) { return (b.updated || '').localeCompare(a.updated || ''); });
+    reports = programCards(p.id).concat(reports);
 
-    var hero = reports.filter(function (r) { return r.kind === 'scout'; })[0] || reports[0];
+    var hero = reports.filter(function (r) { return r.kind === 'scout'; })[0] || reports.filter(function (r) { return r.kind !== 'program'; })[0];
     $('hero').innerHTML = hero ?
       '<a class="hero" href="#/r/' + esc(hero.id) + '">' +
         '<div class="hero-kicker">' + (hero.kind === 'scout' ? 'Latest Scouting Report' : 'Latest Report') + '</div>' +
@@ -149,7 +150,51 @@
     $('coach-label-1').textContent = COACH_LABEL;
     $('assess-hint').textContent = B.MAX_HINT + ', under ' + B.MAX_MB + ' MB';
     $('msg-input').placeholder = 'Message ' + COACH_LABEL;
-    if (on) { loadAssessments(p); loadThread(p); }
+    if (on) { loadAssessments(p); loadThread(p); loadPrograms(p); }
+  }
+
+  // ---------- throwing programs ----------
+  // PDFs a coach uploaded for this pitcher. They live in the backend, not the roster, and show as cards
+  // next to the roster's reports. Card ids start with "prog-".
+  var programsBy = {};         // pitcher id -> rows, newest first
+  function programCards(pitcherId) {
+    return (programsBy[pitcherId] || []).map(function (r) {
+      return { id: 'prog-' + r.id, kind: 'program', title: r.title, updated: String(r.created_at || '').slice(0, 10) };
+    });
+  }
+  async function loadPrograms(p) {
+    try {
+      var rows = await B.listPrograms(p.id);
+      var changed = JSON.stringify(rows) !== JSON.stringify(programsBy[p.id] || []);
+      programsBy[p.id] = rows;
+      if (changed && session && session.kind === 'pitcher' && session.id === p.id && !views.home.hidden) paintHomeReports(p);
+    } catch (e) { console.warn('programs', e && e.message); }
+  }
+  function paintHomeReports(p) {
+    var reports = (p.reports || []).slice();
+    reports.sort(function (a, b) { return (b.updated || '').localeCompare(a.updated || ''); });
+    reports = programCards(p.id).concat(reports);
+    $('report-groups').innerHTML = reportGroupsHtml(reports, function (r) { return '#/r/' + r.id; });
+    $('empty').hidden = reports.length > 0;
+  }
+  async function openProgram(cardId, p, token) {
+    $('viewer-title').textContent = 'Throwing Program';
+    $('viewer-loading').hidden = false;
+    show('report');
+    try {
+      var id = cardId.slice(5);
+      var find = function () { return (programsBy[p.id] || []).filter(function (x) { return x.id === id; })[0]; };
+      var row = find();
+      if (!row) { programsBy[p.id] = await B.listPrograms(p.id); row = find(); }
+      if (!row) throw new Error('gone');
+      var url = await B.programUrl(row.storage_path);
+      if (token !== viewerToken) return; // the user already went somewhere else
+      showInViewer(row.title, 'pdfview.html#f=' + encodeURIComponent(url) + '&t=' + encodeURIComponent(row.title), url);
+    } catch (e) {
+      if (token !== viewerToken) return;
+      alert('That throwing program could not be opened. Check your connection and try again.');
+      location.hash = viewerBack;
+    }
   }
 
   // ---------- assessment uploader ----------
@@ -277,11 +322,14 @@
 
   // Where the viewer's Back button goes: the pitcher's home, or the coach's page for that pitcher.
   var viewerBack = '#/home';
+  var viewerToken = 0;         // bumped on every open, so a slow private link cannot land on a later screen
   function openReport(id, pitcherId) {
     var coach = !!(session && session.kind === 'coach');
     var p = coach ? pitcherById(pitcherId) : (session && session.kind === 'pitcher' && pitcherById(session.id));
     if (!p) { location.hash = coach ? '#/coach' : '#/login'; return; }
     viewerBack = coach ? '#/coach/' + encodeURIComponent(p.id) : '#/home';
+    viewerToken++;
+    if (id.indexOf('prog-') === 0) { openProgram(id, p, viewerToken); return; }
     var r = (p.reports || []).filter(function (x) { return x.id === id; })[0];
     if (!r) { location.hash = viewerBack; return; }
     showInViewer(r.title, r.url);
@@ -293,9 +341,9 @@
     viewerBack = '#/coach';
     showInViewer(t.title, t.url);
   }
-  function showInViewer(title, url) {
+  function showInViewer(title, url, extUrl) {
     $('viewer-title').textContent = title;
-    $('viewer-ext').href = url;
+    $('viewer-ext').href = extUrl || url;
     var frame = $('viewer-frame'); var loading = $('viewer-loading');
     loading.hidden = false;
     frame.onload = function () { loading.hidden = true; };
@@ -380,13 +428,22 @@
     $('cp-chips').innerHTML = [p.org, p.level, p.role, p.hand].filter(Boolean).map(function (x) { return '<span class="chip">' + esc(x) + '</span>'; }).join('');
     $('cp-record-name').textContent = p.first;
     coachRecorder.cancel();
+    if (progShownFor !== id) { progCancel(); setStatus('cp-prog-status', ''); progShownFor = id; }
+    $('cp-prog-name').textContent = p.first;
     // Everything on the pitcher's page, opened in the same viewer the pitcher uses.
     var reports = (p.reports || []).slice();
     reports.sort(function (a, b) { return (b.updated || '').localeCompare(a.updated || ''); });
     $('cp-reports').innerHTML = reports.length
       ? reportGroupsHtml(reports, function (r) { return '#/coach/' + encodeURIComponent(p.id) + '/r/' + encodeURIComponent(r.id); })
       : '<div class="panel-text muted">Nothing on ' + esc(p.first) + '\'s page yet.</div>';
+    paintCoachPrograms(p);
     setStatus('cp-status', 'Loading…', 'info');
+    try {
+      programsBy[id] = await B.listPrograms(id);
+      if (coachLoadedId === id) paintCoachPrograms(p);
+    } catch (e0) {
+      $('cp-prog').innerHTML = '<div class="panel-text muted">Could not load throwing programs: ' + esc(e0.message) + '</div>';
+    }
     try {
       var rows = await B.listAssessments(id);
       $('cp-assess-count').textContent = rows.length || '';
@@ -414,6 +471,69 @@
       setStatus('cp-status', 'Could not load: ' + e.message, 'bad');
     }
   }
+
+  // ---------- throwing programs (coach) ----------
+  var progFile = null, progShownFor = null;
+  function paintCoachPrograms(p) {
+    var rows = programsBy[p.id] || [];
+    $('cp-prog-count').textContent = rows.length || '';
+    $('cp-prog').innerHTML = rows.length ? rows.map(function (r) {
+      return '<div class="item" data-id="' + esc(r.id) + '">' +
+        '<div class="item-head"><span class="item-title">' + esc(r.title) + '</span></div>' +
+        '<div class="item-meta mono">Added ' + esc(fmtWhen(r.created_at)) + (r.uploaded_by_name ? ' by ' + esc(r.uploaded_by_name) : '') + ' · ' + esc(fmtMB(r.size_bytes)) + '</div>' +
+        '<div class="row"><a class="btn-ghost" href="#/coach/' + esc(encodeURIComponent(p.id)) + '/r/prog-' + esc(r.id) + '">Open</a>' +
+        '<button class="btn-ghost js-prog-remove" type="button">Remove</button></div>' +
+      '</div>';
+    }).join('') : '<div class="panel-text muted">No throwing program on ' + esc(p.first) + '\'s page yet.</div>';
+  }
+  function progCancel() {
+    progFile = null;
+    $('cp-prog-preview').hidden = true;
+    $('cp-prog-title').value = '';
+    $('cp-prog-pick').value = '';
+  }
+  $('cp-prog-pick').addEventListener('change', function (e) {
+    var file = e.target.files && e.target.files[0]; if (!file) return;
+    progFile = file;
+    $('cp-prog-meta').textContent = (file.name || 'PDF') + ' · ' + fmtMB(file.size);
+    if (!$('cp-prog-title').value.trim()) {
+      $('cp-prog-title').value = String(file.name || '').replace(/\.pdf$/i, '').replace(/[_]+/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+    $('cp-prog-preview').hidden = false;
+    setStatus('cp-prog-status', '');
+    if (!(file.type === 'application/pdf' || /\.pdf$/i.test(file.name || ''))) setStatus('cp-prog-status', 'That file is not a PDF.', 'bad');
+    else if (file.size > B.PROGRAM_MAX_MB * 1048576) setStatus('cp-prog-status', 'This PDF is ' + fmtMB(file.size) + '. Keep it under ' + B.PROGRAM_MAX_MB + ' MB.', 'bad');
+  });
+  $('cp-prog-cancel').addEventListener('click', function () { progCancel(); setStatus('cp-prog-status', ''); });
+  $('cp-prog-send').addEventListener('click', async function () {
+    var p = coachLoadedId && pitcherById(coachLoadedId); if (!p || !progFile) return;
+    var btn = $('cp-prog-send'), label = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Uploading…';
+    setStatus('cp-prog-status', 'Uploading. Keep the app open until it finishes.', 'info');
+    try {
+      await B.uploadProgram(p, progFile, $('cp-prog-title').value, (session && session.name) || 'Coach');
+      progCancel();
+      setStatus('cp-prog-status', 'Added to ' + p.first + '\'s page.', 'good');
+      programsBy[p.id] = await B.listPrograms(p.id);
+      if (coachLoadedId === p.id) paintCoachPrograms(p);
+    } catch (e) {
+      setStatus('cp-prog-status', 'Upload failed: ' + e.message, 'bad');
+    }
+    btn.disabled = false; btn.textContent = label;
+  });
+  $('cp-prog').addEventListener('click', async function (e) {
+    if (!e.target.classList.contains('js-prog-remove')) return;
+    var item = e.target.closest('.item'); var p = coachLoadedId && pitcherById(coachLoadedId); if (!item || !p) return;
+    var row = (programsBy[p.id] || []).filter(function (x) { return x.id === item.getAttribute('data-id'); })[0]; if (!row) return;
+    if (!confirm('Remove "' + row.title + '" from ' + p.first + '\'s page? This cannot be undone.')) return;
+    e.target.disabled = true;
+    try {
+      await B.deleteProgram(row);
+      setStatus('cp-prog-status', 'Removed from ' + p.first + '\'s page.', 'good');
+      programsBy[p.id] = await B.listPrograms(p.id);
+      if (coachLoadedId === p.id) paintCoachPrograms(p);
+    } catch (err) { alert('Could not remove it: ' + err.message); e.target.disabled = false; }
+  });
 
   $('cp-assess').addEventListener('click', async function (e) {
     var item = e.target.closest('.item'); if (!item) return;
@@ -456,6 +576,7 @@
   // =====================================================================
   function route() {
     var h = location.hash || '';
+    viewerToken++;
     if (!session) loadSession();
     if (session && session.kind === 'pitcher' && !pitcherById(session.id)) clearSession();
 
@@ -733,7 +854,7 @@
     if (document.visibilityState !== 'visible' || !session) return;
     if (session.kind === 'pitcher' && !views.home.hidden) {
       refreshRoster().then(function (changed) { if (changed) renderHome(pitcherById(session.id)); });
-      if (session.backend) { var p = pitcherById(session.id); if (p) { loadAssessments(p); loadThread(p); } }
+      if (session.backend) { var p = pitcherById(session.id); if (p) { loadAssessments(p); loadThread(p); loadPrograms(p); } }
     } else if (session.kind === 'coach') {
       if (!views.coach.hidden) renderCoach();
       if (!views.coachPitcher.hidden && coachLoadedId) renderCoachPitcher(coachLoadedId);
