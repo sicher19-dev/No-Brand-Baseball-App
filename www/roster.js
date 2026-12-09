@@ -1,5 +1,5 @@
 window.NBB_ROSTER = {
-  "updated": "2026-12-06",
+  "updated": "2026-12-09",
   "push": true,
   "coachTools": [
     {
@@ -1205,6 +1205,38 @@ window.NBB_ROSTER = {
         },
         {
           "id": "mozzicato-grips",
+          "kind": "lab",
+          "title": "Pitch Grip Library",
+          "updated": "2026-09-07",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-Pitch-Grip-Library/"
+        }
+      ]
+    },
+    {
+      "id": "panzini",
+      "first": "Shane",
+      "last": "Panzini",
+      "org": "Royals",
+      "level": "MiLB",
+      "role": "Swingman",
+      "hand": "RHP",
+      "reports": [
+        {
+          "id": "panzini-pen",
+          "kind": "pen",
+          "title": "Offseason Bullpen Plan 2026-27",
+          "updated": "2026-12-09",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pens/index.html#panzini"
+        },
+        {
+          "id": "panzini-snapshot-page",
+          "kind": "picture",
+          "title": "2026 Snapshot (interactive)",
+          "updated": "2026-12-09",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/docs/panzini/snapshot-2026.html"
+        },
+        {
+          "id": "panzini-grips",
           "kind": "lab",
           "title": "Pitch Grip Library",
           "updated": "2026-09-07",
