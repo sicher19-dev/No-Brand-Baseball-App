@@ -131,12 +131,12 @@ create policy "messages: mark read" on public.messages
 -- ---------------------------------------------------------------------------
 -- Storage: private bucket, one folder per pitcher id.
 -- NOTE: the bucket limit below must not exceed the project's global upload limit
--- (Free plan: 50 MB. Pro plan: raise it under Storage -> Settings, then set 524288000 here
--- and maxVideoMB: 500 in www/config.js, and re-run this file).
+-- (Pro plan, 200 MB. To change it: raise it under Storage -> Settings, then set the byte count here
+-- and maxVideoMB in www/config.js to match, and re-run this file).
 -- ---------------------------------------------------------------------------
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values (
-  'assessments', 'assessments', false, 52428800,
+  'assessments', 'assessments', false, 209715200,
   array['video/mp4', 'video/quicktime', 'video/webm', 'video/x-m4v', 'video/3gpp', 'video/x-matroska']
 )
 on conflict (id) do update
