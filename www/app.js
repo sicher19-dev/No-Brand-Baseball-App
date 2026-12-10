@@ -301,7 +301,11 @@
   // REPORT VIEWER
   // =====================================================================
   // Report cards grouped by kind, shared by the pitcher's home page and the coach's view of a pitcher.
-  function reportGroupsHtml(reports, hrefFor) {
+  // opens (coach only): item id -> row from report_opens, adds when the pitcher last opened each card.
+  function openedText(o) {
+    return o ? 'Opened ' + fmtWhen(o.last_opened_at) + (Number(o.open_count) > 1 ? ' (' + o.open_count + ' times)' : '') : 'Not opened yet';
+  }
+  function reportGroupsHtml(reports, hrefFor, opens) {
     var groups = {};
     reports.forEach(function (r) { (groups[r.kind] = groups[r.kind] || []).push(r); });
     var html = '';
@@ -312,7 +316,8 @@
         html += '<a class="card" href="' + esc(hrefFor(r)) + '">' +
           '<div class="card-ico">' + (KIND_ICO[r.kind] || 'RPT') + '</div>' +
           '<div class="card-body"><div class="card-title">' + esc(r.title) + '</div>' +
-          '<div class="card-meta">' + esc(fmtDate(r.updated)) + (r.note ? ' &middot; ' + esc(r.note) : '') + '</div></div>' +
+          '<div class="card-meta">' + esc(fmtDate(r.updated)) + (r.note ? ' &middot; ' + esc(r.note) : '') + '</div>' +
+          (opens ? '<div class="card-meta' + (opens[r.id] ? ' opened' : '') + '">' + esc(openedText(opens[r.id])) + '</div>' : '') + '</div>' +
           '<div class="card-arrow">&#8250;</div></a>';
       });
       html += '</section>';
@@ -329,9 +334,14 @@
     if (!p) { location.hash = coach ? '#/coach' : '#/login'; return; }
     viewerBack = coach ? '#/coach/' + encodeURIComponent(p.id) : '#/home';
     viewerToken++;
-    if (id.indexOf('prog-') === 0) { openProgram(id, p, viewerToken); return; }
+    var mine = !coach && session.backend;   // only the pitcher's own opens are counted, never a coach's
+    if (id.indexOf('prog-') === 0) {
+      if (mine) B.logOpen(id, ((programsBy[p.id] || []).filter(function (x) { return 'prog-' + x.id === id; })[0] || {}).title);
+      openProgram(id, p, viewerToken); return;
+    }
     var r = (p.reports || []).filter(function (x) { return x.id === id; })[0];
     if (!r) { location.hash = viewerBack; return; }
+    if (mine) B.logOpen(r.id, r.title);
     showInViewer(r.title, r.url);
   }
   // Coach-wide libraries (roster.coachTools: MoCap library, grip library...) open in the same viewer.
@@ -433,10 +443,24 @@
     // Everything on the pitcher's page, opened in the same viewer the pitcher uses.
     var reports = (p.reports || []).slice();
     reports.sort(function (a, b) { return (b.updated || '').localeCompare(a.updated || ''); });
-    $('cp-reports').innerHTML = reports.length
-      ? reportGroupsHtml(reports, function (r) { return '#/coach/' + encodeURIComponent(p.id) + '/r/' + encodeURIComponent(r.id); })
-      : '<div class="panel-text muted">Nothing on ' + esc(p.first) + '\'s page yet.</div>';
+    var paintReports = function () {
+      var opens = opensBy[id];
+      var last = opens && opens.rows[0];
+      $('cp-reports').innerHTML =
+        (opens ? '<div class="panel-text muted cp-opened">' + (last
+          ? esc(p.first) + ' last opened: <b>' + esc(last.title || last.report_id) + '</b>, ' + esc(fmtWhen(last.last_opened_at)) + '.'
+          : esc(p.first) + ' has not opened anything yet.') + ' Tracked from Dec 10, 2026. Phones need the next app update before their opens count.</div>' : '') +
+        (reports.length
+          ? reportGroupsHtml(reports, function (r) { return '#/coach/' + encodeURIComponent(p.id) + '/r/' + encodeURIComponent(r.id); }, opens && opens.map)
+          : '<div class="panel-text muted">Nothing on ' + esc(p.first) + '\'s page yet.</div>');
+    };
+    paintReports();
     paintCoachPrograms(p);
+    B.listOpens(id).then(function (rows) {
+      var map = {}; rows.forEach(function (o) { map[o.report_id] = o; });
+      opensBy[id] = { rows: rows, map: map };
+      if (coachLoadedId === id) { paintReports(); paintCoachPrograms(p); }
+    }).catch(function (e) { console.warn('opens', e && e.message); });
     setStatus('cp-status', 'Loading…', 'info');
     try {
       programsBy[id] = await B.listPrograms(id);
@@ -474,6 +498,7 @@
 
   // ---------- throwing programs (coach) ----------
   var progFile = null, progShownFor = null;
+  var opensBy = {};            // pitcher id -> { rows, map } from report_opens (coach only)
   function paintCoachPrograms(p) {
     var rows = programsBy[p.id] || [];
     $('cp-prog-count').textContent = rows.length || '';
@@ -481,6 +506,7 @@
       return '<div class="item" data-id="' + esc(r.id) + '">' +
         '<div class="item-head"><span class="item-title">' + esc(r.title) + '</span></div>' +
         '<div class="item-meta mono">Added ' + esc(fmtWhen(r.created_at)) + (r.uploaded_by_name ? ' by ' + esc(r.uploaded_by_name) : '') + ' · ' + esc(fmtMB(r.size_bytes)) + '</div>' +
+        (opensBy[p.id] ? '<div class="item-meta mono' + (opensBy[p.id].map['prog-' + r.id] ? ' opened' : '') + '">' + esc(openedText(opensBy[p.id].map['prog-' + r.id])) + '</div>' : '') +
         '<div class="row"><a class="btn-ghost" href="#/coach/' + esc(encodeURIComponent(p.id)) + '/r/prog-' + esc(r.id) + '">Open</a>' +
         '<button class="btn-ghost js-prog-remove" type="button">Remove</button></div>' +
       '</div>';

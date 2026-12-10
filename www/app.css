@@ -137,3 +137,7 @@ textarea:focus{border-color:var(--gold)}
 /* Throwing program upload (coach page) */
 .prog-title{margin-top:10px}
 #cp-prog-meta{margin-top:12px}
+
+/* Coach page: when the pitcher last opened each item */
+.card-meta.opened,.item-meta.opened{color:var(--green)}
+.cp-opened{margin:14px 0 0}

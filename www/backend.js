@@ -264,7 +264,22 @@ window.NBB_BACKEND = (function () {
     try { await c.rpc('touch_profile'); } catch (e) { /* ignore */ }
   }
 
+  // ---------- item opens ----------
+  // Stamp that the signed-in pitcher opened an item on his page. Best effort: it must never get in the way of the report.
+  async function logOpen(reportId, title) {
+    var c = sb(); if (!c || !reportId) return;
+    try { await c.rpc('log_report_open', { p_report_id: String(reportId), p_title: title ? String(title) : null }); } catch (e) { /* ignore */ }
+  }
+  // Coach: when this pitcher last opened each item, newest first.
+  async function listOpens(pitcherId) {
+    var c = sb();
+    var r = await c.from('report_opens').select('report_id,title,last_opened_at,open_count').eq('pitcher_id', pitcherId).order('last_opened_at', { ascending: false });
+    if (r.error) fail(r.error);
+    return r.data || [];
+  }
+
   return {
+    logOpen: logOpen, listOpens: listOpens,
     enabled: enabled, session: session, myProfile: myProfile,
     signInPitcher: signInPitcher, signInPitcherWith: signInPitcherWith, signInCoach: signInCoach, signOut: signOut,
     registerDevice: registerDevice, unregisterDevice: unregisterDevice,
