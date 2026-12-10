@@ -375,3 +375,41 @@ drop policy if exists "programs bucket: coach removes" on storage.objects;
 create policy "programs bucket: coach removes" on storage.objects
   for delete to authenticated
   using (bucket_id = 'programs' and public.is_coach());
+
+-- ---------------------------------------------------------------------------
+-- Item opens (added 2026-12-10). One row per pitcher per item on his page (a report card or a throwing
+-- program): when he last opened it and how many times. The app calls log_report_open when a signed-in
+-- pitcher opens an item; a coach opening the same item is never counted. Coaches read all rows and see
+-- "Opened ..." on the pitcher's coach page; a pitcher can read only his own.
+-- ---------------------------------------------------------------------------
+create table if not exists public.report_opens (
+  pitcher_id      text not null,
+  report_id       text not null check (length(report_id) between 1 and 200),
+  title           text,
+  first_opened_at timestamptz not null default now(),
+  last_opened_at  timestamptz not null default now(),
+  open_count      integer not null default 1,
+  primary key (pitcher_id, report_id)
+);
+
+alter table public.report_opens enable row level security;
+
+drop policy if exists "report opens: pitcher reads own, coach reads all" on public.report_opens;
+create policy "report opens: pitcher reads own, coach reads all" on public.report_opens
+  for select to authenticated using (pitcher_id = public.my_pitcher_id() or public.is_coach());
+
+-- Writes go through this function only, so a pitcher can stamp nothing but his own rows and only with the server's clock.
+create or replace function public.log_report_open(p_report_id text, p_title text default null) returns void
+language plpgsql security definer set search_path = public as $$
+declare pid text := public.my_pitcher_id();
+begin
+  if pid is null or public.is_coach() or p_report_id is null or length(p_report_id) not between 1 and 200 then return; end if;
+  insert into public.report_opens (pitcher_id, report_id, title)
+  values (pid, p_report_id, left(p_title, 200))
+  on conflict (pitcher_id, report_id) do update
+    set last_opened_at = now(),
+        open_count = public.report_opens.open_count + 1,
+        title = coalesce(excluded.title, public.report_opens.title);
+end $$;
+revoke all on function public.log_report_open(text, text) from public, anon;
+grant execute on function public.log_report_open(text, text) to authenticated;
