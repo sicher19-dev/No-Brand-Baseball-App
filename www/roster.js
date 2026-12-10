@@ -1,5 +1,5 @@
 window.NBB_ROSTER = {
-  "updated": "2026-12-09",
+  "updated": "2026-12-10",
   "push": true,
   "coachTools": [
     {
@@ -26,6 +26,13 @@ window.NBB_ROSTER = {
       "role": "Starter",
       "hand": "RHP",
       "reports": [
+        {
+          "id": "skenes-targets",
+          "kind": "lab",
+          "title": "Target Map 2026",
+          "updated": "2026-12-10",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/lab/targets/index.html"
+        },
         {
           "id": "skenes-pen",
           "kind": "pen",
