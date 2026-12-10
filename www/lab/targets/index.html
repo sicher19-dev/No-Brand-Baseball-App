@@ -26,7 +26,8 @@ p{margin:0}.mute{color:var(--mute);font-size:13.5px}
 @media(min-width:620px){.stage{grid-template-columns:minmax(0,300px) 1fr;align-items:start}}
 .zonebox{position:relative;width:100%;max-width:300px;margin:0 auto;touch-action:none}
 canvas{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line);cursor:crosshair}
-.axis{display:flex;justify-content:space-between;font:500 10.5px var(--mono);color:var(--dim);margin-top:4px}
+.viewlab{max-width:300px;margin:0 auto 8px;font:700 14px 'Archivo',sans-serif;text-align:center;color:var(--ink)}.viewlab small{display:block;font:500 12px 'Archivo',sans-serif;color:var(--mute)}
+.axis{display:flex;justify-content:space-between;font:600 12px var(--mono);color:var(--mute);margin-top:6px;text-transform:uppercase;letter-spacing:.6px}
 .read{display:flex;flex-direction:column;gap:10px}
 .big{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.big b{font:700 34px var(--mono);letter-spacing:-1px}.big span{color:var(--mute);font-size:13px}
 .tag{display:inline-block;font:600 11px var(--mono);padding:2px 8px;border-radius:20px;border:1px solid;white-space:nowrap}
@@ -35,36 +36,38 @@ canvas{display:block;width:100%;height:auto;border-radius:10px;border:1px solid 
 .probe{background:var(--panel2);border:1px dashed var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px;min-height:62px}
 .probe b{font-family:var(--mono)}
 .key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--mute)}.key span{display:inline-flex;align-items:center;gap:6px}
-.k1,.k2,.k3{width:12px;height:12px;border-radius:50%;display:inline-block}.k1{border:2px solid #fff}.k2{background:var(--gold)}.k3{border:2px dashed var(--blue)}.kb{width:56px;height:9px;border-radius:2px;background:linear-gradient(90deg,#14202c,#2f6f9f,#bfe6ff);display:inline-block}
+.k1,.k2,.k3{width:12px;height:12px;border-radius:50%;display:inline-block}.k1{border:2px solid #fff}.k2{background:rgba(245,183,0,.35);border:2px solid var(--gold);border-radius:3px}.k4{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--gold)}.k3{border:2px dashed var(--blue)}.kb{width:56px;height:9px;border-radius:2px;background:linear-gradient(90deg,#14202c,#2f6f9f,#bfe6ff);display:inline-block}
 .list{display:grid;gap:6px}
 .list button{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:10px 12px;font:500 13.5px 'Archivo',sans-serif;cursor:pointer}
 .list button:active{background:var(--raise)}.list .gv{font:600 13px var(--mono)}.list small{color:var(--mute);display:block;font-size:12px}
 .foot{color:var(--dim);font-size:11.5px;text-align:center}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><div class="wrap">
-<header><div class="kick">No Brand Baseball Analytics</div><h1>Target Map</h1><p class="mute">2026 season. Where each pitch centered, where the run-value model says to center it, and what the move is worth. Tap anywhere in the zone to test an aim point.</p></header>
+<header><div class="kick">No Brand Baseball Analytics</div><h1>Target Map</h1><p class="mute">2026 season. Where each pitch centered, the range of aim points the run-value model likes, and what the move is worth. Tap anywhere in the zone to test an aim point.</p></header>
 
 <section class="panel" aria-label="Pick a pitch">
 <div class="lab">Pitch</div><div class="seg" id="sp"></div>
 <div class="lab">Hitter</div><div class="seg" id="ss"></div>
 <div class="lab">Count</div><div class="seg" id="sc"></div>
+<div class="lab">View</div><div class="seg" id="sv"></div>
 </section>
 
 <section class="panel"><div class="stage">
-<div><div class="zonebox"><canvas id="cv" width="600" height="816" aria-label="Strike zone value map, catcher's view"></canvas></div><div class="axis" style="max-width:300px;margin-inline:auto"><span>arm side</span><span>catcher's view</span><span>glove side</span></div></div>
+<div><div class="viewlab" id="viewlab"></div><div class="zonebox"><canvas id="cv" width="600" height="816" aria-label="Strike zone value map, catcher's view"></canvas></div><div class="axis" style="max-width:300px;margin-inline:auto"><span id="axl"></span><span id="axr"></span></div></div>
 <div class="read">
 <div><span class="tag" id="tag"></span></div>
 <div class="big"><b id="gain"></b><span id="gainl"></span></div>
 <p id="note" class="mute"></p>
-<div class="rows"><div><span>Centered in 2026</span><span id="rcur"></span></div><div><span>Model aim point</span><span id="raim"></span></div><div><span>Likely range of the gain</span><span id="rci"></span></div><div><span>Pitches in this count</span><span id="rn"></span></div></div>
+<div class="rows"><div><span>Centered in 2026</span><span id="rcur"></span></div><div><span>Gold range, height</span><span id="raim"></span></div><div><span>Gold range, side to side</span><span id="rside"></span></div><div><span>Likely range of the gain</span><span id="rci"></span></div><div><span>Pitches in this count</span><span id="rn"></span></div></div>
 <div class="probe" id="probe" aria-live="polite">Tap or drag in the zone to see what centering the pitch there is worth.</div>
-<div class="key"><span><i class="k1"></i>2026 center</span><span><i class="k2"></i>model aim</span><span><i class="k3"></i>your test point</span><span><i class="kb"></i>brighter is better</span></div>
+<div class="key"><span><i class="k1"></i>2026 center</span><span><i class="k2"></i>gold range: aim points that keep most of the gain</span><span><i class="k4"></i>model's single best point</span><span><i class="k3"></i>your test point</span><span><i class="kb"></i>brighter is better</span></div>
 </div></div></section>
 
 <section class="panel"><h2>Every spot, biggest move first</h2><div class="list" id="list"></div></section>
 
 <section class="panel"><h2>How to read it</h2>
 <p class="mute">The shading is not where a single pitch should land. It is the value of centering the pitch at that point, with your own 2026 spread laid around it. The model learned location value from every pitch in the league this season and was checked against two months it had not seen.</p>
+<p class="mute"><b style="color:var(--ink)">Read the gold range, not the dot.</b> The value map is flat near its best point, so a single dot overstates how exact the answer is. The gold range is every aim point that keeps about 70 percent or more of the gain. Anywhere inside it is a fine target, and the low end of it is usually the one that fits how the pitch is meant to be thrown.</p>
 <p class="mute"><b style="color:var(--ink)">What it cannot see.</b> It has no record of intent, so a chase pitch thrown on purpose reads as a miss. That pulls targets toward the middle of the zone. It also grades against an average lefty and righty, one pitch at a time, with no hitter plan and no sequence. Firm means the signal held up under every check. Lean means worth a conversation. Nothing here is credited until game results back it up.</p>
 <p class="mute">Counts: Early is 0-0, 0-1, 1-1. Behind is 1-0, 2-0, 2-1, 3-0, 3-1. Two strikes includes 3-2. Runs are per 100 pitches of that type in that spot.</p></section>
 <div class="foot">No Brand Baseball Analytics</div>
@@ -74,32 +77,35 @@ var D={"gx":[-1.25,-1.0833,-0.9167,-0.75,-0.5833,-0.4167,-0.25,-0.0833,0.0833,0.
 var PITCH=['Changeup','Splinker','Sweeper','Slider','Sinker','Four-seam'],SIDES=['LHH','RHH'],ST=['Early','Behind','Two strikes'];
 var TAG={firm:'Firm',lean:'Lean',hold:'No change',no:'Results disagree'};
 var NOTE={
-'Changeup':'Before two strikes it centered at the bottom edge and missed the zone most of the time against lefties. This is your own rule, that it has to be a strike before two strikes, with a number on it.',
-'Splinker':'Same read as the changeup before two strikes. With two strikes the model leaves it down where you have it.',
+'Changeup':'Before two strikes it centered at the bottom edge and missed the zone most of the time against lefties. The message is to come up off the bottom edge, not to throw it at the top: the low end of the gold range keeps most of the gain. This is your own rule, that it has to be a strike before two strikes, with a number on it.',
+'Splinker':'Same read as the changeup before two strikes: up off the bottom edge, and the low end of the gold range is enough. With two strikes the model leaves it down where you have it.',
 'Sweeper':'With two strikes to righties it centered on the outside rail, which is your target. The model would bring it back over the plate and up. That may be the missing intent talking, so it is a question, not a fix.',
 'Slider':'The model wants it up for strikes before two strikes, but these are small samples and the two-strike targets are not stable.',
 'Sinker':'The model nudges it toward the middle early. Held at Lean because you throw it to several targets on purpose, and the model reads all of that spread as miss.',
 'Four-seam':'The model wants it lower. Your results say the opposite: it was at its best on the top edge. The model is wrong here and nothing is credited.'};
-var sel={p:'Changeup',s:'LHH',st:'Early'},probe=null;
+var sel={p:'Changeup',s:'LHH',st:'Early'},probe=null,flip=1;try{if(localStorage.getItem('nb-target-view')==='mound')flip=-1}catch(e){}
 var gx=D.gx,gz=D.gz,NX=gx.length,NZ=gz.length,X0=gx[0]-1/12,X1=gx[NX-1]+1/12,Z0=gz[0]-1/12,Z1=gz[NZ-1]+1/12;
 var cv=document.getElementById('cv'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
 function $(i){return document.getElementById(i)}
 function cell(p,s,st){for(var i=0;i<D.cells.length;i++){var c=D.cells[i];if(c.p===p&&c.s===s&&c.st===st)return c}return null}
-function px(x){return (x-X0)/(X1-X0)*W}function pz(z){return (Z1-z)/(Z1-Z0)*H}
+function px(x){return (flip*x-X0)/(X1-X0)*W}function pz(z){return (Z1-z)/(Z1-Z0)*H}
 function val(c,x,z){var fx=(x-gx[0])/(gx[1]-gx[0]),fz=(z-gz[0])/(gz[1]-gz[0]);fx=Math.max(0,Math.min(NX-1.001,fx));fz=Math.max(0,Math.min(NZ-1.001,fz));
  var i=Math.floor(fx),j=Math.floor(fz),a=fx-i,b=fz-j,v=c.v;return v[j*NX+i]*(1-a)*(1-b)+v[j*NX+i+1]*a*(1-b)+v[(j+1)*NX+i]*(1-a)*b+v[(j+1)*NX+i+1]*a*b}
 function ramp(t){var s=[[20,32,44],[47,111,159],[191,230,255]],k=t*2,i=Math.min(1,Math.floor(k)),f=k-i,a=s[i],b=s[i+1];return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f]}
-function pos(p){var x=p[0]*12,sx=Math.abs(x)<1?'middle':Math.abs(x).toFixed(0)+' in. '+(x>0?'glove side':'arm side');return sx+', '+p[1].toFixed(1)+' ft up'}
+function band(c){return Math.max(.3*c.g,.15)}
+function zw(z){var f=(z-D.zb)/(D.zt-D.zb);return f<-.12?'below the zone':f<.12?'bottom edge':f<.38?'lower third':f<.62?'middle third':f<.88?'upper third':f<1.12?'top edge':'above the zone'}
+function sx(x){x*=12;return Math.abs(x)<1.5?'middle':Math.abs(x).toFixed(0)+' in. '+(x>0?'glove side':'arm side')}
+function pos(p){return sx(p[0])+', '+zw(p[1])}
+function range(c){var thr=band(c),x0=9,x1=-9,z0=9,z1=-9;for(var j=0;j<NZ;j++)for(var i=0;i<NX;i++)if(c.v[j*NX+i]<=thr){x0=Math.min(x0,gx[i]);x1=Math.max(x1,gx[i]);z0=Math.min(z0,gz[j]);z1=Math.max(z1,gz[j])}
+ var a=zw(z0),b=zw(z1);return {h:a===b?a:a+' to '+b,s:sx(x0)===sx(x1)?sx(x0):sx(x0)+' to '+sx(x1)}}
 function draw(){var c=cell(sel.p,sel.s,sel.st);if(!c)return;
- var sw=120,sh=Math.round(sw*H/W),im=ctx.createImageData(sw,sh);
- for(var y=0;y<sh;y++)for(var x=0;x<sw;x++){var wx=X0+(x+.5)/sw*(X1-X0),wz=Z1-(y+.5)/sh*(Z1-Z0),t=1-Math.min(1,val(c,wx,wz)/2.5),r=ramp(t),k=(y*sw+x)*4;im.data[k]=r[0];im.data[k+1]=r[1];im.data[k+2]=r[2];im.data[k+3]=255}
+ var show=c.c==='firm'||c.c==='lean',thr=band(c);var sw=150,sh=Math.round(sw*H/W),im=ctx.createImageData(sw,sh);
+ for(var y=0;y<sh;y++)for(var x=0;x<sw;x++){var wx=flip*(X0+(x+.5)/sw*(X1-X0)),wz=Z1-(y+.5)/sh*(Z1-Z0),vv=val(c,wx,wz),t=1-Math.min(1,vv/2.5),r=ramp(t),k=(y*sw+x)*4;if(show&&vv<=thr){r=[r[0]*.5+245*.5,r[1]*.5+183*.5,r[2]*.5]}im.data[k]=r[0];im.data[k+1]=r[1];im.data[k+2]=r[2];im.data[k+3]=255}
  var off=document.createElement('canvas');off.width=sw;off.height=sh;off.getContext('2d').putImageData(im,0,0);ctx.imageSmoothingEnabled=true;ctx.drawImage(off,0,0,W,H);
  ctx.lineWidth=7;ctx.strokeStyle='rgba(11,11,13,.85)';ctx.strokeRect(px(-.83),pz(D.zt),px(.83)-px(-.83),pz(D.zb)-pz(D.zt));
  ctx.lineWidth=3;ctx.strokeStyle='#efece4';ctx.strokeRect(px(-.83),pz(D.zt),px(.83)-px(-.83),pz(D.zb)-pz(D.zt));
- var show=c.c==='firm'||c.c==='lean';
- if(show){ctx.beginPath();ctx.moveTo(px(c.cur[0]),pz(c.cur[1]));ctx.lineTo(px(c.aim[0]),pz(c.aim[1]));ctx.lineWidth=4;ctx.strokeStyle='#0b0b0d';ctx.stroke()}
  dot(c.cur,'#0b0b0d','#fff',13,5);
- if(show)dot(c.aim,'#f5b700','#0b0b0d',14,4);
+ if(show)dot(c.aim,'#f5b700','#0b0b0d',7,3);
  if(probe){ctx.setLineDash([8,6]);ctx.beginPath();ctx.arc(px(probe[0]),pz(probe[1]),16,0,7);ctx.lineWidth=4;ctx.strokeStyle='#0b0b0d';ctx.stroke();ctx.lineWidth=2.5;ctx.strokeStyle='#6aa5d6';ctx.stroke();ctx.setLineDash([])}
 }
 function dot(p,fill,stroke,r,w){ctx.beginPath();ctx.arc(px(p[0]),pz(p[1]),r,0,7);ctx.fillStyle=fill;ctx.fill();ctx.lineWidth=w;ctx.strokeStyle=stroke;ctx.stroke()}
@@ -110,15 +116,17 @@ function paint(){var c=cell(sel.p,sel.s,sel.st);
  seg('sc',ST,sel.st,function(v){sel.st=v;probe=null;paint()},function(){return true});
  var t=$('tag');t.className='tag '+c.c;t.textContent=TAG[c.c];
  var show=c.c==='firm'||c.c==='lean';
- $('gain').textContent=show?c.g.toFixed(1):'—';$('gainl').textContent=show?'runs saved per 100 by moving to the aim point':(c.c==='no'?'not credited':'no move worth making');
- $('note').textContent=NOTE[c.p];$('rcur').textContent=pos(c.cur);$('raim').textContent=c.c==='no'?'not credited':pos(c.aim);
+ $('gain').textContent=show?c.g.toFixed(1):'—';$('gainl').textContent=show?'runs saved per 100 at the best point; most of it anywhere in gold':(c.c==='no'?'not credited':'no move worth making');
+ $('note').textContent=NOTE[c.p];$('rcur').textContent=pos(c.cur);var rg=show?range(c):null;$('raim').textContent=rg?rg.h:(c.c==='no'?'not credited':'\u2014');$('rside').textContent=rg?rg.s:'\u2014';
+ seg('sv',['plate','mound'],flip===1?'plate':'mound',function(v){flip=v==='plate'?1:-1;try{localStorage.setItem('nb-target-view',v)}catch(e){}probe=null;paint()},function(){return true},{plate:'From behind the plate',mound:'From the mound'});
+ $('viewlab').innerHTML=flip===1?'Catcher\u2019s view<small>looking out at the mound</small>':'Your view<small>looking in from the mound</small>';$('axl').textContent=flip===1?'\u2190 arm side':'\u2190 glove side';$('axr').textContent=flip===1?'glove side \u2192':'arm side \u2192';
  $('rci').textContent=show?c.lo.toFixed(1)+' to '+c.hi.toFixed(1):'—';$('rn').textContent=c.n;
  if(!probe)$('probe').textContent='Tap or drag in the zone to see what centering the pitch there is worth.';
  draw()}
 function seg(id,opts,cur,fn,ok,lab){var el=$(id);el.innerHTML='';opts.forEach(function(o){var b=document.createElement('button');b.type='button';b.textContent=lab?lab[o]:o;b.setAttribute('aria-pressed',o===cur);b.disabled=!ok(o);b.onclick=function(){fn(o)};el.appendChild(b)})}
-function onPoint(e){var r=cv.getBoundingClientRect(),x=X0+(e.clientX-r.left)/r.width*(X1-X0),z=Z1-(e.clientY-r.top)/r.height*(Z1-Z0);
+function onPoint(e){var r=cv.getBoundingClientRect(),x=flip*(X0+(e.clientX-r.left)/r.width*(X1-X0)),z=Z1-(e.clientY-r.top)/r.height*(Z1-Z0);
  x=Math.max(gx[0],Math.min(gx[NX-1],x));z=Math.max(gz[0],Math.min(gz[NZ-1],z));probe=[x,z];var c=cell(sel.p,sel.s,sel.st),v=val(c,x,z),vc=val(c,c.cur[0],c.cur[1]),d=vc-v;
- $('probe').innerHTML='Center it <b>'+pos(probe)+'</b>: '+(Math.abs(d)<0.05?'about the same as 2026.':'<b>'+Math.abs(d).toFixed(1)+'</b> runs per 100 '+(d>0?'better':'worse')+' than where it centered in 2026.')+' <span style="color:var(--mute)">'+v.toFixed(1)+' off the model’s best point.</span>';draw()}
+ $('probe').innerHTML='Center it <b>'+pos(probe)+'</b>: '+(Math.abs(d)<0.05?'about the same as 2026.':'<b>'+Math.abs(d).toFixed(1)+'</b> runs per 100 '+(d>0?'better':'worse')+' than where it centered in 2026.')+' <span style="color:var(--mute)">'+((c.c==='firm'||c.c==='lean')?(v<=band(c)?'Inside the gold range.':'Outside the gold range.'):'')+'</span>';draw()}
 var down=false;cv.addEventListener('pointerdown',function(e){down=true;cv.setPointerCapture(e.pointerId);onPoint(e)});cv.addEventListener('pointermove',function(e){if(down)onPoint(e)});cv.addEventListener('pointerup',function(){down=false});cv.addEventListener('pointercancel',function(){down=false});
 (function(){var L=$('list'),cs=D.cells.filter(function(c){return c.c==='firm'||c.c==='lean'}).sort(function(a,b){return (a.c===b.c?b.g-a.g:(a.c==='firm'?-1:1))});
  cs.forEach(function(c){var b=document.createElement('button');b.type='button';b.innerHTML='<span>'+c.p+' vs '+(c.s==='LHH'?'lefties':'righties')+'<small>'+c.st+' · '+c.n+' pitches</small></span><span class="tag '+c.c+'">'+TAG[c.c]+'</span><span class="gv">'+c.g.toFixed(1)+'</span>';
