@@ -22,6 +22,15 @@ DEFAULTS = {
 }
 
 
+def _already_running(port):
+    import urllib.request
+    try:
+        with urllib.request.urlopen('http://127.0.0.1:%d/api/state' % port, timeout=2) as r:
+            return b'"status"' in r.read(4000)
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def load_settings():
     s = dict(DEFAULTS)
     p = os.path.join(HERE, 'settings.json')
@@ -47,8 +56,14 @@ def main():
     try:
         httpd = serve(hub, s['port'], app_www)
     except OSError as e:
+        url = 'http://localhost:%d/' % s['port']
+        if _already_running(s['port']):
+            # a Live Pen is already up: just bring its screen up and go away
+            print('The Live Pen is already running. Opening its screen:', url)
+            webbrowser.open(url)
+            return 0
         print('Could not open port %s: %s' % (s['port'], e))
-        print('The Live Pen is already running in another window. Use that one, or close it and start this again.')
+        print('Something else on this computer is using that port. Change "port" in settings.json.')
         return 1
     QTMListener(s['qtm_host'], int(s['qtm_port']), hub.qtm_event, hub.set_status).start()
     CaptureWatcher(s['data_root'], hub.capture, hub.set_status).start()

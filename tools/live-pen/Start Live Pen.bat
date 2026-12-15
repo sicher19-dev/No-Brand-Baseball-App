@@ -11,6 +11,7 @@ if not defined PY (
   exit /b 1
 )
 %PY% -m nb_live
+if not errorlevel 1 exit /b 0
 echo.
 echo Live Pen stopped. If there is an error above, send Brian a screenshot of this window.
 pause
