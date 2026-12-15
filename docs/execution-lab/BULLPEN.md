@@ -175,6 +175,31 @@ release, so the catcher's glove may be out of focus or the clip may end
 before the plate; the target ring drawn on video is meant for a normal
 camera that keeps the plate in frame for the whole bullpen.
 
+## In the app
+
+Coach view, "Execution Lab: Live Bullpens". It opens on the web app once this
+is on `main`; the phone app carries its own copy of the pages, so it needs a
+new build. Bullpens are kept per device: the laptop and the phone can both go
+live on the same feed, but each keeps its own list.
+
+## Live camera (2026-12-15)
+
+**Start live camera** on the Pitches tab takes any camera the computer sees as
+a webcam: a USB webcam, or a camera's HDMI output through a USB capture
+stick. It shows the picture with the target drawn on it (once calibrated),
+records until stopped, and stamps each pitch that arrives on the live feed
+with its time in the recording, so tapping a pitch replays it while the
+camera keeps recording. The recording stays in the browser tab until
+**Save the recording** is pressed.
+
+The stamp uses the message's `TrackStartTime` against the computer's clock
+when the difference is believable (0.3 to 20 seconds), else a flat 3.5
+seconds. Checked with a drawn test picture and simulated pitches only: no
+real camera, no real message, and not inside the iPhone app.
+
+The high-speed cameras do not appear here over the network. Either one works
+only if it has a video output that a capture stick can read.
+
 ## Not built yet
 
 - Per-pitch high-speed clips inside the page (see above).
@@ -183,4 +208,3 @@ camera that keeps the plate in frame for the whole bullpen.
   everything to a file** moves them; the team store is a later step.
 - Automatic glove detection. The Florida Lab Plan's rule stands: hand tags
   are the answer key until a model we train matches them.
-- A link from the app. Open `lab/execution/pen.html` directly.

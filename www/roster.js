@@ -13,6 +13,12 @@ window.NBB_ROSTER = {
       "title": "Pitch Grip Library",
       "updated": "2026-09-07",
       "url": "https://sicher19-dev.github.io/No-Brand-Baseball-Pitch-Grip-Library/"
+    },
+    {
+      "id": "execution-lab-pens",
+      "title": "Execution Lab: Live Bullpens",
+      "updated": "2026-12-15",
+      "url": "lab/execution/pen.html"
     }
   ],
   "season": "2027",

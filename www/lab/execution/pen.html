@@ -137,6 +137,11 @@ label.f{display:grid;gap:4px;font-size:11px;letter-spacing:1px;text-transform:up
       <button class="btn" id="markHere" title="Use the current video time for the selected pitch">This pitch is here</button>
       <button class="btn" id="calBtn">Calibrate camera</button>
     </div>
+    <div class="ctl" id="camTools">
+      <button class="btn" id="camBtn">Start live camera</button><button class="btn" id="camLive" hidden>Back to live</button><button class="btn" id="camSave" hidden>Save the recording</button>
+      <select id="camSel" hidden title="Which camera"></select>
+    </div>
+    <div class="note" id="camNote"></div>
     <div class="note" id="vidNote"></div>
     <div class="kv" id="kv"></div>
   </div>
@@ -180,6 +185,7 @@ label.f{display:grid;gap:4px;font-size:11px;letter-spacing:1px;text-transform:up
     <h2>3 · Video<small>optional · stays on this computer</small></h2>
     <div class="ctl" style="margin-top:0"><button class="btn on" id="impVideo">Load this bullpen's video</button><span class="note" id="vidName" style="margin:0"></span></div>
     <div class="note">Use the camera behind the mound, level with the plate, with the plate and the catcher in frame. On the Pitches tab, <b>Mark pitch times</b> ties the video to the pitches (press Space at each catch) and <b>Calibrate camera</b> draws the target and the pitch on the picture from two taps on the plate.</div>
+    <div class="note">Or go live: on the Pitches tab, <b>Start live camera</b> uses any camera this computer sees as a webcam (a USB webcam, or a camera's HDMI output through a USB capture stick). It records the bullpen, stamps each pitch as it arrives on the live feed, and replays it when you tap it.</div>
   </div>
   <div class="card">
     <h2>Scoring and data<small>this computer only</small></h2>
@@ -425,7 +431,7 @@ function render() {
   h = '<thead><tr><th>#</th><th class="l">Pitch</th><th>Score</th><th>Miss</th><th class="l">Where</th><th class="l">Location from</th></tr></thead><tbody>';
   P.forEach((p, i) => { h += `<tr data-ix="${i}" class="${st.sel === p ? 'sel' : ''}"><td>${S0 ? '' : esc(p.S.date.slice(5)) + ' · '}${p.seq}</td><td class="l"><span class="dot" style="background:${col(p.type)}"></span>${TYPE_NAME[p.type] || esc(p.type)}</td><td><span class="chip" style="background:${chipBg(p.s[st.layer])}">${f1(p.s[st.layer])}</span></td><td>${p.d[st.layer] == null ? '–' : f1(p.d[st.layer]) + '"'}</td><td class="l">${p.m[st.layer] ? dirWord(p.m[st.layer], right) : !p.t ? 'no target' : !p.a ? 'no location' : 'needs more pitches'}</td><td class="l">${p.a ? srcWord(p) : '–'}</td></tr>`; });
   $('log').innerHTML = h + '</tbody>';
-  $('log').querySelectorAll('tbody tr').forEach(r => r.onclick = () => { const p = P[+r.dataset.ix]; select(st.sel === p ? null : p); });
+  $('log').querySelectorAll('tbody tr').forEach(r => r.onclick = () => { const p = P[+r.dataset.ix]; tapPitch(p); });
   $('addPitch').disabled = !S0; $('addPitch').title = S0 ? '' : 'Pick one bullpen first';
 
   drawSel(); drawTrend(L); drawPenLog(L, SA);
@@ -513,12 +519,16 @@ function openPen(id) { st.sid = id; st.sel = null; st.edit = null; st.tab = 'rea
 // ---------- selected pitch, video, target on the picture ----------
 function select(p) { st.sel = p; st.edit = null; stopCal(); if (p && st.tab !== 'pitches') st.tab = 'pitches'; render(); if (p) { $('selCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); seek(p); } }
 let stopAt = null, mark = { on: false, list: [], i: 0 }, cal = { on: false, taps: [] };
-function seek(p) { const v = $('player'); if (v.hidden || p.vt == null || mark.on) return; v.currentTime = Math.max(0, p.vt - 3); stopAt = p.vt + 1.5; v.play().catch(() => {}); }
+function seek(p) { const v = $('player'); if (cam.stream && p.S.id === cam.sid) return replay(p); if (v.hidden || p.vt == null || mark.on) return; v.currentTime = Math.max(0, p.vt - 3); stopAt = p.vt + 1.5; v.play().catch(() => {}); }
 $('player').addEventListener('timeupdate', () => { const v = $('player'); if (stopAt != null && v.currentTime >= stopAt) { v.pause(); stopAt = null; } });
 function drawSel() {
-  const p = st.sel, S = p ? p.S : pen(), v = $('player'), url = S && VID[S.id];
-  if (url) { if (v.getAttribute('src') !== url) { v.src = url; v.load(); } v.hidden = false; $('slot').hidden = true; } else { v.hidden = true; v.removeAttribute('src'); $('slot').hidden = false; }
+  const p = st.sel, S = p ? p.S : pen(), v = $('player'), camHere = cam.stream && S && S.id === cam.sid, url = S && (camHere ? (cam.replay || 'live') : VID[S.id]);
+  drawCam(S);
+  if (camHere && !cam.replay) { if (v.srcObject !== cam.stream) { v.removeAttribute('src'); v.srcObject = cam.stream; v.muted = true; v.controls = false; v.play().catch(() => {}); } v.hidden = false; $('slot').hidden = true; }
+  else if (v.srcObject) { v.srcObject = null; v.controls = true; }
+  if (camHere && !cam.replay) { /* live picture, set above */ } else if (url) { if (v.getAttribute('src') !== url) { v.src = url; v.load(); } v.hidden = false; $('slot').hidden = true; } else { v.hidden = true; v.removeAttribute('src'); $('slot').hidden = false; }
   $('vidTools').hidden = !url; $('selTools').hidden = !p;
+  $('markBtn').hidden = $('markHere').hidden = !!camHere;
   $('markHere').disabled = !p; $('markBtn').textContent = mark.on ? 'Stop marking' : 'Mark pitch times'; $('calBtn').textContent = cal.on ? 'Cancel' : S && S.cal ? 'Recalibrate camera' : 'Calibrate camera';
   $('setT').className = 'btn' + (st.edit === 't' ? ' on' : ''); $('setA').className = 'btn' + (st.edit === 'a' ? ' on' : '');
   $('selType').innerHTML = TYPES.map(t => `<option value="${t}"${p && p.type === t ? ' selected' : ''}>${TYPE_NAME[t]}</option>`).join('');
@@ -545,7 +555,7 @@ function drawOverlay() {
   if (p.a) { const b = pr(p.a); el(s, 'circle', { cx: b[0], cy: b[1], r: Math.max(4, r * .35), fill: col(p.type), stroke: '#0b0b0d', 'stroke-width': 1.5 }); }
 }
 function stopCal() { cal = { on: false, taps: [] }; $('video').classList.remove('cal'); }
-$('calBtn').onclick = () => { if (cal.on) stopCal(); else { $('player').pause(); cal = { on: true, taps: [] }; $('video').classList.add('cal'); } drawSel(); };
+$('calBtn').onclick = () => { if (cal.on) stopCal(); else { if (!$('player').srcObject) $('player').pause(); cal = { on: true, taps: [] }; $('video').classList.add('cal'); } drawSel(); };
 $('overlay').addEventListener('click', ev => {
   if (!cal.on) return; const S = st.sel ? st.sel.S : pen(); if (!S) return;
   const b = $('overlay').getBoundingClientRect(), R = contentRect(), v = $('player');
@@ -565,6 +575,74 @@ function markNow() { if (!mark.on) return; const p = mark.list[mark.i]; if (!p) 
 $('markBtn').onclick = () => mark.on ? stopMark() : startMark();
 $('markHere').onclick = () => { if (mark.on) return markNow(); if (st.sel) { st.sel.vt = +$('player').currentTime.toFixed(2); save(); drawSel(); } };
 document.addEventListener('keydown', ev => { if (/INPUT|SELECT|TEXTAREA/.test(ev.target.tagName)) return; if (mark.on && ev.code === 'Space') { ev.preventDefault(); markNow(); } else if (ev.key === 'Escape') { if (mark.on) stopMark(); if (cal.on) { stopCal(); drawSel(); } if (st.edit) { st.edit = null; render(); } } });
+
+// ---------- live camera ----------
+// Any camera the computer sees as a webcam: a USB webcam, a phone used as one, or a camera's HDMI output through a
+// USB capture stick. The picture stays on this device. It records from Start to Stop, and each pitch that arrives on
+// the live feed is stamped with its time in the recording, so a tap on a pitch replays it.
+let cam = { stream: null, rec: null, sid: null, t0: 0, chunks: [], type: '', replay: null, blob: null, name: '', dev: '', err: '' };
+const CAM_LAG = 3.5;   // seconds from release to the pitch arriving here, when the message does not say
+async function startCam(dev) {
+  const S = pen(); if (!S) { cam.err = 'Pick one bullpen at the top (or start a new one) first.'; return drawSel(); }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { cam.err = 'This browser does not allow a live camera on this page.'; return drawSel(); }
+  let s; try { s = await navigator.mediaDevices.getUserMedia({ audio: false, video: Object.assign({ width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 60 } }, dev ? { deviceId: { exact: dev } } : { facingMode: { ideal: 'environment' } }) }); }
+  catch (e) { cam.err = e.name === 'NotAllowedError' ? 'Camera access was refused. Allow the camera for this page in the browser, then try again.' : e.name === 'NotFoundError' ? 'No camera found. Plug it in, then try again.' : 'The camera did not start: ' + e.message; return drawSel(); }
+  const tr = s.getVideoTracks()[0];
+  cam = { stream: s, rec: null, sid: S.id, t0: 0, chunks: [], type: '', replay: null, blob: null, name: '', dev: (tr.getSettings && tr.getSettings().deviceId) || dev || '', err: '' };
+  tr.onended = () => { if (cam.stream === s) { cam.err = 'The camera was unplugged or stopped.'; stopCam(); } };
+  if (window.MediaRecorder) {
+    cam.type = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'].find(t => MediaRecorder.isTypeSupported(t)) || '';
+    try {
+      const c = cam, r = new MediaRecorder(s, Object.assign({ videoBitsPerSecond: 6e6 }, c.type ? { mimeType: c.type } : {}));
+      r.ondataavailable = e => { if (e.data && e.data.size) c.chunks.push(e.data); };
+      r.onstart = () => { c.t0 = performance.now(); }; r.start(1000); c.rec = r; c.t0 = performance.now();
+      for (const p of S.pitches) delete p.vt;   // times belong to one recording
+    } catch (e) { cam.err = 'The picture is live but it is not recording: ' + e.message; }
+  }
+  try { const L = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput'); $('camSel').innerHTML = L.map((d, i) => `<option value="${esc(d.deviceId)}"${d.deviceId === cam.dev ? ' selected' : ''}>${esc(d.label || 'Camera ' + (i + 1))}</option>`).join(''); $('camSel').dataset.n = L.length; } catch (e) { $('camSel').dataset.n = 0; }
+  if (VID[S.id]) { URL.revokeObjectURL(VID[S.id]); delete VID[S.id]; }
+  st.tab = 'pitches'; render();
+}
+async function stopCam() {
+  const c = cam; if (!c.stream) return;
+  if (c.rec && c.rec.state !== 'inactive') await new Promise(res => { c.rec.onstop = res; c.rec.stop(); setTimeout(res, 3000); });
+  c.stream.getTracks().forEach(t => { t.onended = null; t.stop(); }); c.stream = null; if (c.replay) { URL.revokeObjectURL(c.replay); c.replay = null; }
+  const S = DB.sessions.find(x => x.id === c.sid), v = $('player'); v.srcObject = null; v.controls = true;
+  if (S && c.chunks.length) {
+    const type = (c.chunks[0].type || c.type || 'video/webm').split(';')[0]; c.blob = new Blob(c.chunks, { type });
+    c.name = `${slug(S.pitcher)}-${S.date}-bullpen.${type.includes('mp4') ? 'mp4' : 'webm'}`; S.vname = c.name; VID[S.id] = URL.createObjectURL(c.blob); save();
+  }
+  render(); fixLength();
+}
+// A recording made in the browser has no length written in it; jumping far past the end makes the player work it out.
+function fixLength() { const v = $('player'); const go = () => { if (v.duration === Infinity) { const back = () => { v.removeEventListener('timeupdate', back); v.currentTime = 0; }; v.addEventListener('timeupdate', back); v.currentTime = 1e7; } }; if (v.readyState >= 1) go(); else v.addEventListener('loadedmetadata', go, { once: true }); }
+// When the pitch was thrown, in recording seconds: now, less the delay since the radar says it started tracking.
+function stamp(p, d) {
+  if (!cam.stream || !cam.rec || !cam.t0 || cam.sid !== live.sid) return;
+  const t = Date.parse(d && d.TrackStartTime || ''), lag = (Date.now() - t) / 1000;
+  p.vt = +Math.max(0, (performance.now() - cam.t0) / 1000 - (lag > 0.3 && lag < 20 ? lag : CAM_LAG)).toFixed(2);
+}
+function replay(p) {
+  if (p.vt == null || !cam.chunks.length) return; if (cam.replay) URL.revokeObjectURL(cam.replay);
+  cam.replay = URL.createObjectURL(new Blob(cam.chunks, { type: (cam.type || 'video/webm').split(';')[0] })); drawSel();
+  const v = $('player'), go = () => { v.currentTime = Math.max(0, p.vt - 2); stopAt = p.vt + 2.5; v.play().catch(() => {}); };
+  if (v.readyState >= 1) go(); else v.addEventListener('loadedmetadata', go, { once: true });
+}
+// A pitch that just arrived is already selected: with the camera on, tapping it replays it instead of unselecting it.
+function tapPitch(p) { if (st.sel === p && cam.stream && cam.sid === p.S.id && p.vt != null && !cam.replay) return replay(p); select(st.sel === p ? null : p); }
+function backToLive() { if (cam.replay) URL.revokeObjectURL(cam.replay); cam.replay = null; stopAt = null; drawSel(); }
+function drawCam(S) {
+  const on = !!cam.stream, here = on && S && S.id === cam.sid;
+  $('camBtn').textContent = on ? 'Stop camera' : 'Start live camera'; $('camBtn').disabled = !on && !pen();
+  $('camLive').hidden = !(here && cam.replay); $('camSave').hidden = on || !cam.blob || !S || S.id !== cam.sid; $('camSel').hidden = !here || !(+$('camSel').dataset.n > 1);
+  const n = S ? S.pitches.filter(p => p.vt != null).length : 0;
+  $('camNote').textContent = cam.err ? cam.err : on ? (here ? (cam.replay ? 'Replay. The camera is still recording.' : `Live${cam.rec ? ', recording' : ''}. ${n} pitch${n === 1 ? "" : "es"} stamped. Tap a pitch to replay it.`) : 'The camera is recording another bullpen.') : cam.blob && S && S.id === cam.sid ? 'Recording finished. It is only in this tab: save it before closing or reloading.' : '';
+}
+$('camBtn').onclick = () => { cam.err = ''; cam.stream ? stopCam() : startCam(); };
+$('camLive').onclick = backToLive;
+$('camSel').onchange = async e => { const d = e.target.value; if (cam.chunks.length > 3 && !confirm('Changing camera ends this recording and starts a new one. Save the first one after stopping instead?\n\nOK = change anyway (the first recording is lost).')) return drawSel(); const c = cam; if (c.rec && c.rec.state !== 'inactive') c.rec.stop(); c.stream.getTracks().forEach(t => { t.onended = null; t.stop(); }); c.stream = null; await startCam(d); };
+$('camSave').onclick = () => { const a = document.createElement('a'); a.href = VID[cam.sid]; a.download = cam.name; document.body.appendChild(a); a.click(); a.remove(); cam.saved = true; };
+window.addEventListener('beforeunload', ev => { if (cam.stream || (cam.blob && !cam.saved)) { ev.preventDefault(); ev.returnValue = ''; } });
 
 // ---------- pitch tools ----------
 $('setT').onclick = () => { st.edit = st.edit === 't' ? null : 't'; render(); $('chart').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
@@ -655,9 +733,9 @@ function ingest(rows) {
     if (!p || p.a || p.play) { p = { seq: S.pitches.reduce((m, q) => Math.max(m, q.seq), 0) + 1, type: p ? p.type : 'FB' }; S.pitches.push(p); }
     p.a = xz; p.src = 'live'; p.play = d.PlayId || r.event_id; p.S = S;
     if (live.meta[p.play]) { applyMeta(p, live.meta[p.play]); delete live.meta[p.play]; }
-    live.n++; got = p;
+    live.n++; got = p; stamp(p, d);
   }
-  if (got) { live.last = got; st.sel = got; st.edit = null; save(); render(); }
+  if (got) { live.last = got; st.sel = got; st.edit = null; if (cam.replay) { URL.revokeObjectURL(cam.replay); cam.replay = null; stopAt = null; } save(); render(); }
 }
 async function poll() {
   if (!live.on) return;
