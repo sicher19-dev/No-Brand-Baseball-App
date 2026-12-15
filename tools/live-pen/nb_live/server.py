@@ -51,7 +51,7 @@ class Hub:
         day = datetime.now().strftime('%Y-%m-%d')
         try:
             with open(os.path.join(self.log_dir, 'live-pen-%s.jsonl' % day), 'a', encoding='utf-8') as f:
-                f.write(json.dumps({'t': time.time(), 'kind': kind, **obj}, default=str) + '\n')
+                f.write(json.dumps({**obj, 'logged_at': time.time(), 'kind': kind}, default=str) + '\n')
         except OSError:
             pass
 

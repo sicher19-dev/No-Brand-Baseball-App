@@ -85,11 +85,17 @@ function missOf(p) { return p.t && p.a ? Math.hypot(p.a[0] - p.t[0], p.a[1] - p.
 async function syncPitches() {
   const db = penDB(); if (!db || !Array.isArray(db.sessions)) { first = false; return; }
   const anchor = db.anchor || 10;
+  // Only pitches thrown now count: a sample or a radar file loaded on the bullpen page arrives as a block of
+  // pitches at once and is history, not live, so it is noted and never paired with a mocap take.
+  const fresh = [];
   for (const s of db.sessions) for (const p of s.pitches || []) {
     const key = s.id + '#' + p.seq, fp = JSON.stringify([p.t, p.a, p.type]);
-    if (known.get(key) === fp) continue;
+    if (known.get(key) !== fp) fresh.push([s, p, key, fp]);
+  }
+  const bulk = fresh.filter(([, p, key]) => !known.has(key)).length > 3;
+  for (const [s, p, key, fp] of fresh) {
     const isNew = !known.has(key); known.set(key, fp);
-    if (first) continue;                 // pitches already saved before this screen opened are history, not live
+    if (first || bulk || p.src === 'sample' || p.src === 'radar') continue;
     const d = missOf(p);
     const body = { sid: s.id, pitcher: s.pitcher, seq: p.seq, type: p.type, t: p.t || null, a: p.a || null, src: p.src || null, play: p.play || null,
                    miss_in: d == null ? null : +d.toFixed(1), score: d == null ? null : Math.round(score(d, anchor)) };
