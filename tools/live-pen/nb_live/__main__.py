@@ -1,0 +1,72 @@
+"""No Brand Baseball Analytics - Live Pen.  Run:  python -m nb_live"""
+import json
+import os
+import sys
+import threading
+import time
+import webbrowser
+
+from .captures import CaptureWatcher
+from .qtm import QTMListener
+from .server import Hub, find_app_www, serve
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DEFAULTS = {
+    'data_root': os.path.join(os.path.expanduser('~'), 'Documents', 'Baseball', 'Data'),
+    'qtm_host': '127.0.0.1',
+    'qtm_port': 22223,
+    'port': 8765,
+    'log_dir': os.path.join(HERE, 'sessions'),
+    'open_browser': True,
+    'app_www': None,
+}
+
+
+def load_settings():
+    s = dict(DEFAULTS)
+    p = os.path.join(HERE, 'settings.json')
+    try:
+        with open(p, encoding='utf-8-sig') as f:
+            s.update({k: v for k, v in json.load(f).items() if not k.startswith('_')})
+    except FileNotFoundError:
+        pass
+    except ValueError as e:
+        print('settings.json could not be read (%s); using defaults' % e)
+    for k in ('data_root', 'log_dir'):
+        s[k] = os.path.expandvars(os.path.expanduser(s[k]))
+    return s
+
+
+def main():
+    s = load_settings()
+    hub = Hub(s['log_dir'])
+    hub.set_status({'settings': {k: s[k] for k in ('data_root', 'qtm_host', 'qtm_port', 'port')},
+                    'python': sys.version.split()[0]})
+    app_www = find_app_www(s.get('app_www'))
+    hub.set_status({'execution_lab_from': app_www or 'bundled copy'})
+    try:
+        httpd = serve(hub, s['port'], app_www)
+    except OSError as e:
+        print('Could not open port %s: %s' % (s['port'], e))
+        print('The Live Pen is already running in another window. Use that one, or close it and start this again.')
+        return 1
+    QTMListener(s['qtm_host'], int(s['qtm_port']), hub.qtm_event, hub.set_status).start()
+    CaptureWatcher(s['data_root'], hub.capture, hub.set_status).start()
+    url = 'http://localhost:%d/' % s['port']
+    print('No Brand Live Pen is running:', url)
+    print('Captures folder:', s['data_root'])
+    print('QTM real-time:', '%s:%s' % (s['qtm_host'], s['qtm_port']))
+    print('Session log:', s['log_dir'])
+    print('Execution Lab from:', app_www or 'the copy bundled with this Live Pen')
+    print('Keep this window open. Close it to stop.')
+    if s.get('open_browser'):
+        threading.Timer(1.0, lambda: webbrowser.open(url)).start()
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

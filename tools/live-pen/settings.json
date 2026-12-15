@@ -1,0 +1,9 @@
+{
+  "_about": "No Brand Live Pen settings. Edit and restart the Live Pen to apply.",
+  "data_root": "~/Documents/Baseball/Data",
+  "qtm_host": "127.0.0.1",
+  "qtm_port": 22223,
+  "port": 8765,
+  "log_dir": "~/Documents/NoBrand Live Pen/sessions",
+  "open_browser": true
+}

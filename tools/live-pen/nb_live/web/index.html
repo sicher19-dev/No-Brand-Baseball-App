@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live Pen · No Brand Baseball Analytics</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0b0d;--panel:#131316;--panel2:#191920;--ink:#efece4;--mute:#8e8e96;--dim:#5c5c63;--gold:#f5b700;--line:#232328;--green:#4caf6d;--red:#d65c5c;--blue:#6aa5d6}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:'Archivo',system-ui,sans-serif;font-size:14px}
+header{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.mark{width:34px;height:34px;border-radius:9px;background:var(--gold);color:#0b0b0d;font-weight:900;display:flex;align-items:center;justify-content:center;letter-spacing:-1px}
+.kicker{font-size:10px;letter-spacing:1.6px;text-transform:uppercase;color:var(--gold);font-weight:700}
+h1{font-size:18px;margin:0;font-weight:900}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.chip{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12px;color:var(--mute);white-space:nowrap}
+.chip b{color:var(--ink)} .chip.ok{border-color:#2d5a3c}.chip.ok b{color:var(--green)} .chip.bad{border-color:#5a2d2d}.chip.bad b{color:var(--red)} .chip.rec{border-color:var(--red);background:rgba(214,92,92,.15)}.chip.rec b{color:#fff}
+main{display:grid;grid-template-columns:minmax(380px,1fr) minmax(380px,.9fr);height:calc(100% - 57px)}
+main.wide{grid-template-columns:1fr 0}
+iframe{width:100%;height:100%;border:0;border-right:1px solid var(--line);background:var(--bg)}
+#side{overflow:auto;padding:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h2{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--mute);margin:0 0 10px;font-weight:700;display:flex;justify-content:space-between;gap:8px}
+.card h2 small{letter-spacing:0;text-transform:none;font-weight:500;color:var(--dim)}
+.big{font-size:22px;font-weight:900;margin:0 0 2px}.sub{color:var(--mute);font-size:13px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.tile{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px}
+.tile .k{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--mute);font-weight:700}
+.tile .v{font-weight:900;font-size:22px;line-height:1.1;margin-top:3px;font-variant-numeric:tabular-nums}
+.tile .n{font-size:11px;color:var(--dim);margin-top:2px}
+table{width:100%;border-collapse:collapse;font-size:12px}th{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--mute);text-align:left;padding:5px;border-bottom:1px solid var(--line)}
+td{padding:6px 5px;border-bottom:1px solid #1b1b1f;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.new td{background:rgba(245,183,0,.10)}
+.mono{font-family:'JetBrains Mono',monospace}
+.note{font-size:12px;color:var(--dim);line-height:1.45;margin-top:8px}
+.btn{background:transparent;border:1px solid var(--line);border-radius:8px;padding:5px 10px;color:var(--ink);font:inherit;font-size:12px;cursor:pointer}
+.g{color:var(--green)}.r{color:var(--red)}.m{color:var(--mute)}
+</style>
+</head>
+<body>
+<header>
+  <div class="mark">NB</div>
+  <div><div class="kicker">No Brand Baseball Analytics</div><h1>Live Pen</h1></div>
+  <div class="chips">
+    <span class="chip" id="cQtm">Mocap <b>…</b></span>
+    <span class="chip" id="cData">Captures <b>…</b></span>
+    <span class="chip" id="cFeed">Radar feed <b>…</b></span>
+    <button class="btn" id="wide">Execution Lab full width</button>
+  </div>
+</header>
+<main id="main">
+  <iframe id="pen" src="lab/execution/pen.html" allow="camera; microphone; fullscreen" title="Execution Lab"></iframe>
+  <section id="side">
+    <div class="card" id="signCard" hidden><h2>Coach sign-in <small>for the live radar feed</small></h2>
+      <div class="sub">Your No Brand app coach login: username or email. It stays signed in on this computer.</div>
+      <form id="signForm" style="display:grid;gap:6px;margin-top:8px">
+        <input id="em" type="text" placeholder="Username or email" autocomplete="username" autocapitalize="off" spellcheck="false" style="background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px;color:var(--ink)">
+        <input id="pw" type="password" placeholder="Password" autocomplete="current-password" style="background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px;color:var(--ink)">
+        <button class="btn" type="submit">Sign in</button><div class="note" id="signMsg"></div></form></div>
+    <div class="card"><h2>Latest pitch <small id="latestWhen"></small></h2><div id="latest"><div class="sub">Waiting for the first capture.</div></div></div>
+    <div class="card"><h2>This session <small id="count"></small></h2>
+      <table><thead><tr><th>Time</th><th>Pitcher</th><th>Capture</th><th>Pitch</th><th>Miss</th><th>Score</th><th>Mechanics</th></tr></thead><tbody id="rows"></tbody></table>
+      <div class="note" id="howNote">Each mocap capture is matched to the Execution Lab pitch that lands while it is recording. Mechanics fill in when Theia processes the capture. They are provisional until checked against the Visual3D report.</div>
+    </div>
+    <div class="card"><h2>Mocap events <small>from QTM</small></h2><div id="events" class="mono note" style="margin:0"></div></div>
+  </section>
+</main>
+<script src="vendor/supabase.js"></script>
+<script src="config.js"></script>
+<script type="module">
+import { score } from './lab/execution/engine.js';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const hm = t => t ? new Date(t * 1000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' }) : '–';
+const TYPE = { FB: 'Fastball', SI: 'Sinker', CT: 'Cutter', SL: 'Slider', SW: 'Sweeper', CB: 'Curveball', CH: 'Changeup', SPL: 'Splitter' };
+const loadedAt = Date.now() / 1000;
+let S = null;
+
+// ---------- Execution Lab pitches: read from this origin's storage (the bullpen page saves there) ----------
+const known = new Map();   // sid#seq -> fingerprint
+let first = true;
+function penDB() { try { return JSON.parse(localStorage.getItem('nb_pen_v1') || 'null'); } catch (e) { return null; } }
+function missOf(p) { return p.t && p.a ? Math.hypot(p.a[0] - p.t[0], p.a[1] - p.t[1]) * 12 : null; }
+async function syncPitches() {
+  const db = penDB(); if (!db || !Array.isArray(db.sessions)) { first = false; return; }
+  const anchor = db.anchor || 10;
+  for (const s of db.sessions) for (const p of s.pitches || []) {
+    const key = s.id + '#' + p.seq, fp = JSON.stringify([p.t, p.a, p.type]);
+    if (known.get(key) === fp) continue;
+    const isNew = !known.has(key); known.set(key, fp);
+    if (first) continue;                 // pitches already saved before this screen opened are history, not live
+    const d = missOf(p);
+    const body = { sid: s.id, pitcher: s.pitcher, seq: p.seq, type: p.type, t: p.t || null, a: p.a || null, src: p.src || null, play: p.play || null,
+                   miss_in: d == null ? null : +d.toFixed(1), score: d == null ? null : Math.round(score(d, anchor)) };
+    if (isNew) body.arrived = Date.now() / 1000;
+    try { await fetch('/api/pitch', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); } catch (e) {}
+  }
+  first = false;
+}
+window.addEventListener('storage', e => { if (e.key === 'nb_pen_v1') syncPitches(); });
+
+// ---------- radar feed state, read off the bullpen page itself ----------
+function feedState() {
+  try {
+    const doc = $('pen').contentDocument, n = doc && doc.getElementById('liveNote'), bar = doc && doc.getElementById('liveBar');
+    const txt = (bar && !bar.hidden && bar.textContent) || (n && n.textContent) || '';
+    if (/live|Live/.test(bar && !bar.hidden ? bar.textContent : '')) return ['ok', 'live'];
+    if (/ready/i.test(txt)) return ['ok', 'ready'];
+    if (/Sign in/i.test(txt)) return ['bad', 'coach sign-in needed'];
+    if (/not set up|Could not reach/i.test(txt)) return ['bad', 'off'];
+    return ['', txt ? txt.split('.')[0].slice(0, 30) : '…'];
+  } catch (e) { return ['', '…']; }
+}
+
+// ---------- render ----------
+function mechTiles(m) {
+  if (!m) return '';
+  const t = (k, v, n) => `<div class="tile"><div class="k">${k}</div><div class="v">${v ?? '–'}</div><div class="n">${n || ''}</div></div>`;
+  const ms = x => x == null ? '' : `${x > 0 ? '+' : ''}${x} ms from release`;
+  return `<div class="tiles">
+    ${t('Pelvis', m.pelvis_peak_dps != null ? m.pelvis_peak_dps + '°/s' : null, ms(m.pelvis_peak_ms))}
+    ${t('Torso', m.torso_peak_dps != null ? m.torso_peak_dps + '°/s' : null, ms(m.torso_peak_ms))}
+    ${t('Arm', m.upper_arm_peak_dps != null ? m.upper_arm_peak_dps + '°/s' : null, ms(m.upper_arm_peak_ms))}
+    ${t('Sequence', m.sequence_in_order ? '<span class="g">In order</span>' : '<span class="r">Out</span>', (m.sequence || []).join(' → ').replace('upper_arm', 'arm'))}
+    ${t('Hip-shoulder sep', m.max_separation_deg != null ? m.max_separation_deg + '°' : null, ms(m.max_separation_ms))}
+    ${t('Stride', m.stride_pct_height != null ? m.stride_pct_height + '%' : (m.stride_m != null ? m.stride_m + ' m' : null), m.stride_note || (m.stride_pct_height != null ? 'of height' : ''))}
+  </div><div class="note">Hand speed ${m.hand_speed_mph ?? '–'} mph at the wrist. Theia poses, filtered at 20 Hz. Provisional until checked against the Visual3D report.</div>`;
+}
+function pitchFor(c) {
+  return S.pitches.find(p => (p.take != null && p.take === c.take) || p.capture_guess === c.key);
+}
+function render() {
+  if (!S) return;
+  const st = S.status, q = st.qtm;
+  $('cQtm').className = 'chip ' + (st.capturing ? 'rec' : q === 'connected' ? 'ok' : 'bad');
+  $('cQtm').innerHTML = 'Mocap <b>' + (st.capturing ? '● recording' : q === 'connected' ? 'connected' : esc(q || '…')) + '</b>';
+  $('cQtm').title = st.qtm_error || st.qtm_version || '';
+  $('cData').className = 'chip ' + (st.data_root_found ? 'ok' : 'bad');
+  $('cData').innerHTML = 'Captures <b>' + (st.data_root_found ? 'watching' : 'folder not found') + '</b>'; $('cData').title = st.data_root || '';
+  const [fc, ft] = feedState(); $('cFeed').className = 'chip ' + fc; $('cFeed').innerHTML = 'Radar feed <b>' + esc(ft) + '</b>';
+
+  // captures taken since this screen opened, plus anything from today if none yet
+  const caps = S.captures.filter(c => !c.from_scan_at_start || (c.t_video || 0) > loadedAt - 60);
+  const show = (caps.length ? caps : S.captures).slice().reverse();
+  $('count').textContent = caps.length ? `${caps.length} capture${caps.length === 1 ? '' : 's'} since this screen opened` : (S.captures.length ? 'earlier captures today (none live yet)' : '');
+  $('rows').innerHTML = show.slice(0, 60).map((c, i) => {
+    const p = pitchFor(c), m = c.mechanics;
+    return `<tr class="${i === 0 && caps.length ? 'new' : ''}"><td>${hm(c.t_video)}</td><td>${esc(c.player)}</td><td>${esc(c.measurement.replace(/^Pitch [RL]H Markerless /, '#'))}${c.take ? ' <span class="m">take ' + c.take + '</span>' : ''}</td>
+      <td>${p ? esc((TYPE[p.type] || p.type || '') + ' ' + p.seq) : '<span class="m">–</span>'}</td><td>${p && p.miss_in != null ? p.miss_in + '"' : '–'}</td><td>${p && p.score != null ? p.score : '–'}</td>
+      <td>${m ? `${m.pelvis_peak_dps}/${m.torso_peak_dps} °/s · sep ${m.max_separation_deg ?? '–'}° · ${m.sequence_in_order ? '<span class="g">seq ✓</span>' : '<span class="r">seq ✗</span>'}` : c.mech_error ? '<span class="r">' + esc(c.mech_error.slice(0, 40)) + '</span>' : '<span class="m">waiting for Theia</span>'}</td></tr>`;
+  }).join('') || '<tr><td colspan="7" class="m">No captures yet.</td></tr>';
+
+  // latest card: newest capture, or a take still waiting for its files
+  const lastTake = S.takes[S.takes.length - 1], c = show[0];
+  let html = '';
+  if (lastTake && !lastTake.capture && (!c || (lastTake.t_start > (c.t_video || 0)))) {
+    const p = S.pitches.find(p => p.take === lastTake.id);
+    html = `<div class="big">Take ${lastTake.id}${lastTake.t_stop ? '' : ' <span class="r">● recording</span>'}</div><div class="sub">Started ${hm(lastTake.t_start)}${lastTake.t_saved ? ', saved ' + hm(lastTake.t_saved) : ''}. Waiting for the capture files.</div>${p ? `<div class="sub">${esc(TYPE[p.type] || p.type)} ${p.seq}: miss ${p.miss_in ?? '–'}", score ${p.score ?? '–'}</div>` : ''}`;
+    $('latestWhen').textContent = hm(lastTake.t_start);
+  } else if (c) {
+    const p = pitchFor(c);
+    html = `<div class="big">${esc(c.player)} · ${esc(c.measurement)}</div><div class="sub">${c.cameras} camera${c.cameras === 1 ? '' : 's'}${c.take ? ', take ' + c.take : ''}${c.comment ? ' · “' + esc(c.comment) + '”' : ''}</div>`
+      + (p ? `<div class="tiles"><div class="tile"><div class="k">Pitch</div><div class="v">${esc(TYPE[p.type] || p.type || '–')}</div><div class="n">#${p.seq} in the bullpen</div></div><div class="tile"><div class="k">Miss</div><div class="v">${p.miss_in != null ? p.miss_in + '"' : '–'}</div><div class="n">${p.miss_in != null && p.miss_in <= 3 ? 'within one ball' : p.t ? 'from the target' : 'no target set'}</div></div><div class="tile"><div class="k">Score</div><div class="v">${p.score ?? '–'}</div><div class="n">100 on target</div></div></div>`
+             : '<div class="note">No Execution Lab pitch matched to this capture.</div>')
+      + (c.mechanics ? mechTiles(c.mechanics) : `<div class="note">${c.mech_error ? 'Mechanics could not be read: ' + esc(c.mech_error) : 'Mechanics appear when Theia processes this capture.'}</div>`);
+    $('latestWhen').textContent = hm(c.t_video);
+  }
+  if (html) $('latest').innerHTML = html;
+  $('events').innerHTML = S.events.slice().reverse().slice(0, 12).map(e => hm(e.t) + '  ' + esc(e.name)).join('<br>') || 'None yet. Mocap events show here once QTM is connected.';
+}
+async function tick() {
+  try { const r = await fetch('/api/state'); S = await r.json(); } catch (e) { $('cQtm').innerHTML = 'Mocap <b>Live Pen stopped</b>'; $('cQtm').className = 'chip bad'; }
+  await syncPitches(); render();
+}
+// ---------- coach sign-in (same browser storage as the bullpen page) ----------
+const cfg = window.NBB_CONFIG || {};
+let sb = null; try { if (cfg.supabaseUrl && window.supabase) sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true } }); } catch (e) {}
+setInterval(() => { const [, t] = feedState(); $('signCard').hidden = !(sb && /sign-in/.test(t)); }, 1000);
+$('signForm').onsubmit = async ev => {
+  ev.preventDefault(); $('signMsg').textContent = 'Signing in…';
+  // same rule as the app: a coach username lives at <username>@coaches.nobrandbaseball.app
+  const v = $('em').value.trim(), email = v.includes('@') ? v.toLowerCase() : v.toLowerCase().replace(/[^a-z0-9]/g, '') + '@coaches.nobrandbaseball.app';
+  const r = await sb.auth.signInWithPassword({ email, password: $('pw').value });
+  if (r.error && !v.includes('@') && /invalid|credentials/i.test(r.error.message)) { $('signMsg').textContent = 'That username and password did not match.'; return; }
+  if (r.error) { $('signMsg').textContent = r.error.message; return; }
+  $('pw').value = ''; $('signMsg').textContent = 'Signed in. Reloading the bullpen page.'; $('pen').contentWindow.location.reload();
+};
+$('wide').onclick = () => { const w = $('main').classList.toggle('wide'); $('wide').textContent = w ? 'Show mocap' : 'Execution Lab full width'; };
+tick(); setInterval(tick, 1000);
+</script>
+</body>
+</html>

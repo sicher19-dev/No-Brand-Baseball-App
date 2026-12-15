@@ -1,0 +1,23 @@
+NO BRAND BASEBALL ANALYTICS - LIVE PEN
+
+Start:  double-click "Start Live Pen.bat". A black window opens (keep it open)
+        and the Live Pen screen opens in the browser at http://localhost:8765
+Stop:   close the black window.
+
+The screen
+  Left:  the Execution Lab bullpen page from the No Brand app: targets, the
+         live radar feed, misses and scores, the live camera. The first time,
+         sign in as a coach in the box on the right (same login as the No
+         Brand app; the live feed needs it), then Go live on the left.
+  Right: mocap. Every QTM capture shows up as it lands, matched to the
+         Execution Lab pitch that came in while it was recording. Mechanics
+         (pelvis/torso/arm peaks, sequence, hip-shoulder separation, stride)
+         fill in when Theia processes the capture. They are provisional until
+         checked against the Visual3D report.
+
+What it reads (it never writes there, and never controls QTM)
+  QTM real-time events on this computer, port 22223
+  Captures in Documents\Baseball\Data\<player>\<session>\
+Session log: Documents\NoBrand Live Pen\sessions\ (one file per day)
+Settings:    settings.json in this folder
+Details:     README.md in this folder

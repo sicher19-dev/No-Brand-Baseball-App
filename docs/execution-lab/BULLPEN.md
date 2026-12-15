@@ -200,6 +200,12 @@ real camera, no real message, and not inside the iPhone app.
 The high-speed cameras do not appear here over the network. Either one works
 only if it has a video output that a capture stick can read.
 
+## In the lab: the Live Pen
+
+`tools/live-pen/` runs this page on the mocap laptop next to QTM and Theia, on one screen: the page on the
+left, each mocap capture and its mechanics on the right, paired with the pitch that landed while QTM was
+recording. It serves this page from `www/` (no copy). See `tools/live-pen/README.md`.
+
 ## Not built yet
 
 - Per-pitch high-speed clips inside the page (see above).

@@ -16,3 +16,5 @@ private/
 
 # Execution Lab: clip maps carry provider video URLs; local only
 www/lab/execution/data/*-clips.json
+tools/live-pen/sessions/
+__pycache__/
