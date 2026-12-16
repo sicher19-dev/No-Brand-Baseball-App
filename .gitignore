@@ -18,3 +18,4 @@ private/
 www/lab/execution/data/*-clips.json
 tools/live-pen/sessions/
 __pycache__/
+tools/live-pen/edger_frames/

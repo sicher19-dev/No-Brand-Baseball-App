@@ -7,6 +7,8 @@
                          with the Live Pen screen. A copy that is not in a checkout falls back on
                          nb_live/web/, which then has to carry its own copy of those files.
   /api/state             everything the screen needs, polled once a second
+  /edger/frame.jpg       the Edgertronic's newest live-view frame, for the Execution Lab's live camera
+  /edger/status          whether the Edgertronic answers
   /api/pitch  (POST)     the screen reports an Execution Lab pitch as it lands; the server pairs it with a take
 
 Listens on 127.0.0.1 only: nothing on the network can reach it, and Windows does not ask about the firewall.
@@ -147,7 +149,7 @@ def _inside(root, rel):
     return full if (full == root or full.startswith(root + os.sep)) and os.path.isfile(full) else None
 
 
-def make_handler(hub, app_www=None):
+def make_handler(hub, app_www=None, edger=None):
     class H(BaseHTTPRequestHandler):
         server_version = 'NoBrandLivePen/1'
 
@@ -172,6 +174,11 @@ def make_handler(hub, app_www=None):
             path = urlparse(self.path).path
             if path == '/api/state':
                 return self._send(200, hub.state())
+            if path == '/edger/status':
+                return self._send(200, edger.status() if edger else {'ok': False, 'error': 'off'})
+            if path == '/edger/frame.jpg':
+                b = edger.latest() if edger else None
+                return self._send(200, b, 'image/jpeg') if b else self._send(503, {'error': 'Edgertronic not answering'})
             rel = path.lstrip('/')
             if path in ('/', '/index.html'):
                 full = _inside(WEB, 'index.html')          # the Live Pen screen, never the app's own index
@@ -211,7 +218,7 @@ class _OneServer(ThreadingHTTPServer):
         super().server_bind()
 
 
-def serve(hub, port, app_www=None):
-    httpd = _OneServer(('127.0.0.1', port), make_handler(hub, app_www))
+def serve(hub, port, app_www=None, edger=None):
+    httpd = _OneServer(('127.0.0.1', port), make_handler(hub, app_www, edger))
     httpd.daemon_threads = True
     return httpd

@@ -7,6 +7,7 @@ import time
 import webbrowser
 
 from .captures import CaptureWatcher
+from .edger import Edger
 from .qtm import QTMListener
 from .server import Hub, find_app_www, serve
 
@@ -18,6 +19,10 @@ DEFAULTS = {
     'port': 8765,
     'log_dir': os.path.join(HERE, 'sessions'),
     'open_browser': True,
+    'edger_host': '10.11.12.13',
+    'edger_record_dir': '',
+    'edger_record_every': 0.5,
+    'edger_record_hours': 4,
     'app_www': None,
 }
 
@@ -41,7 +46,7 @@ def load_settings():
         pass
     except ValueError as e:
         print('settings.json could not be read (%s); using defaults' % e)
-    for k in ('data_root', 'log_dir'):
+    for k in ('data_root', 'log_dir', 'edger_record_dir'):
         s[k] = os.path.expandvars(os.path.expanduser(s[k]))
     return s
 
@@ -54,7 +59,8 @@ def main():
     app_www = find_app_www(s.get('app_www'))
     hub.set_status({'execution_lab_from': app_www or 'bundled copy'})
     try:
-        httpd = serve(hub, s['port'], app_www)
+        edger = Edger(s.get('edger_host'))
+        httpd = serve(hub, s['port'], app_www, edger=edger)
     except OSError as e:
         url = 'http://localhost:%d/' % s['port']
         if _already_running(s['port']):
@@ -67,10 +73,14 @@ def main():
         return 1
     QTMListener(s['qtm_host'], int(s['qtm_port']), hub.qtm_event, hub.set_status).start()
     CaptureWatcher(s['data_root'], hub.capture, hub.set_status).start()
+    if s.get('edger_record_dir'):
+        edger.record(s['edger_record_dir'], float(s['edger_record_every']), float(s['edger_record_hours']))
+        print('Keeping Edgertronic pictures in:', s['edger_record_dir'])
     url = 'http://localhost:%d/' % s['port']
     print('No Brand Live Pen is running:', url)
     print('Captures folder:', s['data_root'])
     print('QTM real-time:', '%s:%s' % (s['qtm_host'], s['qtm_port']))
+    print('Edgertronic:', s.get('edger_host') or 'off')
     print('Session log:', s['log_dir'])
     print('Execution Lab from:', app_www or 'the copy bundled with this Live Pen')
     print('Keep this window open. Close it to stop.')

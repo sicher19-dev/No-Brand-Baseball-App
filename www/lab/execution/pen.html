@@ -185,7 +185,7 @@ label.f{display:grid;gap:4px;font-size:11px;letter-spacing:1px;text-transform:up
     <h2>3 · Video<small>optional · stays on this computer</small></h2>
     <div class="ctl" style="margin-top:0"><button class="btn on" id="impVideo">Load this bullpen's video</button><span class="note" id="vidName" style="margin:0"></span></div>
     <div class="note">Use the camera behind the mound, level with the plate, with the plate and the catcher in frame. On the Pitches tab, <b>Mark pitch times</b> ties the video to the pitches (press Space at each catch) and <b>Calibrate camera</b> draws the target and the pitch on the picture from two taps on the plate.</div>
-    <div class="note">Or go live: on the Pitches tab, <b>Start live camera</b> uses any camera this computer sees as a webcam (a USB webcam, or a camera's HDMI output through a USB capture stick). It records the bullpen, stamps each pitch as it arrives on the live feed, and replays it when you tap it.</div>
+    <div class="note">Or go live: on the Pitches tab, <b>Start live camera</b> uses the Edgertronic when this page runs in the Live Pen, or any camera this computer sees as a webcam (a USB webcam, or a camera's HDMI output through a USB capture stick). It records the bullpen, stamps each pitch as it arrives on the live feed, and replays it when you tap it.</div>
   </div>
   <div class="card">
     <h2>Scoring and data<small>this computer only</small></h2>
@@ -580,16 +580,50 @@ document.addEventListener('keydown', ev => { if (/INPUT|SELECT|TEXTAREA/.test(ev
 // Any camera the computer sees as a webcam: a USB webcam, a phone used as one, or a camera's HDMI output through a
 // USB capture stick. The picture stays on this device. It records from Start to Stop, and each pitch that arrives on
 // the live feed is stamped with its time in the recording, so a tap on a pitch replays it.
+// On the Live Pen the Edgertronic is offered too: the Live Pen passes its live view through at /edger/frame.jpg,
+// and the frames are drawn on a canvas whose stream is recorded like a webcam's. Its live view runs at about
+// 10 frames a second, so the recording here is for finding and replaying pitches; the camera's own clips are the slow motion.
 let cam = { stream: null, rec: null, sid: null, t0: 0, chunks: [], type: '', replay: null, blob: null, name: '', dev: '', err: '' };
+const EDGER = 'edgertronic';
+async function edgerUp() { try { const r = await fetch('/edger/status', { cache: 'no-store' }); return r.ok && !!(await r.json()).ok; } catch (e) { return false; } }
+function edgerStream() {
+  return new Promise((ok, no) => {
+    const cv = document.createElement('canvas'), g = cv.getContext('2d'), img = new Image();
+    let run = true, n = 0, fails = 0, s = null, last = 0;
+    const next = () => { if (!run) return; const wait = Math.max(0, 60 - (performance.now() - last)); setTimeout(() => { if (run) { last = performance.now(); img.src = '/edger/frame.jpg?n=' + (n++); } }, wait); };
+    img.onload = () => {
+      fails = 0;
+      if (cv.width !== img.naturalWidth || cv.height !== img.naturalHeight) { cv.width = img.naturalWidth; cv.height = img.naturalHeight; }
+      g.drawImage(img, 0, 0);
+      if (!s) { s = cv.captureStream(30); const tr = s.getVideoTracks()[0], stop = tr.stop.bind(tr); tr.stop = () => { run = false; stop(); }; ok(s); }
+      next();
+    };
+    img.onerror = () => {
+      if (++fails === 1 && !s) { run = false; return no(new Error('The Edgertronic is not answering.')); }
+      if (fails > 25 && s) { run = false; const tr = s.getVideoTracks()[0]; if (tr.onended) tr.onended(); return; }
+      setTimeout(next, 250);
+    };
+    next();
+  });
+}
 const CAM_LAG = 3.5;   // seconds from release to the pitch arriving here, when the message does not say
 async function startCam(dev) {
   const S = pen(); if (!S) { cam.err = 'Pick one bullpen at the top (or start a new one) first.'; return drawSel(); }
+  const edger = await edgerUp();
+  if (dev === EDGER || (!dev && edger)) {
+    let s; try { s = await edgerStream(); } catch (e) { cam.err = e.message + ' Check its network cable and power, then try again.'; return drawSel(); }
+    return camGo(S, s, EDGER, edger);
+  }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { cam.err = 'This browser does not allow a live camera on this page.'; return drawSel(); }
   let s; try { s = await navigator.mediaDevices.getUserMedia({ audio: false, video: Object.assign({ width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 60 } }, dev ? { deviceId: { exact: dev } } : { facingMode: { ideal: 'environment' } }) }); }
   catch (e) { cam.err = e.name === 'NotAllowedError' ? 'Camera access was refused. Allow the camera for this page in the browser, then try again.' : e.name === 'NotFoundError' ? 'No camera found. Plug it in, then try again.' : 'The camera did not start: ' + e.message; return drawSel(); }
   const tr = s.getVideoTracks()[0];
-  cam = { stream: s, rec: null, sid: S.id, t0: 0, chunks: [], type: '', replay: null, blob: null, name: '', dev: (tr.getSettings && tr.getSettings().deviceId) || dev || '', err: '' };
-  tr.onended = () => { if (cam.stream === s) { cam.err = 'The camera was unplugged or stopped.'; stopCam(); } };
+  return camGo(S, s, (tr.getSettings && tr.getSettings().deviceId) || dev || '', edger);
+}
+async function camGo(S, s, devId, edger) {
+  const tr = s.getVideoTracks()[0];
+  cam = { stream: s, rec: null, sid: S.id, t0: 0, chunks: [], type: '', replay: null, blob: null, name: '', dev: devId, err: '' };
+  tr.onended = () => { if (cam.stream === s) { cam.err = devId === EDGER ? 'The Edgertronic stopped answering. Check its network cable and power.' : 'The camera was unplugged or stopped.'; stopCam(); } };
   if (window.MediaRecorder) {
     cam.type = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'].find(t => MediaRecorder.isTypeSupported(t)) || '';
     try {
@@ -599,7 +633,9 @@ async function startCam(dev) {
       for (const p of S.pitches) delete p.vt;   // times belong to one recording
     } catch (e) { cam.err = 'The picture is live but it is not recording: ' + e.message; }
   }
-  try { const L = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput'); $('camSel').innerHTML = L.map((d, i) => `<option value="${esc(d.deviceId)}"${d.deviceId === cam.dev ? ' selected' : ''}>${esc(d.label || 'Camera ' + (i + 1))}</option>`).join(''); $('camSel').dataset.n = L.length; } catch (e) { $('camSel').dataset.n = 0; }
+  let L = []; try { L = navigator.mediaDevices ? (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput' && d.deviceId) : []; } catch (e) { L = []; }
+  const opts = (edger ? [{ deviceId: EDGER, label: 'Edgertronic' }] : []).concat(L);
+  $('camSel').innerHTML = opts.map((d, i) => `<option value="${esc(d.deviceId)}"${d.deviceId === cam.dev ? ' selected' : ''}>${esc(d.label || 'Camera ' + (i + 1))}</option>`).join(''); $('camSel').dataset.n = opts.length;
   if (VID[S.id]) { URL.revokeObjectURL(VID[S.id]); delete VID[S.id]; }
   st.tab = 'pitches'; render();
 }

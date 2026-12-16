@@ -5,5 +5,9 @@
   "qtm_port": 22223,
   "port": 8765,
   "log_dir": "~/Documents/NoBrand Live Pen/sessions",
-  "open_browser": true
+  "open_browser": true,
+  "edger_host": "10.11.12.13",
+  "_edger": "Edgertronic address for the Execution Lab live camera. Leave empty to turn it off.",
+  "edger_record_dir": "",
+  "_edger_record": "Set a folder (e.g. ~/Documents/NoBrand Live Pen/edger_frames) to keep live-view pictures for testing glove targets."
 }

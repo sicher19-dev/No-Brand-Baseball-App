@@ -60,3 +60,13 @@ No player data is in the repo.
 - Matching TrackMan pitches loaded from a session file after the pen (no arrival time to pair on).
 - The perpendicular camera and the high-speed clips.
 - Per-pitch Theia processing during the pen (a QTM project setting, not this tool).
+
+## Edgertronic in the Execution Lab
+
+The Live Pen passes the Edgertronic's live view through at `/edger/frame.jpg` (camera address: `edger_host` in
+`settings.json`, default `10.11.12.13`). In the Live Pen, the Execution Lab's **Start live camera** uses it: the
+frames are drawn on a canvas and recorded like a webcam, so pitches are stamped and replayed as before. The live
+view runs at about 10 frames a second; the camera's own triggered clips are the slow motion.
+
+Set `edger_record_dir` to keep two live-view pictures a second (stops after `edger_record_hours`, default 4) for
+testing automatic glove targets.
