@@ -66,7 +66,7 @@ tr.sel td{background:var(--gold-soft)}
 .scroll{max-height:420px;overflow:auto;-webkit-overflow-scrolling:touch;margin:0 -14px;padding:0 14px}
 .chip{display:inline-block;min-width:42px;text-align:center;padding:2px 6px;border-radius:6px;font-weight:700;font-family:'JetBrains Mono',monospace;font-size:12px}
 .sel-cap{font-weight:700;font-size:14px}
-.video{position:relative;margin-top:10px;background:#000;border-radius:10px;overflow:hidden;aspect-ratio:16/9}
+.video{position:relative;margin-top:10px;background:#000;border-radius:10px;overflow:hidden;aspect-ratio:var(--ar,16/9)}
 .video video{width:100%;height:100%;display:block;background:#000}
 .video .slot{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--mute);font-size:13px;padding:16px}
 .video .ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -78,6 +78,21 @@ tr.sel td{background:var(--gold-soft)}
 .grid2{display:grid;grid-template-columns:1fr;gap:8px}
 @media(min-width:620px){.grid2{grid-template-columns:1fr 1fr}}
 label.f{display:grid;gap:4px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--mute);font-weight:700}
+/* Wide screens (the Live Pen on a TV, or a desktop): the page uses the full width, and on the Pitches tab the
+   video takes the big left column with the chart and the pitch log beside it. Phones and tablets are unchanged. */
+@media (min-width:1200px){
+  .wrap{max-width:none;padding-left:22px;padding-right:22px}
+  header.top{margin-bottom:8px}
+  .wrap > .card:first-of-type{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 26px;padding:10px 14px}
+  .wrap > .card:first-of-type > .ctl{margin-top:0;width:auto}
+  .wrap > .card:first-of-type > .note{flex-basis:100%;margin-top:0}
+  .pane[data-pane=pitches]:not([hidden]){display:grid;grid-template-columns:minmax(0,1.75fr) minmax(360px,1fr);gap:0 14px;align-items:start}
+  .pane[data-pane=pitches] > #selCard{grid-column:1;grid-row:1 / span 2}
+  .pane[data-pane=pitches] > .card:first-child{grid-column:2;grid-row:1}
+  .pane[data-pane=pitches] > .card:last-child{grid-column:2;grid-row:2}
+  #selCard .video{width:min(100%, calc((100vh - 420px) * var(--arn, 1.778)));margin-left:auto;margin-right:auto}
+  .pane[data-pane=read]:not([hidden]),.pane[data-pane=pens]:not([hidden]),.pane[data-pane=setup]:not([hidden]){max-width:1100px;margin:0 auto}
+}
 </style>
 </head>
 <body>
@@ -567,6 +582,9 @@ $('overlay').addEventListener('click', ev => {
   if (Math.abs(ax) < 1e-4) { cal.taps = []; $('vidNote').textContent = 'Those two taps sit on one spot. Tap the two edges of the plate again.'; return; }
   S.cal = { u0: (B1[0] + B3[0]) / 2, ax, v0: (B1[1] + B3[1]) / 2, az: Math.abs(ax) * aspect }; stopCal(); save(); drawSel();
 });
+$('player').addEventListener('loadedmetadata', fitVideo); $('player').addEventListener('resize', fitVideo);
+// The video box takes the picture's own shape (the Edgertronic is nearly square), so there are no black bars.
+function fitVideo() { const v = $('player'), b = $('video'); if (v.videoWidth && v.videoHeight) { b.style.setProperty('--ar', v.videoWidth + '/' + v.videoHeight); b.style.setProperty('--arn', (v.videoWidth / v.videoHeight).toFixed(4)); } }
 $('player').addEventListener('loadedmetadata', drawOverlay); window.addEventListener('resize', drawOverlay);
 // Marking: one press at each catch, in pitch order, starting from the selected pitch or the first one without a time.
 function startMark() { const S = st.sel ? st.sel.S : pen(); if (!S) return; const from = st.sel ? S.pitches.indexOf(st.sel) : Math.max(0, S.pitches.findIndex(p => p.vt == null)); mark = { on: true, list: S.pitches.slice(from), i: 0 }; stopAt = null; $('player').play().catch(() => {}); drawSel(); }
