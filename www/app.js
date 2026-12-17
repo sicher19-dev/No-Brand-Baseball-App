@@ -147,8 +147,7 @@
     $('assess-disabled').hidden = on; $('assess-enabled').hidden = !on;
     renderDrills(on ? (roster.drills || []) : []);
     $('msg-disabled').hidden = on; $('msg-enabled').hidden = !on;
-    $('coach-label-1').textContent = COACH_LABEL;
-    $('assess-hint').textContent = B.MAX_HINT + ', under ' + B.MAX_MB + ' MB';
+    $('assess-hint').textContent = 'about 5 minutes, under ' + B.MAX_MB + ' MB';
     $('msg-input').placeholder = 'Message ' + COACH_LABEL;
     if (on) { loadAssessments(p); loadThread(p); loadPrograms(p); }
   }
