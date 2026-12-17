@@ -10,7 +10,7 @@ window.NBB_BACKEND = (function () {
   var BUCKET = 'assessments';
   var MAX_MB = Number(cfg.maxVideoMB) > 0 ? Number(cfg.maxVideoMB) : 50;
   var MAX_BYTES = MAX_MB * 1024 * 1024;
-  var MAX_HINT = MAX_MB >= 200 ? 'about two minutes' : 'about 30 seconds at normal quality';
+  var MAX_HINT = MAX_MB >= 500 ? 'about 5 minutes' : MAX_MB >= 200 ? 'about two minutes' : 'about 30 seconds at normal quality';
 
   function enabled() {
     return !!(cfg.supabaseUrl && cfg.supabaseAnonKey && window.supabase && window.supabase.createClient);
