@@ -116,7 +116,7 @@ async function plan(p: Payload): Promise<{ note: Note; devices: { token: string;
     }
     const name = await pitcherName(r.pitcher_id);
     return {
-      note: { title: `${name} sent a video`, body: trim(r.note) || "Tap to review it.", hash: `#/coach/${encodeURIComponent(r.pitcher_id)}` },
+      note: { title: r.drill_title ? `${name} sent a video: ${r.drill_title}` : `${name} sent a video`, body: trim(r.note) || "Tap to review it.", hash: `#/coach/${encodeURIComponent(r.pitcher_id)}` },
       devices: await devicesForCoaches(r.user_id),
     };
   }

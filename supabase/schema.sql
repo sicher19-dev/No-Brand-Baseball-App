@@ -413,3 +413,22 @@ begin
 end $$;
 revoke all on function public.log_report_open(text, text) from public, anon;
 grant execute on function public.log_report_open(text, text) to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Drills (added 2026-12-17). Each drill on the pitcher's page has a demo video and its own upload. The list
+-- (name, cues, file name) lives in www/roster.js under "drills"; the demo files live in this private bucket,
+-- readable by anyone signed in and added from the dashboard only. Uploads carry the drill they are for.
+-- ---------------------------------------------------------------------------
+alter table public.assessments add column if not exists drill_id text;
+alter table public.assessments add column if not exists drill_title text;
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('drills', 'drills', false, 209715200, array['video/mp4', 'video/quicktime'])
+on conflict (id) do update
+  set public = false,
+      file_size_limit = excluded.file_size_limit,
+      allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "drills bucket: signed in watches" on storage.objects;
+create policy "drills bucket: signed in watches" on storage.objects
+  for select to authenticated using (bucket_id = 'drills');
