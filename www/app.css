@@ -141,3 +141,8 @@ textarea:focus{border-color:var(--gold)}
 /* Coach page: when the pitcher last opened each item */
 .card-meta.opened,.item-meta.opened{color:var(--green)}
 .cp-opened{margin:14px 0 0}
+
+/* Drills: demo video + its own upload, inside the assessment section */
+.drill{margin-bottom:10px}
+.drill-title{font-weight:700;font-size:16px;margin-bottom:6px}
+.drill-step{margin-top:14px}

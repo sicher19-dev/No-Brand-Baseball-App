@@ -139,13 +139,13 @@
         '<span class="hero-cta">Open report &rarr;</span>' +
       '</a>' : '';
 
-    $('report-groups').innerHTML = reportGroupsHtml(reports, function (r) { return '#/r/' + r.id; });
-    $('empty').hidden = reports.length > 0;
+    paintHomeGroups(reports);
     renderBioOffer();
 
     // Backend-powered sections
     var on = !!(session && session.backend);
     $('assess-disabled').hidden = on; $('assess-enabled').hidden = !on;
+    renderDrills(on ? (roster.drills || []) : []);
     $('msg-disabled').hidden = on; $('msg-enabled').hidden = !on;
     $('coach-label-1').textContent = COACH_LABEL;
     $('assess-hint').textContent = B.MAX_HINT + ', under ' + B.MAX_MB + ' MB';
@@ -174,7 +174,15 @@
     var reports = (p.reports || []).slice();
     reports.sort(function (a, b) { return (b.updated || '').localeCompare(a.updated || ''); });
     reports = programCards(p.id).concat(reports);
-    $('report-groups').innerHTML = reportGroupsHtml(reports, function (r) { return '#/r/' + r.id; });
+    paintHomeGroups(reports);
+  }
+  // Throwing program and bullpen plan sit above the assessment section, everything else below the messages.
+  var TOP_KINDS = ['program', 'pen'];
+  function paintHomeGroups(reports) {
+    var href = function (r) { return '#/r/' + r.id; };
+    var top = function (r) { return TOP_KINDS.indexOf(r.kind) > -1; };
+    $('report-groups-top').innerHTML = reportGroupsHtml(reports.filter(top), href);
+    $('report-groups').innerHTML = reportGroupsHtml(reports.filter(function (r) { return !top(r); }), href);
     $('empty').hidden = reports.length > 0;
   }
   async function openProgram(cardId, p, token) {
@@ -226,7 +234,7 @@
       btn.disabled = true; btn.textContent = 'Uploading…';
       setStatus(id('status'), opts.uploading, 'info');
       try {
-        await B.uploadAssessment(p, pending, $(id('note')).value.trim(), opts.by());
+        await B.uploadAssessment(p, pending, $(id('note')).value.trim(), opts.by(), opts.drill);
         setStatus(id('status'), opts.done(p), 'good');
         cancel();
         if (opts.after) opts.after(p);
@@ -245,6 +253,64 @@
     return a.uploaded_by_role === 'coach' ? 'Recorded in person' + (a.uploaded_by_name ? ' by ' + a.uploaded_by_name : '') : '';
   }
 
+  // ---------- drills: demo video + its own upload ----------
+  // roster.drills = [{ id, title, cues, video }]. "video" is a file name in the private "drills" bucket, so only
+  // signed-in players and coaches can watch it. Adding a drill is a roster change; it needs no app update.
+  var drillsShown = '[]';
+  function renderDrills(drills) {
+    $('assess-other-title').hidden = !drills.length;
+    var key = JSON.stringify(drills);
+    if (key === drillsShown) return;   // a repaint must not wipe a video the player is about to send
+    drillsShown = key;
+    $('drill-list').innerHTML = drills.map(function (d, i) {
+      var px = 'drill-' + i + '-';
+      return '<div class="panel drill" data-i="' + i + '">' +
+        '<div class="drill-title">' + esc(d.title) + '</div>' +
+        (d.cues ? '<div class="panel-text">' + esc(d.cues) + '</div>' : '') +
+        '<div class="row"><button class="btn-ghost js-demo" type="button">Watch how to do it</button></div>' +
+        '<video class="cp-video js-demo-video" controls playsinline loop hidden></video>' +
+        '<div class="panel-text muted drill-step">Then send us yours:</div>' +
+        '<div class="row">' +
+          '<label class="btn-primary btn-file">Record video<input type="file" accept="video/*" capture="environment" id="' + px + 'record" hidden></label>' +
+          '<label class="btn-ghost btn-file">Choose from library<input type="file" accept="video/*" id="' + px + 'pick" hidden></label>' +
+        '</div>' +
+        '<div id="' + px + 'preview" hidden>' +
+          '<video class="cp-video" id="' + px + 'video" controls playsinline muted></video>' +
+          '<div class="meta mono" id="' + px + 'meta"></div>' +
+          '<textarea id="' + px + 'note" rows="2" placeholder="Anything we should know? (optional)"></textarea>' +
+          '<div class="row">' +
+            '<button id="' + px + 'send" class="btn-primary" type="button">Send to No Brand</button>' +
+            '<button id="' + px + 'cancel" class="btn-ghost" type="button">Cancel</button>' +
+          '</div>' +
+        '</div>' +
+        '<div id="' + px + 'status" class="status" hidden></div>' +
+      '</div>';
+    }).join('');
+    drills.forEach(function (d, i) {
+      assessUploader('drill-' + i + '-', {
+        pitcher: function () { return session && session.kind === 'pitcher' && pitcherById(session.id); },
+        by: function () { return { role: 'pitcher' }; },
+        drill: { id: d.id, title: d.title },
+        uploading: 'Uploading. Keep the app open until it finishes.',
+        done: function () { return 'Sent. The coaches will see it in their inbox.'; },
+        after: loadAssessments
+      });
+    });
+  }
+  $('drill-list').addEventListener('click', async function (e) {
+    if (!e.target.classList.contains('js-demo')) return;
+    var box = e.target.closest('.drill'), i = box.getAttribute('data-i');
+    var d = JSON.parse(drillsShown)[i], v = box.querySelector('.js-demo-video');
+    e.target.disabled = true;
+    try {
+      v.src = await B.drillUrl(d.video);   // fresh link on every tap: private links run out after an hour
+      v.hidden = false; v.play().catch(function () {});
+      setStatus('drill-' + i + '-status', '');
+    } catch (err) { setStatus('drill-' + i + '-status', 'The video did not load. Check your connection and try again.', 'bad'); }
+    e.target.disabled = false;
+  });
+  function drillLine(a) { return a.drill_title ? '<div class="item-text"><b>' + esc(a.drill_title) + '</b></div>' : ''; }
+
   // ---------- assessments (pitcher) ----------
   async function loadAssessments(p) {
     try {
@@ -254,6 +320,7 @@
         return '<div class="item">' +
           '<div class="item-head"><span class="item-title">' + esc(fmtWhen(a.created_at)) + '</span>' +
           '<span class="badge ' + (a.reviewed_at ? 'good' : '') + '">' + (a.reviewed_at ? 'Reviewed' : (a.uploaded_by_role === 'coach' ? 'In person' : 'Received')) + '</span></div>' +
+          drillLine(a) +
           (recordedBy(a) ? '<div class="item-meta">' + esc(recordedBy(a)) + '</div>' : '') +
           (a.note ? '<div class="item-text">' + esc(a.note) + '</div>' : '') +
           (a.coach_note ? '<div class="item-reply"><b>' + esc(COACH_LABEL) + ':</b> ' + esc(a.coach_note) + '</div>' : '') +
@@ -399,7 +466,7 @@
     try { inbox = await B.coachInbox(); } catch (e) { console.warn('inbox', e && e.message); }
     function who(id) { var p = pitcherById(id); return p ? p.first + ' ' + p.last + (id === 'demo' ? ' (test account)' : '') : id; }
     function ini(id) { var p = pitcherById(id); return p ? (p.first[0] || '') + (p.last[0] || '') : '?'; }
-    var items = inbox.videos.map(function (a) { return { t: a.created_at, id: a.pitcher_id, kind: 'video', text: a.note || '' }; })
+    var items = inbox.videos.map(function (a) { return { t: a.created_at, id: a.pitcher_id, kind: 'video', text: [a.drill_title, a.note].filter(Boolean).join(': ') }; })
       .concat(inbox.messages.map(function (m) { return { t: m.created_at, id: m.pitcher_id, kind: 'message', text: m.body || '' }; }));
     items.sort(function (a, b) { return String(b.t).localeCompare(String(a.t)); });
     $('coach-inbox').innerHTML = items.length ? items.map(function (it) {
@@ -475,6 +542,7 @@
         return '<div class="item" data-id="' + esc(a.id) + '" data-path="' + esc(a.storage_path) + '">' +
           '<div class="item-head"><span class="item-title">' + esc(fmtWhen(a.created_at)) + '</span>' +
           '<span class="badge ' + (a.reviewed_at ? 'good' : (a.uploaded_by_role === 'coach' ? '' : 'gold')) + '">' + (a.reviewed_at ? 'Reviewed' : (a.uploaded_by_role === 'coach' ? 'In person' : 'New')) + '</span></div>' +
+          drillLine(a) +
           (recordedBy(a) ? '<div class="item-meta">' + esc(recordedBy(a)) + '</div>' : '') +
           (a.note ? '<div class="item-text">' + esc(a.note) + '</div>' : '') +
           '<div class="item-meta mono">' + esc(fmtMB(a.size_bytes)) + ' · ' + esc(a.content_type || '') + '</div>' +

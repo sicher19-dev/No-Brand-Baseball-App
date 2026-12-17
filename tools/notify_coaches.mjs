@@ -102,8 +102,8 @@ function compose(groups) {
     }
     for (const v of g.vids) {
       const note = v.note ? ` "${v.note}"` : '';
-      text.push(`Video, ${when(v.created_at)} (${mb(v.size_bytes)})${note}`, '');
-      html.push(`<p style="margin:6px 0"><b>Video</b> <span style="color:#666">${when(v.created_at)} · ${mb(v.size_bytes)}</span>${v.note ? '<br>' + escHtml(v.note) : ''}</p>`);
+      text.push(`Video${v.drill_title ? `: ${v.drill_title}` : ''}, ${when(v.created_at)} (${mb(v.size_bytes)})${note}`, '');
+      html.push(`<p style="margin:6px 0"><b>Video${v.drill_title ? ': ' + escHtml(v.drill_title) : ''}</b> <span style="color:#666">${when(v.created_at)} · ${mb(v.size_bytes)}</span>${v.note ? '<br>' + escHtml(v.note) : ''}</p>`);
     }
     text.push(`Open in the app: ${link}`, '');
     html.push(`<p style="margin:6px 0 14px"><a href="${link}" style="display:inline-block;background:#111;color:#fff;padding:8px 14px;border-radius:8px;text-decoration:none">Open ${escHtml(g.name.split(' ')[0])} in the app</a></p>`);
@@ -214,7 +214,7 @@ if (TEST) {
 
 const cutoff = new Date(Date.now() - STALE_HOURS * 3600 * 1000).toISOString();
 const msgs = await api('/rest/v1/messages?select=id,pitcher_id,body,created_at&sender_role=eq.pitcher&notified_at=is.null&order=created_at.asc&limit=300');
-const vids = await api('/rest/v1/assessments?select=id,pitcher_id,note,size_bytes,created_at&uploaded_by_role=eq.pitcher&notified_at=is.null&order=created_at.asc&limit=300');
+const vids = await api('/rest/v1/assessments?select=id,pitcher_id,note,drill_title,size_bytes,created_at&uploaded_by_role=eq.pitcher&notified_at=is.null&order=created_at.asc&limit=300');
 
 const staleM = msgs.filter(m => m.created_at < cutoff), staleV = vids.filter(v => v.created_at < cutoff);
 const freshM = msgs.filter(m => m.created_at >= cutoff), freshV = vids.filter(v => v.created_at >= cutoff);

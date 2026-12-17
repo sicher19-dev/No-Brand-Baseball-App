@@ -108,12 +108,17 @@
       <div class="row"><button type="button" class="btn-primary js-bio-on">Turn on <span class="bio-label">Face ID</span></button><button type="button" class="btn-ghost js-bio-later">Not now</button></div>
     </div>
 
-    <!-- Remote assessment -->
+    <!-- Throwing program and bullpen plan come first; every other report card is in #report-groups below. -->
+    <div id="report-groups-top"></div>
+
+    <!-- Remote assessment: one card per drill (demo video + its own upload), then any other video -->
     <section class="group" id="assess-section">
       <div class="group-title"><span>Remote Assessment</span><span class="c" id="assess-count"></span></div>
+      <div id="drill-list"></div>
       <div class="panel">
         <div id="assess-disabled" class="panel-text muted" hidden>Video assessments are not switched on for this account yet.</div>
         <div id="assess-enabled" hidden>
+          <div class="drill-title" id="assess-other-title" hidden>Send any other video</div>
           <div class="panel-text">Record a short mobility video (<span id="assess-hint">about 30 seconds</span>) for <span id="coach-label-1">the coaches</span>. Good light, full body in frame, phone propped up.</div>
           <div class="row">
             <label class="btn-primary btn-file">Record video<input type="file" accept="video/*" capture="environment" id="assess-record" hidden></label>

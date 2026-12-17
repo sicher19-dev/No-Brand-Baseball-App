@@ -112,7 +112,8 @@ window.NBB_BACKEND = (function () {
   }
 
   // by = { role: 'pitcher' | 'coach', name } - a coach can film a pitcher in person and save it to that pitcher's page.
-  async function uploadAssessment(p, file, note, by) {
+  // drill = { id, title } when the video is for one of the drills, so coaches see which one it is.
+  async function uploadAssessment(p, file, note, by, drill) {
     var c = sb(); if (!c) fail('The backend is not set up yet.');
     by = by || { role: 'pitcher' };
     if (file.size > MAX_BYTES) {
@@ -125,13 +126,23 @@ window.NBB_BACKEND = (function () {
     var up = await c.storage.from(BUCKET).upload(path, file, { contentType: file.type || 'video/mp4', upsert: false });
     if (up.error) fail(up.error);
     var s = await session();
-    var ins = await c.from('assessments').insert({
+    var row = {
       pitcher_id: p.id, user_id: s.user.id, storage_path: path,
       note: note || null, size_bytes: file.size, content_type: file.type || null,
       uploaded_by_role: by.role === 'coach' ? 'coach' : 'pitcher', uploaded_by_name: by.name || null
-    }).select().single();
+    };
+    if (drill) { row.drill_id = drill.id; row.drill_title = drill.title; }
+    var ins = await c.from('assessments').insert(row).select().single();
     if (ins.error) fail(ins.error);
     return ins.data;
+  }
+
+  // Demo videos: private bucket every signed-in player and coach can read.
+  async function drillUrl(path) {
+    var c = sb(); if (!c) fail('The backend is not set up yet.');
+    var r = await c.storage.from('drills').createSignedUrl(path, 3600);
+    if (r.error) fail(r.error);
+    return r.data.signedUrl;
   }
 
   async function videoUrl(path) {
@@ -251,7 +262,7 @@ window.NBB_BACKEND = (function () {
   // Everything waiting on a coach, newest first: pitcher videos not yet reviewed and pitcher messages not yet read.
   async function coachInbox() {
     var c = sb();
-    var a = await c.from('assessments').select('id,pitcher_id,created_at,note').eq('uploaded_by_role', 'pitcher').is('reviewed_at', null).order('created_at', { ascending: false }).limit(50);
+    var a = await c.from('assessments').select('*').eq('uploaded_by_role', 'pitcher').is('reviewed_at', null).order('created_at', { ascending: false }).limit(50);
     if (a.error) fail(a.error);
     var m = await c.from('messages').select('id,pitcher_id,created_at,body,sender_name').eq('sender_role', 'pitcher').eq('read_by_coach', false).order('created_at', { ascending: false }).limit(100);
     if (m.error) fail(m.error);
@@ -279,7 +290,7 @@ window.NBB_BACKEND = (function () {
   }
 
   return {
-    logOpen: logOpen, listOpens: listOpens,
+    logOpen: logOpen, listOpens: listOpens, drillUrl: drillUrl,
     enabled: enabled, session: session, myProfile: myProfile,
     signInPitcher: signInPitcher, signInPitcherWith: signInPitcherWith, signInCoach: signInCoach, signOut: signOut,
     registerDevice: registerDevice, unregisterDevice: unregisterDevice,

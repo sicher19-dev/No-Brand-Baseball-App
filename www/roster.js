@@ -1,6 +1,14 @@
 window.NBB_ROSTER = {
-  "updated": "2026-12-10",
+  "updated": "2026-12-17",
   "push": true,
+  "drills": [
+    { "id": "hip-rom", "title": "Hip ROM", "cues": "", "video": "hip-rom.mp4" },
+    { "id": "shoulder-rom", "title": "Shoulder ROM", "cues": "", "video": "shoulder-rom.mp4" },
+    { "id": "active-hip-flexion", "title": "Active Hip Flexion", "cues": "", "video": "active-hip-flexion.mp4" },
+    { "id": "active-hamstring", "title": "Active Hamstring", "cues": "", "video": "active-hamstring.mp4" },
+    { "id": "ankle-rom", "title": "Ankle ROM", "cues": "", "video": "ankle-rom.mp4" },
+    { "id": "t-spine", "title": "T-Spine", "cues": "", "video": "t-spine.mp4" }
+  ],
   "coachTools": [
     {
       "id": "mocap-library",
