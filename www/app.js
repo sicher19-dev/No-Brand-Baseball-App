@@ -951,10 +951,15 @@
       refreshRoster().then(function (changed) { if (changed) renderHome(pitcherById(session.id)); });
       if (session.backend) { var p = pitcherById(session.id); if (p) { loadAssessments(p); loadThread(p); loadPrograms(p); } }
     } else if (session.kind === 'coach') {
-      if (!views.coach.hidden) renderCoach();
-      if (!views.coachPitcher.hidden && coachLoadedId) renderCoachPitcher(coachLoadedId);
+      // Coaches get the newest player list too, so a card added today shows without restarting the app.
+      refreshRoster().then(repaintCoach, repaintCoach);
     }
   });
+  function repaintCoach() {
+    if (!session || session.kind !== 'coach') return;
+    if (!views.coach.hidden) renderCoach();
+    if (!views.coachPitcher.hidden && coachLoadedId) renderCoachPitcher(coachLoadedId);
+  }
 
   // ---------- boot ----------
   if (linkType) { return; } // set-password screen is up; routing resumes after the password is saved
@@ -983,6 +988,7 @@
   route();
   refreshRoster().then(function (changed) {
     if (changed && session && session.kind === 'pitcher' && !views.home.hidden) renderHome(pitcherById(session.id));
+    if (changed) repaintCoach();
   });
 
   if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
