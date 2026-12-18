@@ -1330,6 +1330,14 @@ window.NBB_ROSTER = {
           "title": "Offseason Hitting Plan 2026-27",
           "updated": "2026-12-18",
           "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pdfview.html?f=docs%2Fdavis%2Foffseason-hitting-plan-2026-27.pdf&t=Offseason%20Hitting%20Plan%202026-27"
+        },
+        {
+          "id": "davis-hitting-app",
+          "kind": "player",
+          "legacy": true,
+          "title": "Offseason Hitting Plan 2026-27",
+          "updated": "2026-12-18",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pdfview.html?f=docs%2Fdavis%2Foffseason-hitting-plan-2026-27.pdf&t=Offseason%20Hitting%20Plan%202026-27"
         }
       ]
     },

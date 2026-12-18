@@ -20,6 +20,8 @@
     zone: 'Zone Usage', lab: 'Labs & Tools', snapshot: '2026 Season Snapshot'
   };
   var KIND_ORDER = ['program', 'hitting', 'pen', 'scout', 'reverse', 'grades', 'execution', 'picture', 'player', 'zone', 'snapshot', 'lab'];
+  // A card marked "legacy" is a copy under an older group name, for phone builds that do not know the card's real group yet.
+  function notLegacy(r) { return !r.legacy; }
   var KIND_ICO = {
     program: 'THR', hitting: 'HIT', pen: 'PEN', scout: 'SCT', reverse: 'REV', grades: 'GRD', picture: 'PIC', execution: 'EXE',
     player: 'PLR', zone: 'ZON', lab: 'LAB', snapshot: 'PDF'
@@ -126,7 +128,7 @@
     if (p.hand) chips.push('<span class="chip">' + esc(p.hand) + '</span>');
     $('player-chips').innerHTML = chips.join('');
 
-    var reports = (p.reports || []).slice();
+    var reports = (p.reports || []).filter(notLegacy);
     reports.sort(function (a, b) { return (b.updated || '').localeCompare(a.updated || ''); });
     reports = programCards(p.id).concat(reports);
 
@@ -170,7 +172,7 @@
     } catch (e) { console.warn('programs', e && e.message); }
   }
   function paintHomeReports(p) {
-    var reports = (p.reports || []).slice();
+    var reports = (p.reports || []).filter(notLegacy);
     reports.sort(function (a, b) { return (b.updated || '').localeCompare(a.updated || ''); });
     reports = programCards(p.id).concat(reports);
     paintHomeGroups(reports);
@@ -507,7 +509,7 @@
     if (progShownFor !== id) { progCancel(); setStatus('cp-prog-status', ''); progShownFor = id; }
     $('cp-prog-name').textContent = p.first;
     // Everything on the pitcher's page, opened in the same viewer the pitcher uses.
-    var reports = (p.reports || []).slice();
+    var reports = (p.reports || []).filter(notLegacy);
     reports.sort(function (a, b) { return (b.updated || '').localeCompare(a.updated || ''); });
     var paintReports = function () {
       var opens = opensBy[id];
