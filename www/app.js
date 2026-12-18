@@ -15,13 +15,13 @@
   var COACH_LABEL = CFG.coachLabel || 'the coaches';
 
   var KIND_LABEL = {
-    program: 'Throwing Program', pen: 'Bullpen Plan', scout: 'Scouting Reports', reverse: 'Reverse Reports', grades: 'Pitch Grades',
+    program: 'Throwing Program', hitting: 'Hitting Plan', pen: 'Bullpen Plan', scout: 'Scouting Reports', reverse: 'Reverse Reports', grades: 'Pitch Grades',
     picture: 'Full Picture', execution: 'Execution', player: 'Player Report',
     zone: 'Zone Usage', lab: 'Labs & Tools', snapshot: '2026 Season Snapshot'
   };
-  var KIND_ORDER = ['program', 'pen', 'scout', 'reverse', 'grades', 'execution', 'picture', 'player', 'zone', 'snapshot', 'lab'];
+  var KIND_ORDER = ['program', 'hitting', 'pen', 'scout', 'reverse', 'grades', 'execution', 'picture', 'player', 'zone', 'snapshot', 'lab'];
   var KIND_ICO = {
-    program: 'THR', pen: 'PEN', scout: 'SCT', reverse: 'REV', grades: 'GRD', picture: 'PIC', execution: 'EXE',
+    program: 'THR', hitting: 'HIT', pen: 'PEN', scout: 'SCT', reverse: 'REV', grades: 'GRD', picture: 'PIC', execution: 'EXE',
     player: 'PLR', zone: 'ZON', lab: 'LAB', snapshot: 'PDF'
   };
 
@@ -176,7 +176,7 @@
     paintHomeGroups(reports);
   }
   // Throwing program and bullpen plan sit above the assessment section, everything else below the messages.
-  var TOP_KINDS = ['program', 'pen'];
+  var TOP_KINDS = ['program', 'hitting', 'pen'];
   function paintHomeGroups(reports) {
     var href = function (r) { return '#/r/' + r.id; };
     var top = function (r) { return TOP_KINDS.indexOf(r.kind) > -1; };
