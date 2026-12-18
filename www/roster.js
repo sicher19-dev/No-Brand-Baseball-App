@@ -1271,9 +1271,23 @@ window.NBB_ROSTER = {
       "last": "Nardi",
       "org": "Marlins",
       "level": "MLB",
-      "role": "",
+      "role": "Reliever",
       "hand": "LHP",
       "reports": [
+        {
+          "id": "nardi-pen",
+          "kind": "pen",
+          "title": "Offseason Bullpen Plan 2026-27",
+          "updated": "2026-12-18",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/pens/index.html#nardi"
+        },
+        {
+          "id": "nardi-snapshot-page",
+          "kind": "picture",
+          "title": "2026 Snapshot (interactive)",
+          "updated": "2026-12-18",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-App/docs/nardi/snapshot-2026.html"
+        },
         {
           "id": "nardi-grips",
           "kind": "lab",

@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const RAW = path.join(HERE, 'raw'); fs.mkdirSync(RAW, { recursive: true });
-const IDS = { skenes: 694973, chandler: 696149, gore: 669022, jax: 643377, taylor: 691799, joyce: 690829, dana: 702674, kudrna: 695667, 'white-brandon': 681449, 'white-josh': 687985, panzini: 695556 };
+const IDS = { skenes: 694973, chandler: 696149, gore: 669022, jax: 643377, taylor: 691799, joyce: 690829, dana: 702674, kudrna: 695667, 'white-brandon': 681449, 'white-josh': 687985, panzini: 695556, nardi: 677053 };
 const SPORTS = { 1: 'MLB', 11: 'AAA', 12: 'AA', 13: 'A+', 14: 'A', 16: 'Rk' };
 const UA = { headers: { 'User-Agent': 'Mozilla/5.0 (stats-reader)' } };
 const sleep = ms => new Promise(r => setTimeout(r, ms));

@@ -11,7 +11,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
 // bullpen-plans slug -> roster id
 const PITCHERS = { skenes: 'skenes', chandler: 'chandler', gore: 'gore', jax: 'jax', gtaylor: 'taylor', joyce: 'joyce',
-  dana: 'dana', kudrna: 'kudrna', bwhite: 'white-brandon', jwhite: 'white-josh', panzini: 'panzini' };
+  dana: 'dana', kudrna: 'kudrna', bwhite: 'white-brandon', jwhite: 'white-josh', panzini: 'panzini', nardi: 'nardi' };
 
 const pens = fs.readFileSync(path.join(ROOT, 'www', 'pens', 'index.html'), 'utf8');
 const data = JSON.parse(pens.match(/<script id="data" type="application\/json">([\s\S]*?)<\/script>/)[1]);
