@@ -293,6 +293,21 @@ drop policy if exists "devices: own rows" on public.devices;
 create policy "devices: own rows" on public.devices
   for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
 
+-- A phone keeps one token no matter who signs in on it (added 2026-12-18). If the last login on the phone did
+-- not get to delete its row (session expired, app removed, signed out offline), the row still belongs to that
+-- user, and the next login's upsert was refused (403), so that person got no notifications. Before an insert,
+-- drop a row for the same token that belongs to someone else, so the phone moves to whoever is signed in now.
+create or replace function public.devices_take_over() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  delete from public.devices where token = new.token and user_id <> new.user_id;
+  return new;
+end;
+$$;
+drop trigger if exists devices_take_over on public.devices;
+create trigger devices_take_over before insert on public.devices
+  for each row execute function public.devices_take_over();
+
 -- ---------------------------------------------------------------------------
 -- Last sign-in on the coach list (added 2026-11-22).
 -- auth.users.last_sign_in_at only moves on a password sign-in, and the app keeps a session for weeks,
