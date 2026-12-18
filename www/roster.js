@@ -1316,6 +1316,24 @@ window.NBB_ROSTER = {
       ]
     },
     {
+      "id": "davis",
+      "first": "Henry",
+      "last": "Davis",
+      "org": "Diamondbacks",
+      "level": "MLB",
+      "role": "Catcher",
+      "hand": "",
+      "reports": [
+        {
+          "id": "davis-grips",
+          "kind": "lab",
+          "title": "Pitch Grip Library",
+          "updated": "2026-09-07",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-Pitch-Grip-Library/"
+        }
+      ]
+    },
+    {
       "id": "pence",
       "first": "Striker",
       "last": "Pence",
