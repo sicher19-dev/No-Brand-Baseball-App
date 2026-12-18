@@ -1303,8 +1303,8 @@ window.NBB_ROSTER = {
       "last": "Taylor",
       "org": "Vanderbilt",
       "level": "College",
-      "role": "",
-      "hand": "",
+      "role": "Swingman",
+      "hand": "RHP",
       "reports": [
         {
           "id": "taylor-nate-grips",
