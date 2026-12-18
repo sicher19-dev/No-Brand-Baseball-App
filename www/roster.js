@@ -1,5 +1,5 @@
 window.NBB_ROSTER = {
-  "updated": "2026-12-17",
+  "updated": "2026-12-18",
   "push": true,
   "drills": [
     { "id": "hip-rom", "title": "Hip ROM", "cues": "", "video": "hip-rom.mp4" },
@@ -1258,6 +1258,42 @@ window.NBB_ROSTER = {
         },
         {
           "id": "panzini-grips",
+          "kind": "lab",
+          "title": "Pitch Grip Library",
+          "updated": "2026-09-07",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-Pitch-Grip-Library/"
+        }
+      ]
+    },
+    {
+      "id": "nardi",
+      "first": "Andrew",
+      "last": "Nardi",
+      "org": "Marlins",
+      "level": "MLB",
+      "role": "",
+      "hand": "LHP",
+      "reports": [
+        {
+          "id": "nardi-grips",
+          "kind": "lab",
+          "title": "Pitch Grip Library",
+          "updated": "2026-09-07",
+          "url": "https://sicher19-dev.github.io/No-Brand-Baseball-Pitch-Grip-Library/"
+        }
+      ]
+    },
+    {
+      "id": "taylor-nate",
+      "first": "Nate",
+      "last": "Taylor",
+      "org": "Vanderbilt",
+      "level": "College",
+      "role": "",
+      "hand": "",
+      "reports": [
+        {
+          "id": "taylor-nate-grips",
           "kind": "lab",
           "title": "Pitch Grip Library",
           "updated": "2026-09-07",
