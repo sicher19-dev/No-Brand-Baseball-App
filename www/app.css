@@ -32,6 +32,12 @@ button{font-family:inherit}
 .field span{font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mute);font-weight:600}
 .field input{background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--ink);font-size:17px;padding:13px 14px;font-family:inherit;outline:none;width:100%;-webkit-appearance:none}
 .field input:focus{border-color:var(--gold)}
+.field select{background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--ink);font-size:17px;padding:13px 14px;font-family:inherit;outline:none;width:100%}
+.field select:focus{border-color:var(--gold)}
+.add-player-row{margin-bottom:10px}
+.add-player{margin-bottom:12px}
+.add-player form,.add-player #add-player-done{display:flex;flex-direction:column;gap:12px}
+.add-player [hidden]{display:none !important}
 .btn-primary{margin-top:6px;background:var(--gold);color:#0b0b0d;border:0;border-radius:10px;font-weight:800;font-size:16px;padding:14px;cursor:pointer;letter-spacing:.3px}
 .btn-primary:active{background:var(--gold-dim)}
 .btn-primary[disabled]{opacity:.6}

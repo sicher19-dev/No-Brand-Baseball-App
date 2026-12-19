@@ -44,6 +44,11 @@ jobs:
       - name: Deploy push function
         run: npx --yes supabase@2 functions deploy push --project-ref "$SUPABASE_PROJECT_REF" --no-verify-jwt
 
+      # "Add player" in the coach view. No gateway JWT check: the function checks the caller's token itself
+      # and only lets coaches through.
+      - name: Deploy add-player function
+        run: npx --yes supabase@2 functions deploy add-player --project-ref "$SUPABASE_PROJECT_REF" --no-verify-jwt
+
       # Live radar feed receiver for Execution Lab bullpens. The vendor cannot send a Supabase token, so no JWT check:
       # the key in the URL (RADAR_FEED_KEY) is the gate, and with it unset the function refuses everything.
       - name: Deploy radar-feed function

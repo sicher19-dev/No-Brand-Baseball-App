@@ -28,6 +28,21 @@
   };
 
   var roster = window.NBB_ROSTER || { updated: '', pitchers: [] };
+  // Players added from the coach view live in the backend, not in roster.js. The last list seen is kept on the
+  // device so a player added that way still gets their page when the app opens with no connection.
+  var ADDED_KEY = 'nbb.added';
+  var added = [];
+  try { added = JSON.parse(localStorage.getItem(ADDED_KEY) || '[]') || []; } catch (e) { added = []; }
+  function mergeAdded() {
+    var base = (roster.pitchers || []).filter(function (p) { return !p.added; });
+    var have = {};
+    base.forEach(function (p) { have[p.id] = true; });
+    roster.pitchers = base.concat(added.filter(function (a) { return a && a.id && a.first && a.last && !have[a.id]; }).map(function (a) {
+      return { id: a.id, first: a.first, last: a.last, org: a.org || '', level: a.level || '', role: a.role || '', hand: a.hand || '',
+               reports: Array.isArray(a.reports) ? a.reports : [], added: true };
+    }));
+  }
+  mergeAdded();
   var session = null;          // { kind: 'pitcher', id, backend: bool } | { kind: 'coach', name, email }
   var coachLoadedId = null;    // pitcher currently open in coach view
 
@@ -66,8 +81,30 @@
   }
 
   // ---------- roster ----------
-  var refreshing = null;
+  var refreshing = null, refreshingAll = null;
+  // The newest player list: roster.js from the website, plus the players added from the coach view.
   function refreshRoster() {
+    if (refreshingAll) return refreshingAll;
+    refreshingAll = Promise.all([refreshRosterFile(), refreshAdded()]).then(function (r) {
+      refreshingAll = null;
+      mergeAdded();
+      return !!(r[0] || r[1]);
+    });
+    return refreshingAll;
+  }
+  function refreshAdded() {
+    if (!B || !B.enabled() || !B.listAddedPlayers) return Promise.resolve(false);
+    var wait = new Promise(function (resolve) { setTimeout(function () { resolve(null); }, 6000); });
+    return Promise.race([B.listAddedPlayers().catch(function () { return null; }), wait]).then(function (rows) {
+      if (!rows) return false;
+      var next = JSON.stringify(rows);
+      if (next === JSON.stringify(added)) return false;
+      added = rows;
+      try { localStorage.setItem(ADDED_KEY, next); } catch (e) {}
+      return true;
+    });
+  }
+  function refreshRosterFile() {
     if (refreshing) return refreshing;
     refreshing = new Promise(function (resolve) {
       var before = window.NBB_ROSTER;
@@ -486,6 +523,7 @@
     // in the header either; when it has activity it gets one card at the end of All pitchers so it can be cleared.
     var demo = pitcherById('demo'), od = byId.demo || {};
     var demoBusy = demo && (Number(od.new_assessments) > 0 || Number(od.unread_messages) > 0);
+    $('add-player-open').hidden = !(B.enabled() && B.addPlayer) || !$('add-player-panel').hidden;
     $('coach-all').innerHTML = all.map(card).join('') + (demoBusy ? card(demo) : '');
     $('coach-all-count').textContent = all.length;
     var sum = function (key) { return all.reduce(function (n, p) { return n + Number((byId[p.id] || {})[key] || 0); }, 0); };
@@ -494,6 +532,50 @@
       (demoBusy ? ' · demo account: ' + (Number(od.new_assessments) || 0) + ' videos, ' + (Number(od.unread_messages) || 0) + ' unread' : '');
     $('coach-summary').classList.toggle('link', items.length > 0);
   }
+  // ---------- add a player (coach) ----------
+  function addPlayerKind() {
+    var hitter = $('ap-type').value === 'hitter';
+    $('ap-hand-field').hidden = hitter;
+    $('ap-role-field').hidden = hitter;
+    $('ap-pos-field').hidden = !hitter;
+  }
+  function addPlayerShow(open) {
+    $('add-player-panel').hidden = !open;
+    $('add-player-open').hidden = open;
+    if (open) { $('add-player-done').hidden = true; $('add-player-form').hidden = false; setStatus('ap-status', ''); addPlayerKind(); $('ap-first').focus(); }
+  }
+  $('add-player-open').addEventListener('click', function () { addPlayerShow(true); });
+  $('ap-cancel').addEventListener('click', function () { addPlayerShow(false); });
+  $('ap-close').addEventListener('click', function () { addPlayerShow(false); });
+  $('ap-type').addEventListener('change', addPlayerKind);
+  $('add-player-form').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var hitter = $('ap-type').value === 'hitter';
+    var fields = {
+      first: $('ap-first').value.trim(), last: $('ap-last').value.trim(), org: $('ap-org').value.trim(),
+      level: $('ap-level').value, hand: hitter ? '' : $('ap-hand').value,
+      role: hitter ? $('ap-pos').value.trim() : $('ap-role').value
+    };
+    if (!fields.first || !fields.last) { setStatus('ap-status', 'First name and last name are both needed.', 'bad'); return; }
+    var btn = $('ap-save');
+    btn.disabled = true; setStatus('ap-status', 'Adding…', 'info');
+    try {
+      var p = await B.addPlayer(fields);
+      await refreshRoster();
+      $('add-player-form').reset();
+      $('add-player-form').hidden = true;
+      $('ap-done-name').textContent = p.first + ' ' + p.last;
+      $('ap-done-user').textContent = p.last;
+      $('ap-done-pass').textContent = p.first;
+      $('add-player-done').hidden = false;
+      setStatus('ap-status', '');
+      renderCoach();
+    } catch (err) {
+      setStatus('ap-status', err.message || String(err), 'bad');
+    }
+    btn.disabled = false;
+  });
+
   // Tapping the header counts jumps to the inbox that lists them.
   $('coach-summary').addEventListener('click', function () {
     var g = $('coach-inbox-group'); if (g) g.scrollIntoView({ behavior: 'smooth', block: 'start' });

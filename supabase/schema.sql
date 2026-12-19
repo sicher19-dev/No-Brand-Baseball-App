@@ -309,6 +309,30 @@ create trigger devices_take_over before insert on public.devices
   for each row execute function public.devices_take_over();
 
 -- ---------------------------------------------------------------------------
+-- Players added from the coach view (added 2026-12-19). www/roster.js stays the main list; the app adds these
+-- rows to it, and a roster entry with the same id replaces the row. Anyone can read it (the roster itself is a
+-- public file and the sign-in screen needs the names before anyone is signed in). Rows are written only by
+-- supabase/functions/add-player, which checks the caller is a coach and creates the login.
+-- ---------------------------------------------------------------------------
+create table if not exists public.players (
+  id         text primary key,
+  first      text not null,
+  last       text not null,
+  org        text not null default '',
+  level      text not null default '',
+  role       text not null default '',
+  hand       text not null default '',
+  reports    jsonb not null default '[]'::jsonb,
+  added_by   uuid references auth.users(id) on delete set null,
+  created_at timestamptz not null default now()
+);
+alter table public.players enable row level security;
+drop policy if exists "players: anyone can read" on public.players;
+create policy "players: anyone can read" on public.players
+  for select to anon, authenticated using (true);
+grant select on public.players to anon, authenticated;
+
+-- ---------------------------------------------------------------------------
 -- Last sign-in on the coach list (added 2026-11-22).
 -- auth.users.last_sign_in_at only moves on a password sign-in, and the app keeps a session for weeks,
 -- so the app also stamps the profile each time it opens with a live session (touch_profile). The

@@ -253,6 +253,28 @@ window.NBB_BACKEND = (function () {
     await c.from('devices').delete().eq('token', token);
   }
 
+  // Players added from the coach view (public.players). Readable without signing in, like the roster file.
+  async function listAddedPlayers() {
+    var c = sb(); if (!c) return [];
+    var r = await c.from('players').select('id, first, last, org, level, role, hand, reports').order('created_at', { ascending: true });
+    if (r.error) fail(r.error);
+    return r.data || [];
+  }
+  // Coach only: creates the player's login and their row. Returns the new player.
+  async function addPlayer(fields) {
+    var c = sb(); var s = await session();
+    if (!c || !s) fail('Sign in as a coach first.');
+    var res = await fetch(cfg.supabaseUrl.replace(/\/+$/, '') + '/functions/v1/add-player', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: cfg.supabaseAnonKey, Authorization: 'Bearer ' + s.access_token },
+      body: JSON.stringify(fields)
+    });
+    var out = null;
+    try { out = await res.json(); } catch (e) {}
+    if (!res.ok || !out || !out.player) fail((out && out.error) || 'Could not add the player. Try again in a minute.');
+    return out.player;
+  }
+
   async function coachOverview() {
     var c = sb();
     var r = await c.rpc('coach_overview');
@@ -297,6 +319,7 @@ window.NBB_BACKEND = (function () {
     listAssessments: listAssessments, uploadAssessment: uploadAssessment, videoUrl: videoUrl, reviewAssessment: reviewAssessment,
     listPrograms: listPrograms, uploadProgram: uploadProgram, programUrl: programUrl, deleteProgram: deleteProgram, PROGRAM_MAX_MB: PROGRAM_MAX_MB,
     listMessages: listMessages, sendMessage: sendMessage, markRead: markRead, unreadForPitcher: unreadForPitcher,
+    listAddedPlayers: listAddedPlayers, addPlayer: addPlayer,
     coachOverview: coachOverview, coachInbox: coachInbox, touch: touch, MAX_BYTES: MAX_BYTES, MAX_MB: MAX_MB, MAX_HINT: MAX_HINT,
     linkTypeInUrl: linkTypeInUrl, onAuthChange: onAuthChange, setPassword: setPassword, sendPasswordReset: sendPasswordReset
   };

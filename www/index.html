@@ -209,6 +209,39 @@
     </section>
     <section class="group">
       <div class="group-title"><span>All pitchers</span><span class="c" id="coach-all-count"></span></div>
+      <div class="row add-player-row"><button id="add-player-open" class="btn-ghost" type="button" hidden>+ Add player</button></div>
+      <div id="add-player-panel" class="panel add-player" hidden>
+        <form id="add-player-form" novalidate>
+          <div class="drill-title">Add a player</div>
+          <label class="field"><span>First name</span><input id="ap-first" type="text" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="40"></label>
+          <label class="field"><span>Last name</span><input id="ap-last" type="text" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="40"></label>
+          <label class="field"><span>Team or school</span><input id="ap-org" type="text" autocomplete="off" maxlength="60" placeholder="Marlins, Vanderbilt, Air Force"></label>
+          <label class="field"><span>Level</span>
+            <select id="ap-level">
+              <option value="MLB">MLB</option><option value="MiLB">MiLB</option><option value="College">College</option>
+              <option value="High School">High School</option><option value="">Other</option>
+            </select></label>
+          <label class="field"><span>Player type</span>
+            <select id="ap-type"><option value="pitcher">Pitcher</option><option value="hitter">Hitter</option></select></label>
+          <label class="field" id="ap-hand-field"><span>Throws</span>
+            <select id="ap-hand"><option value="RHP">Right (RHP)</option><option value="LHP">Left (LHP)</option></select></label>
+          <label class="field" id="ap-role-field"><span>Role</span>
+            <select id="ap-role"><option value="Starter">Starter</option><option value="Reliever">Reliever</option><option value="Swingman">Swingman</option></select></label>
+          <label class="field" id="ap-pos-field" hidden><span>Position</span><input id="ap-pos" type="text" autocomplete="off" maxlength="40" placeholder="Catcher"></label>
+          <div id="ap-status" class="status" hidden></div>
+          <div class="row">
+            <button id="ap-save" class="btn-primary" type="submit">Add player</button>
+            <button id="ap-cancel" class="btn-ghost" type="button">Cancel</button>
+          </div>
+        </form>
+        <div id="add-player-done" hidden>
+          <div class="drill-title"><span id="ap-done-name"></span> is added</div>
+          <div class="panel-text">Their sign-in for the app or the website:</div>
+          <div class="panel-text">Username: <b id="ap-done-user"></b><br>Password: <b id="ap-done-pass"></b></div>
+          <div class="panel-text muted">They get their page, messages, and the assessment drills with video upload. Pitchers also get the Pitch Grip Library. Snapshots and bullpen plans are added separately. They need the newest version of the app.</div>
+          <div class="row"><button id="ap-close" class="btn-ghost" type="button">Done</button></div>
+        </div>
+      </div>
       <div id="coach-all" class="list"></div>
     </section>
   </main>
