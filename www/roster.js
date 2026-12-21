@@ -1,5 +1,5 @@
 window.NBB_ROSTER = {
-  "updated": "2026-12-18",
+  "updated": "2026-12-21",
   "push": true,
   "drills": [
     { "id": "hip-rom", "title": "Hip ROM", "cues": "", "video": "hip-rom.mp4" },
@@ -27,6 +27,12 @@ window.NBB_ROSTER = {
       "title": "Execution Lab: Live Bullpens",
       "updated": "2026-12-15",
       "url": "lab/execution/pen.html"
+    },
+    {
+      "id": "fastball-deceptiveness",
+      "title": "Fastball Deceptiveness Index: Grade a Bullpen",
+      "updated": "2026-12-21",
+      "url": "https://sicher19-dev.github.io/fastball-deceptiveness-index/"
     }
   ],
   "season": "2027",
