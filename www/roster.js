@@ -1049,7 +1049,7 @@ window.NBB_ROSTER = {
       "id": "white-josh",
       "first": "Josh",
       "last": "White",
-      "org": "Orioles",
+      "org": "Rangers",
       "level": "MiLB",
       "role": "Reliever",
       "hand": "",
