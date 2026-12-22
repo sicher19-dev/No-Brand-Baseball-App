@@ -131,15 +131,19 @@
     return refreshing;
   }
 
+  // Names compare without accents, capitals or extra spaces, so "Pena" matches "Peña".
+  function nameKey(s) {
+    return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  }
   function findPitcher(username, password) {
-    var u = (username || '').trim().toLowerCase();
-    var p = (password || '').trim().toLowerCase();
-    var matches = roster.pitchers.filter(function (x) { return (x.username || x.last).toLowerCase() === u; });
+    var u = nameKey(username);
+    var p = nameKey(password);
+    var matches = roster.pitchers.filter(function (x) { return nameKey(x.username || x.last) === u; });
     for (var i = 0; i < matches.length; i++) {
       // auth: "password" = the pitcher has a real password that only the backend knows (nothing to compare here).
       if (matches[i].auth === 'password') return matches[i];
       var ok = [matches[i].first].concat(matches[i].aliases || []);
-      for (var j = 0; j < ok.length; j++) if (ok[j].toLowerCase() === p) return matches[i];
+      for (var j = 0; j < ok.length; j++) if (nameKey(ok[j]) === p) return matches[i];
     }
     return null;
   }

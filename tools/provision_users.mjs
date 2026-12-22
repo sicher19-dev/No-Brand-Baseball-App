@@ -59,7 +59,7 @@ async function allUsers() {
   return out;
 }
 function creds(p) {
-  const first = String(p.first || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const first = String(p.first || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
   return { email: `${p.id}@pitchers.nobrandbaseball.app`, password: `nbb-${p.id}-${first}` };
 }
 async function upsertProfile(row) {

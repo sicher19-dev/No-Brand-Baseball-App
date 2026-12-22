@@ -52,7 +52,8 @@ window.NBB_BACKEND = (function () {
   }
 
   function pitcherCreds(p) {
-    var first = String(p.first || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    // Accents come off first (Tomás -> tomas), the same way the add-player function builds the password.
+    var first = String(p.first || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
     return { email: p.id + '@pitchers.nobrandbaseball.app', password: 'nbb-' + p.id + '-' + first };
   }
 
